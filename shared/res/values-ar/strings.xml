@@ -3527,4 +3527,8 @@
     <string name="physics_field_repel">تنافر</string>
     <string name="physics_field_accept">الاستجابة للمجالات المغناطيسية</string>
     <string name="physics_pulse">دفعة شعاعية</string>
+    <string name="physics_waterlike">منطقة سائلة</string>
+    <string name="physics_fluid_density">كثافة السائل</string>
+    <string name="physics_fluid_drag">مقاومة السائل</string>
+    <string name="physics_fluid_lift">رفع السائل</string>
 </resources>

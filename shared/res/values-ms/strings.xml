@@ -3312,4 +3312,8 @@
     <string name="physics_field_repel">Tolak</string>
     <string name="physics_field_accept">Bertindak balas terhadap medan magnet</string>
     <string name="physics_pulse">Impuls jejari</string>
+    <string name="physics_waterlike">Kawasan bendalir</string>
+    <string name="physics_fluid_density">Ketumpatan bendalir</string>
+    <string name="physics_fluid_drag">Seretan bendalir</string>
+    <string name="physics_fluid_lift">Daya angkat bendalir</string>
 </resources>

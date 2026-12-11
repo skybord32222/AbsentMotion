@@ -217,6 +217,60 @@ internal fun simulatePhysics(
             previous[id] = radians
         }
     }
+    val regions=sorted.filter { it.settings.fluid.enabled && it.settings.effectiveMode!=CollisionMode.Disabled }
+    val outlines=mutableMapOf<BodyFixture,List<Vector2>>()
+    fun fluidForces() {
+        if(regions.isEmpty())return
+        val chosen=sortedMapOf<Long,Pair<Long,WetArea>>()
+        val current=mutableMapOf<BodyFixture,List<Vector2>>()
+        fun outline(body:Body,fixture:BodyFixture)=current.getOrPut(fixture) {
+            outlines.getOrPut(fixture) { fluidOutline(fixture.shape) }.map(body.transform::getTransformed)
+        }
+        for(spec in regions) {
+            checkedVisit()
+            val region=active[spec.id] ?: continue
+            val nearby=world.detectIterator(region.createAABB(),DetectFilter<Body,BodyFixture>(false,true,region.getFixture(0).filter))
+            val candidates=sortedSetOf<Long>()
+            while(nearby.hasNext()) { checkedVisit();ids[nearby.next().body]?.let(candidates::add) }
+            for(id in candidates) {
+                checkedVisit()
+                val body=active.getValue(id);val opt=specs.getValue(id).settings
+                if(id==spec.id || body.mass.isInfinite || opt.fluid.enabled || opt.effectiveMode!=CollisionMode.Solid)continue
+                var total=0.0;var x=0.0;var y=0.0
+                for(a in region.fixtures) for(b in body.fixtures) {
+                    checkedVisit()
+                    if(!a.filter.isAllowed(b.filter) || !b.filter.isAllowed(a.filter))continue
+                    if(!a.shape.createAABB(region.transform).overlaps(b.shape.createAABB(body.transform))) continue
+                    val wet=wetIntersection(outline(body,b),outline(region,a),::checkedVisit) ?: continue
+                    total+=wet.area;x+=wet.area*wet.x;y+=wet.area*wet.y
+                }
+                if(total<=1e-12)continue
+                val old=chosen[id]
+                if(old==null || total*spec.settings.fluid.density > old.second.area*specs.getValue(old.first).settings.fluid.density)
+                    chosen[id]=spec.id to WetArea(total,x/total,y/total)
+            }
+        }
+        for((id,pair) in chosen) {
+            checkedVisit()
+            val (rid,wet)=pair;val body=active.getValue(id);val region=active.getValue(rid)
+            val fluid=specs.getValue(rid).settings.fluid;val mass=body.mass.mass
+            val point=Vector2(wet.x,wet.y);val flow=region.getLinearVelocity(point).difference(body.getLinearVelocity(point))
+            val displaced=fluid.density*wet.area
+            val buoyancy=world.gravity.product(-displaced)
+            val speed=flow.magnitude
+            val dv=if(speed<1e-9) Vector2() else {
+                val response=displaced*fluid.drag*step/mass
+                val drag=flow.product(mass/step*(response/(1+response)))
+                val theta=atan2(flow.y,flow.x)-body.transform.rotationAngle
+                val lift=displaced*fluid.lift*sin(2*theta)
+                val liftLimit=mass/step
+                drag.add(Vector2(-flow.y,flow.x).multiply(lift.coerceIn(-liftLimit,liftLimit)))
+            }
+            val force=buoyancy.add(dv);val cap=mass*1000
+            if(force.magnitude>cap) force.setMagnitude(cap)
+            body.applyForce(force,point)
+        }
+    }
     val emitters=sorted.filter { it.settings.fields.magnet!=Magnet.Off }
     val impulses=sorted.filter { it.settings.fields.pulse }
     val fired=mutableSetOf<Long>()
@@ -314,7 +368,7 @@ internal fun simulatePhysics(
                     }
                 }
             }
-            pulse(t);magnetism();world.updatev(step);updateAngles()
+            pulse(t);magnetism();fluidForces();world.updatev(step);updateAngles()
             for((id,b) in prescribed) {
                 val body=active.getValue(id)
                 body.transform.setRotation(Math.toRadians(b.angle));body.transform.setTranslation(b.x/metre,b.y/metre)

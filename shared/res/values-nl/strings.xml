@@ -3355,4 +3355,8 @@
     <string name="physics_field_repel">Afstoten</string>
     <string name="physics_field_accept">Reageren op magnetische velden</string>
     <string name="physics_pulse">Radiale impuls</string>
+    <string name="physics_waterlike">Vloeistofgebied</string>
+    <string name="physics_fluid_density">Vloeistofdichtheid</string>
+    <string name="physics_fluid_drag">Stromingsweerstand</string>
+    <string name="physics_fluid_lift">Hydrodynamische lift</string>
 </resources>

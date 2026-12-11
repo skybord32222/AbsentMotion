@@ -3312,4 +3312,8 @@
     <string name="physics_field_repel">Tolak</string>
     <string name="physics_field_accept">Merespons medan magnet</string>
     <string name="physics_pulse">Impuls radial</string>
+    <string name="physics_waterlike">Wilayah cairan</string>
+    <string name="physics_fluid_density">Massa jenis cairan</string>
+    <string name="physics_fluid_drag">Hambatan cairan</string>
+    <string name="physics_fluid_lift">Gaya angkat cairan</string>
 </resources>

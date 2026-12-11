@@ -3355,4 +3355,8 @@
     <string name="physics_field_repel">বিকর্ষণ</string>
     <string name="physics_field_accept">চৌম্বক ক্ষেত্রে সাড়া দিন</string>
     <string name="physics_pulse">রেডিয়াল ঘাত</string>
+    <string name="physics_waterlike">তরল অঞ্চল</string>
+    <string name="physics_fluid_density">তরলের ঘনত্ব</string>
+    <string name="physics_fluid_drag">তরলের বাধা</string>
+    <string name="physics_fluid_lift">তরলের উত্তোলন</string>
 </resources>

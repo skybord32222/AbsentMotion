@@ -3398,4 +3398,8 @@
     <string name="physics_field_repel">Repelir</string>
     <string name="physics_field_accept">Reagir a campos magnéticos</string>
     <string name="physics_pulse">Impulso radial</string>
+    <string name="physics_waterlike">Região líquida</string>
+    <string name="physics_fluid_density">Densidade do fluido</string>
+    <string name="physics_fluid_drag">Arrasto do fluido</string>
+    <string name="physics_fluid_lift">Sustentação do fluido</string>
 </resources>

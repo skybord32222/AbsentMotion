@@ -3355,4 +3355,8 @@
     <string name="physics_field_repel">دفع</string>
     <string name="physics_field_accept">پاسخ به میدان مغناطیسی</string>
     <string name="physics_pulse">تکانه شعاعی</string>
+    <string name="physics_waterlike">ناحیه سیال</string>
+    <string name="physics_fluid_density">چگالی سیال</string>
+    <string name="physics_fluid_drag">مقاومت سیال</string>
+    <string name="physics_fluid_lift">نیروی برآی سیال</string>
 </resources>

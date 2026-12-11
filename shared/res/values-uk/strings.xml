@@ -3441,4 +3441,8 @@
     <string name="physics_field_repel">Відштовхувати</string>
     <string name="physics_field_accept">Реагувати на магнітні поля</string>
     <string name="physics_pulse">Радіальний імпульс</string>
+    <string name="physics_waterlike">Область рідини</string>
+    <string name="physics_fluid_density">Густина рідини</string>
+    <string name="physics_fluid_drag">Опір рідини</string>
+    <string name="physics_fluid_lift">Підйомна сила потоку</string>
 </resources>

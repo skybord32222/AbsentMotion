@@ -12,7 +12,7 @@ class PhysicsPersistenceTest {
     @Test fun saveOnlyRoundTripsAllSettingsAndKeepsOrdinaryLayersUnchanged() {
         val scene = scene()
         val setup = WorkspaceSetup(WorldSettings(width=320.0,height=200.0,gravity=4.0,walls=setOf(Boundary.Bottom)),
-            enabled=mapOf(3L to false), properties=mapOf(3L to BodySettings(bounce=0.83, mask=7, behavior=BodyBehavior.Driven, handoff=Handoff.Frame, handoffFrame=13, wait=DormantWait.GravityFree, tension=5.25, damping=0.55, anchorX=-7.5, anchorY=2.5, triggerSensor=4L, triggerPolicy=TriggerPolicy.Offset, exportContacts=true, jump=JumpSettings(true,false,7,true,VelocitySource.OwnInitial,VelocitySource.DestinationCurrent,-2.5,true),portal=PortalSettings(true,9,true),fields=FieldSettings(Magnet.Repel,2.5,51.0,false,true,12.5,82.0,4.5,90))),
+            enabled=mapOf(3L to false), properties=mapOf(3L to BodySettings(bounce=0.83, mask=7, behavior=BodyBehavior.Driven, handoff=Handoff.Frame, handoffFrame=13, wait=DormantWait.GravityFree, tension=5.25, damping=0.55, anchorX=-7.5, anchorY=2.5, triggerSensor=4L, triggerPolicy=TriggerPolicy.Offset, exportContacts=true, jump=JumpSettings(true,false,7,true,VelocitySource.OwnInitial,VelocitySource.DestinationCurrent,-2.5,true),portal=PortalSettings(true,9,true),fields=FieldSettings(Magnet.Repel,2.5,51.0,false,true,12.5,82.0,4.5,90),fluid=FluidSettings(true,1.25,0.55,0.75))),
             poses=mapOf(3L to Placement(1.25,-2.5,30.0)), hidden=setOf(3L), colours=mapOf(3L to 2))
         val saved = scene.withPhysicsRecord(PhysicsRecord(setup, 4, 24, mapOf(3L to capturePhysicsInput(box(3)))))
         val loaded = Scene.parse(saved.toXml())

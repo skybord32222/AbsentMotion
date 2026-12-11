@@ -19,4 +19,4 @@ internal fun resolveJump(o:JumpSettings,invert:Boolean,ownStart:PortalMotion,own
         motion(o.angular).spin*o.factor*(if(invert) -1 else 1))
 }
 
-internal val BodySettings.effectiveMode:CollisionMode get() = if(portal.enabled && mode!=CollisionMode.Disabled) CollisionMode.Sensor else mode
+internal val BodySettings.effectiveMode:CollisionMode get() = if((portal.enabled || fluid.enabled) && mode!=CollisionMode.Disabled) CollisionMode.Sensor else mode

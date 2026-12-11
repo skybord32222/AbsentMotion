@@ -3355,4 +3355,8 @@
     <string name="physics_field_repel">Abstoßen</string>
     <string name="physics_field_accept">Auf Magnetfelder reagieren</string>
     <string name="physics_pulse">Radialimpuls</string>
+    <string name="physics_waterlike">Flüssigkeitsbereich</string>
+    <string name="physics_fluid_density">Flüssigkeitsdichte</string>
+    <string name="physics_fluid_drag">Strömungswiderstand</string>
+    <string name="physics_fluid_lift">Strömungsauftrieb</string>
 </resources>

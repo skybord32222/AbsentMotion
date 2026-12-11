@@ -3312,4 +3312,8 @@
     <string name="physics_field_repel">ผลักออก</string>
     <string name="physics_field_accept">ตอบสนองต่อสนามแม่เหล็ก</string>
     <string name="physics_pulse">แรงดลแนวรัศมี</string>
+    <string name="physics_waterlike">บริเวณของไหล</string>
+    <string name="physics_fluid_density">ความหนาแน่นของของไหล</string>
+    <string name="physics_fluid_drag">แรงต้านของของไหล</string>
+    <string name="physics_fluid_lift">แรงยกของของไหล</string>
 </resources>

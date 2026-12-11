@@ -3355,4 +3355,8 @@
     <string name="physics_field_repel">İt</string>
     <string name="physics_field_accept">Manyetik alanlara tepki ver</string>
     <string name="physics_pulse">Radyal itki</string>
+    <string name="physics_waterlike">Sıvı bölgesi</string>
+    <string name="physics_fluid_density">Akışkan yoğunluğu</string>
+    <string name="physics_fluid_drag">Akışkan direnci</string>
+    <string name="physics_fluid_lift">Akışkan kaldırma etkisi</string>
 </resources>

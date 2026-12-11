@@ -76,7 +76,7 @@ internal fun Scene.withPhysicsRecord(record: PhysicsRecord): Scene {
             "portalTarget" to (b.portal.target?.toString() ?: ""),"portalInvert" to b.portal.invert,
             "magnet" to b.fields.magnet.name,"fieldStrength" to b.fields.strength,"fieldReach" to b.fields.reach,
             "fieldAccept" to b.fields.accept,"pulse" to b.fields.pulse,"pulseFrame" to b.fields.pulseFrame,"pulseReach" to b.fields.pulseReach,
-            "pulseBudget" to b.fields.impulse,"pulseRays" to b.fields.rays)) }
+            "pulseBudget" to b.fields.impulse,"pulseRays" to b.fields.rays,"waterlike" to b.fluid.enabled,"waterDensity" to b.fluid.density,"waterDrag" to b.fluid.drag,"waterLift" to b.fluid.lift)) }
         val pose = s.poses[id]?.let { XmlNode("placement", attrs("x" to it.dx,"y" to it.dy,"turn" to it.turn)) }
         val observed = record.observed[id]?.let { XmlNode("observed", mapOf("sha256" to it)) }
         XmlNode("body", a, listOfNotNull(p, pose, record.inputs[id], observed))
@@ -121,7 +121,7 @@ internal fun Scene.physicsRecord(): PhysicsRecordRead {
                 PortalSettings(b["portal"]?.toBooleanStrict() ?: false,b["portalTarget"]?.takeIf(String::isNotEmpty)?.toLong(),b["portalInvert"]?.toBooleanStrict() ?: false),
                 FieldSettings(b["magnet"]?.let(Magnet::valueOf) ?: Magnet.Off,b["fieldStrength"]?.toDouble() ?: 5.0,b["fieldReach"]?.toDouble() ?: 200.0,
                     b["fieldAccept"]?.toBooleanStrict() ?: true,b["pulse"]?.toBooleanStrict() ?: false,b["pulseFrame"]?.toDouble() ?: 0.0,
-                    b["pulseReach"]?.toDouble() ?: 200.0,b["pulseBudget"]?.toDouble() ?: 1.0,b["pulseRays"]?.toInt() ?: 128)) }
+                    b["pulseReach"]?.toDouble() ?: 200.0,b["pulseBudget"]?.toDouble() ?: 1.0,b["pulseRays"]?.toInt() ?: 128),FluidSettings(b["waterlike"]?.toBooleanStrict() ?: false,b["waterDensity"]?.toDouble() ?: 1.0,b["waterDrag"]?.toDouble() ?: 1.0,b["waterLift"]?.toDouble() ?: 0.0)) }
             row.child("placement")?.let { p -> poses[id] = Placement(p.d("x",-2e7,2e7),p.d("y",-2e7,2e7),p.d("turn",-72000.0,72000.0)) }
             row.child("input")?.let { item ->
                 require(item["kind"] in Scene.LAYER_TAGS)

@@ -3441,4 +3441,8 @@
     <string name="physics_field_repel">Отталкивание</string>
     <string name="physics_field_accept">Реагировать на магнитные поля</string>
     <string name="physics_pulse">Радиальный импульс</string>
+    <string name="physics_waterlike">Область жидкости</string>
+    <string name="physics_fluid_density">Плотность жидкости</string>
+    <string name="physics_fluid_drag">Сопротивление жидкости</string>
+    <string name="physics_fluid_lift">Подъёмная сила потока</string>
 </resources>

@@ -56,6 +56,9 @@ internal fun PhysicsSettingsSheet(
         NumberField(R.string.physics_pulse_radius, "px", b.fields.pulseReach, 0.0, 1e7),
         NumberField(R.string.physics_pulse_budget, "N·s", b.fields.impulse, 0.0, 10000.0),
         NumberField(R.string.physics_pulse_rays, "", b.fields.rays.toDouble(), 1.0, 2048.0,true),
+        NumberField(R.string.physics_fluid_density, "kg/m²", b.fluid.density,0.001,10000.0),
+        NumberField(R.string.physics_fluid_drag, "s⁻¹", b.fluid.drag,0.0,100.0),
+        NumberField(R.string.physics_fluid_lift, "s⁻¹", b.fluid.lift,0.0,100.0),
     ) else listOf(
         NumberField(R.string.physics_gravity, "m/s²", w.gravity, 0.0, 1000.0),
         NumberField(R.string.track_direction, "°", w.direction, -36000.0, 36000.0),
@@ -70,7 +73,7 @@ internal fun PhysicsSettingsSheet(
     fun parsed(i: Int) = values[i].toDoubleOrNull()?.takeIf { d ->
         d.isFinite() && d in params[i].min..params[i].max && (!params[i].integer || d == d.toInt().toDouble())
     }
-    fun active(i: Int) = !isBody || i < 9 || (i in 14..15 && b.fields.magnet!=Magnet.Off) || (i>=16 && b.fields.pulse) || (!fixed && i in 9..13 && when (i) {
+    fun active(i: Int) = !isBody || i < 9 || (i in 14..15 && b.fields.magnet!=Magnet.Off) || (i in 16..19 && b.fields.pulse) || (i in 20..22 && b.fluid.enabled) || (!fixed && i in 9..13 && when (i) {
         9 -> b.behavior == BodyBehavior.Kinematic && b.handoff == Handoff.Frame
         else -> b.behavior == BodyBehavior.Driven
     })
@@ -117,6 +120,7 @@ internal fun PhysicsSettingsSheet(
                         supportingText = { if (parsed(i) == null) Text("${p.min} … ${p.max}") },
                     )
                     if (isBody && advanced) {
+                        Check(stringResource(R.string.physics_waterlike),b.fluid.enabled){b=b.copy(fluid=b.fluid.copy(enabled=it))}
                         Text(stringResource(R.string.physics_magnetic_field))
                         for((mode,label) in listOf(Magnet.Off to R.string.audio_choice_off,Magnet.Attract to R.string.physics_field_attract,Magnet.Repel to R.string.physics_field_repel))
                             FilterChip(b.fields.magnet==mode,{ b=b.copy(fields=b.fields.copy(magnet=mode)) },{Text(stringResource(label))})
@@ -181,7 +185,7 @@ internal fun PhysicsSettingsSheet(
                     }) { Text(stringResource(R.string.desk_shortcuts_reset_all)) }
                     TextButton(enabled = (!b.jump.enabled || fixed || numberFactor!=null) && params.indices.all { !active(it) || parsed(it) != null }, onClick = {
                         val n = params.indices.map { if (active(it)) parsed(it) ?: return@TextButton else params[it].value }
-                        if (isBody) save(b.copy(fields=b.fields.copy(strength=n[14],reach=n[15],pulseFrame=n[16],pulseReach=n[17],impulse=n[18],rays=n[19].toInt()),jump=b.jump.copy(factor=numberFactor ?: b.jump.factor),density=n[0], friction=n[1], bounce=n[2], speed=n[3], direction=n[4], spin=n[5],
+                        if (isBody) save(b.copy(fluid=b.fluid.copy(density=n[20],drag=n[21],lift=n[22]),fields=b.fields.copy(strength=n[14],reach=n[15],pulseFrame=n[16],pulseReach=n[17],impulse=n[18],rays=n[19].toInt()),jump=b.jump.copy(factor=numberFactor ?: b.jump.factor),density=n[0], friction=n[1], bounce=n[2], speed=n[3], direction=n[4], spin=n[5],
                             linearDrag=n[6], angularDrag=n[7], gravityScale=n[8],handoffFrame=n[9].toInt(),tension=n[10],damping=n[11],anchorX=n[12],anchorY=n[13]), world)
                         else save(null, w.copy(gravity=n[0], direction=n[1], pixelsPerMetre=n[2], substeps=n[3].toInt(), divider=n[4], iterations=n[5].toInt()))
                     }) { Text(stringResource(R.string.apply)) }

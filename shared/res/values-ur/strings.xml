@@ -3355,4 +3355,8 @@
     <string name="physics_field_repel">دھکیلیں</string>
     <string name="physics_field_accept">مقناطیسی میدانوں پر ردعمل</string>
     <string name="physics_pulse">شعاعی ضربہ</string>
+    <string name="physics_waterlike">سیال کا علاقہ</string>
+    <string name="physics_fluid_density">سیال کی کثافت</string>
+    <string name="physics_fluid_drag">سیال کی مزاحمت</string>
+    <string name="physics_fluid_lift">سیال کی بالابری</string>
 </resources>

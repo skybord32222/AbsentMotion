@@ -17,7 +17,7 @@ internal data class BodySettings(
     val wait: DormantWait = DormantWait.Fixed, val tension: Double = 8.0, val damping: Double = 1.0,
     val anchorX: Double = 0.0,val anchorY: Double = 0.0,
     val triggerSensor: Long? = null, val triggerPolicy: TriggerPolicy = TriggerPolicy.Cycle, val exportContacts: Boolean = false,
-    val jump:JumpSettings=JumpSettings(),val portal:PortalSettings=PortalSettings(),val fields:FieldSettings=FieldSettings(),
+    val jump:JumpSettings=JumpSettings(),val portal:PortalSettings=PortalSettings(),val fields:FieldSettings=FieldSettings(),val fluid:FluidSettings=FluidSettings(),
 ) {
     init {
         require(density.isFinite() && density > 0.0)

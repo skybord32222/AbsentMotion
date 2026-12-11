@@ -3312,4 +3312,8 @@
     <string name="physics_field_repel">밀어내기</string>
     <string name="physics_field_accept">자기장에 반응</string>
     <string name="physics_pulse">방사형 충격</string>
+    <string name="physics_waterlike">유체 영역</string>
+    <string name="physics_fluid_density">유체 밀도</string>
+    <string name="physics_fluid_drag">유체 항력</string>
+    <string name="physics_fluid_lift">유체 양력</string>
 </resources>

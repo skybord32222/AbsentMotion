@@ -1,0 +1,7 @@
+# Waterlike regions
+
+Enable **Waterlike region** in a participating body's advanced settings. Its collider becomes a fluid sensor, not a solid boundary. Use a fixed body for a still pool, or animate a kinematic region to move and rotate its flow. Shape, orientation, body lifetime, collision mode and mutual group masks still matter. A disabled region does not apply forces. Water acts on solid, force-responsive bodies; other fluid regions and ordinary sensors do not displace it.
+
+Buoyancy is fluid density × submerged area × opposite world gravity, applied at the submerged centroid. Density is per square metre in this two-dimensional model. For the same submerged area, a denser body accelerates less. Each non-overlapping convex fixture is clipped against the fluid's fixtures in world space; circles are approximated by 64 vertices (under 0.2% area error). Compound outlines use the same non-overlapping partition as rigid-body collisions. A collider's empty space does not displace fluid.
+
+At each step the region with the largest displaced fluid mass wins for an overlapping body; stable body ID breaks ties. Effects from overlapping regions are not added twice. Drag opposes motion relative to the region at the submerged centroid, including angular motion there. Lift acts perpendicular to this flow according to the angle between the body’s local X axis and flow. Both are bounded for stability; fluid forces do not deform artwork or make waves.

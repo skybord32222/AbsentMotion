@@ -3441,4 +3441,8 @@
     <string name="physics_field_repel">Odpychaj</string>
     <string name="physics_field_accept">Reaguj na pola magnetyczne</string>
     <string name="physics_pulse">Impuls promieniowy</string>
+    <string name="physics_waterlike">Obszar cieczy</string>
+    <string name="physics_fluid_density">Gęstość cieczy</string>
+    <string name="physics_fluid_drag">Opór cieczy</string>
+    <string name="physics_fluid_lift">Siła nośna cieczy</string>
 </resources>
