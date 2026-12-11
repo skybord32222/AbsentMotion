@@ -32,6 +32,7 @@ internal fun PhysicsSettingsSheet(
     var b by remember { mutableStateOf(body ?: BodySettings()) }
     var w by remember { mutableStateOf(world) }
     val isBody = body != null
+    var advanced by remember { mutableStateOf(false) }
     fun fields(b: BodySettings, w: WorldSettings) = if (isBody) listOf(
         NumberField(R.string.physics_density, "kg/m²", b.density, 0.001, 10000.0),
         NumberField(R.string.physics_friction, "", b.friction, 0.0, 10.0),
@@ -60,8 +61,12 @@ internal fun PhysicsSettingsSheet(
         Surface(Modifier.fillMaxSize()) {
             Column(Modifier.systemBarsPadding().padding(12.dp)) {
                 Text(title, style = MaterialTheme.typography.titleLarge)
+                Row {
+                    FilterChip(!advanced, { advanced = false }, { Text(stringResource(R.string.onboarding_speed_basic)) })
+                    FilterChip(advanced, { advanced = true }, { Text(stringResource(R.string.settings_section_advanced)) })
+                }
                 Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
-                    for ((i,p) in params.withIndex()) OutlinedTextField(
+                    for ((i,p) in params.withIndex()) if (advanced == (if (isBody) i >= 6 else i >= 3)) OutlinedTextField(
                         value = values[i], onValueChange = { raw -> values = values.toMutableList().also { it[i] = raw } },
                         label = { Text(listOf(stringResource(p.label), p.units).filter { it.isNotEmpty() }.joinToString(" · ")) },
                         singleLine = true, isError = parsed(i) == null, enabled = !isBody || !fixed || i in 1..2,
@@ -73,7 +78,7 @@ internal fun PhysicsSettingsSheet(
                         },
                         supportingText = { if (parsed(i) == null) Text("${p.min} … ${p.max}") },
                     )
-                    if (isBody) {
+                    if (isBody && advanced) {
                         if (!fixed) Check(stringResource(R.string.physics_fixed_rotation), b.fixedRotation) { b = b.copy(fixedRotation = it) }
                         Text(stringResource(R.string.physics_collision))
                         Row {
@@ -84,13 +89,16 @@ internal fun PhysicsSettingsSheet(
                         Row { for (i in 0..4) FilterChip(b.group == i, { b = b.copy(group = i) }, { Text(('A' + i).toString()) }) }
                         Text(stringResource(R.string.physics_collide_with))
                         Row { for (i in 0..4) FilterChip(b.mask and (1 shl i) != 0, { b = b.copy(mask = b.mask xor (1 shl i)) }, { Text(('A' + i).toString()) }) }
-                    } else {
+                    } else if (!isBody) {
+                        if (advanced) {
                         Check(stringResource(R.string.physics_response), w.response) { w = w.copy(response = it) }
                         Check(stringResource(R.string.physics_ccd), w.continuous) { w = w.copy(continuous = it) }
+                        } else {
                         Text(stringResource(R.string.physics_walls))
                         for ((side,label) in listOf(Boundary.Top to R.string.caption_position_top, Boundary.Bottom to R.string.caption_position_bottom,
                             Boundary.Left to R.string.physics_left, Boundary.Right to R.string.physics_right))
                             Check(stringResource(label), side in w.walls) { on -> w = w.copy(walls = if (on) w.walls + side else w.walls - side) }
+                        }
                     }
                 }
                 Row {
