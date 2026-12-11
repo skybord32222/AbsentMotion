@@ -2,6 +2,7 @@ package app.absentmotion.physics
 
 import org.junit.Assert.*
 import org.junit.Test
+import kotlinx.coroutines.launch
 
 class PhysicsWorkspaceSessionTest {
     @Test fun editingThenUndoRestoresPhysicsWithoutRewindingNavigation() {
@@ -35,6 +36,20 @@ class PhysicsWorkspaceSessionTest {
         assertEquals(95.0, moved.x, 0.0)
         assertEquals(115.0, moved.angle, 0.0)
         assertEquals(100.0, box.x, 0.0)
+    }
+
+    @Test fun stoppingBakeRetainsDraftAndAllowsRetryAfterCleanup() = kotlinx.coroutines.runBlocking {
+        val gate=PhysicsSessionGate()
+        val draft=PhysicsHistory(WorkspaceSetup(WorldSettings())).edit(WorkspaceSetup(WorldSettings(gravity=4.0)))
+        var committed=false
+        assertTrue(gate.beginBake())
+        val job=kotlinx.coroutines.CoroutineScope(coroutineContext).launch(start=kotlinx.coroutines.CoroutineStart.UNDISPATCHED) {
+            try { kotlinx.coroutines.delay(10000); committed=true } finally { gate.endBake() }
+        }
+        assertTrue(gate.stopBake { job.cancel() }); job.join()
+        assertFalse(committed); assertEquals(4.0,draft.current.world.gravity,0.0)
+        assertTrue(draft.canUndo); assertTrue(gate.beginBake());gate.endBake()
+        assertFalse(gate.stopBake { fail("Idle draft incorrectly canceled") })
     }
 
     @Test fun lateDragCannotChangeCapturedBakeOrDismissedSession() {

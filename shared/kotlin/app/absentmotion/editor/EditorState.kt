@@ -421,6 +421,32 @@ class EditorState(
         if (!lookOnly) engine.setScene(scene)
     }
 
+    private fun normalizeEdit(before:Scene,direct:Scene):Scene {
+        val flags = direct.node.editFlags()
+        var changed = direct
+        if (flags and EDIT_FLAG_GROUPS != 0) changed = changed.withMattesFollowing(before)
+        if (flags and EDIT_FLAG_OUTLINE != 0) changed = changed.withOutlinesFollowing(before)
+        if (flags and EDIT_FLAG_FACE != 0) changed = changed.withFacePathsFollowing()
+        if (flags and EDIT_FLAG_STAB != 0) changed = changed.withStabPathsFollowing()
+        return changed
+    }
+
+    private var durablyInstalled: Scene? = null
+
+    internal fun physicsCandidate(expected: Scene, path: List<Long>, direct: Scene): Scene {
+        check(!lookOnly && !playing && liveRecording == null && !history.gesturing && root.node === expected.node && groupPath == path)
+        val before = scene
+        check(lockRefusal(before, direct, path.indices.any { root.focused(path.take(it))?.layer(path[it])?.locked == true }) == null)
+        return expected.withFocused(path, normalizeEdit(before,direct))
+    }
+
+    internal fun installPhysicsCandidate(expected: Scene, path: List<Long>, candidate: Scene, install: () -> Unit) {
+        check(root.node === expected.node && groupPath == path && !lookOnly && !playing && liveRecording == null && !history.gesturing)
+        install()
+        durablyInstalled = candidate
+        try { history.edit(null, candidate) } finally { durablyInstalled = null }
+    }
+
     fun edit(key: Any? = null, pivot: Long? = null, change: (Scene) -> Scene) {
         val step = key ?: batchKey
         Glide.interrupt()
@@ -428,12 +454,7 @@ class EditorState(
         if (previous != null && (step != previous.key || pivot != previous.pivotId)) endGesture()
         val before = scene
         val direct = change(before)
-        val flags = direct.node.editFlags()
-        var changed = direct
-        if (flags and EDIT_FLAG_GROUPS != 0) changed = changed.withMattesFollowing(before)
-        if (flags and EDIT_FLAG_OUTLINE != 0) changed = changed.withOutlinesFollowing(before)
-        if (flags and EDIT_FLAG_FACE != 0) changed = changed.withFacePathsFollowing()
-        if (flags and EDIT_FLAG_STAB != 0) changed = changed.withStabPathsFollowing()
+        val changed = normalizeEdit(before,direct)
         if (direct.node !== before.node) lockRefusal(before, direct, groupPath.indices.any { root.focused(groupPath.take(it))?.layer(groupPath[it])?.locked == true })?.let { return hint(it) }
         if (playing) {
             val recording = liveRecording ?: LiveRecording(before, step, settings.overwriteRecording, pivot, ::normalizedPoint)
@@ -608,7 +629,7 @@ class EditorState(
         }
         dropDraft()
         show(next)
-        saver.commit(next)
+        if (durablyInstalled?.node === next.node) saver.afterAtomicInstall(next) else saver.commit(next)
     }
 
     private fun frameAfterLeaving(oldRoot: Scene, oldPath: List<Long>, previous: Scene, now: Scene, frame: Int): Int {

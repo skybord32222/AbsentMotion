@@ -19,6 +19,8 @@ internal data class PhysicsBody(
     val x: Double, val y: Double, val angle: Double, val first: Int, val last: Int, val fixed: Boolean, val settings: BodySettings = BodySettings(), val mesh: PhysicsMesh? = null, val frozen: Boolean = false, val source: ((Double) -> PhysicsPose)? = null, val lastSourceKey: Int = first, val authoredFrames: List<Int> = emptyList(),
 )
 
+internal fun BodySettings.followAnchor(mesh:PhysicsMesh?):PVertex = if(anchorExplicit || anchorX!=0.0 || anchorY!=0.0) PVertex(anchorX,anchorY) else mesh?.centre ?: PVertex(0.0,0.0)
+
 internal data class PhysicsPose(val x: Double, val y: Double, val angle: Double, val discontinuity:Boolean=false)
 
 internal fun simulatePhysics(
@@ -401,7 +403,8 @@ internal fun simulatePhysics(
                     }
                 } else if(!spec.fixed && opt.behavior==BodyBehavior.Driven && opt.tension>0) {
                     val a=target(spec,t);val b=target(spec,after)
-                    val offset=Vector2(opt.anchorX/metre,opt.anchorY/metre)
+                    val local=opt.followAnchor(spec.mesh)
+                    val offset=Vector2(local.x/metre,local.y/metre)
                     val anchor=body.getWorldPoint(offset);val velocity=body.getLinearVelocity(anchor)
                     val old=arm(a,offset);val desired=arm(b,offset)
                     val omega=opt.tension

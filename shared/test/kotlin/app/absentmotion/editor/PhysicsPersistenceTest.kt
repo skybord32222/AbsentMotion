@@ -9,6 +9,17 @@ class PhysicsPersistenceTest {
     private fun box(id: Long) = Layer(XmlNode("shape", mapOf("id" to "$id", "s" to ".rect", "startTime" to "0", "endTime" to "999")))
         .withTransform("location", 50f, 25f, 7f).withProp("size", "vec2", 10f, 12f)
     private fun scene() = Scene(Scene.create("Input", 320, 200, 30, 0).node.with("totalTime", "999").copy(children = listOf(box(3).node)))
+    @Test fun automaticAndExplicitZeroAnchorsRemainDistinctAfterReopening() {
+        for(explicit in listOf(false,true)) {
+            val body=BodySettings(behavior=BodyBehavior.Driven,anchorExplicit=explicit)
+            val setup=WorkspaceSetup(WorldSettings(),properties=mapOf(3L to body))
+            val stored=scene().withPhysicsRecord(PhysicsRecord(setup,0,20,emptyMap())).toXml()
+            assertEquals(explicit,Scene.parse(stored).physicsRecord().record!!.setup.properties.getValue(3L).anchorExplicit)
+            val legacy=stored.replace(" anchorExplicit=\"$explicit\"","")
+            assertTrue(Scene.parse(legacy).physicsRecord().record!!.setup.properties.getValue(3L).anchorExplicit)
+        }
+    }
+
     @Test fun animationAndPortablePresetsSurviveReopenWithoutProjectReferences() {
         val keys=mapOf(PhysicsProperty.Bounce to listOf(PhysicsKey(1,0.1),PhysicsKey(9,0.9,PhysicsCurve.Smooth)))
         val world=WorldSettings(width=320.0,height=200.0,walls=setOf(Boundary.Bottom),keys=mapOf(PhysicsProperty.Gravity to listOf(PhysicsKey(0,1.5))))

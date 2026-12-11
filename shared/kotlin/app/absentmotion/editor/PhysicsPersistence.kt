@@ -82,7 +82,7 @@ internal fun Scene.withPhysicsRecord(record: PhysicsRecord): Scene {
             "direction" to b.direction, "spin" to b.spin, "linear" to b.linearDrag, "angular" to b.angularDrag, "gravity" to b.gravityScale,
             "fixed" to b.fixedRotation, "mode" to b.mode.name, "group" to b.group, "mask" to b.mask, "geometry" to b.geometry.name, "precision" to b.precision,
             "behavior" to b.behavior.name,"handoff" to b.handoff.name,"handoffFrame" to b.handoffFrame,"wait" to b.wait.name,
-            "tension" to b.tension,"damping" to b.damping,"anchorX" to b.anchorX,"anchorY" to b.anchorY,"triggerSensor" to (b.triggerSensor?.toString() ?: ""),"triggerPolicy" to b.triggerPolicy.name,"exportContacts" to b.exportContacts,
+            "tension" to b.tension,"damping" to b.damping,"anchorExplicit" to b.anchorExplicit,"anchorX" to b.anchorX,"anchorY" to b.anchorY,"triggerSensor" to (b.triggerSensor?.toString() ?: ""),"triggerPolicy" to b.triggerPolicy.name,"exportContacts" to b.exportContacts,
             "jump" to b.jump.enabled,"jumpBegin" to b.jump.begin,"jumpTarget" to (b.jump.target?.toString() ?: ""),
             "jumpInitial" to b.jump.initialPosition,"jumpLinear" to b.jump.linear.name,"jumpAngular" to b.jump.angular.name,
             "jumpFactor" to b.jump.factor,"jumpReset" to b.jump.resetRotation,"portal" to b.portal.enabled,
@@ -134,7 +134,7 @@ internal fun Scene.physicsRecord(): PhysicsRecordRead {
                 PortalSettings(b["portal"]?.toBooleanStrict() ?: false,b["portalTarget"]?.takeIf(String::isNotEmpty)?.toLong(),b["portalInvert"]?.toBooleanStrict() ?: false),
                 FieldSettings(b["magnet"]?.let(Magnet::valueOf) ?: Magnet.Off,b["fieldStrength"]?.toDouble() ?: 5.0,b["fieldReach"]?.toDouble() ?: 200.0,
                     b["fieldAccept"]?.toBooleanStrict() ?: true,b["pulse"]?.toBooleanStrict() ?: false,b["pulseFrame"]?.toDouble() ?: 0.0,
-                    b["pulseReach"]?.toDouble() ?: 200.0,b["pulseBudget"]?.toDouble() ?: 1.0,b["pulseRays"]?.toInt() ?: 128),FluidSettings(b["waterlike"]?.toBooleanStrict() ?: false,b["waterDensity"]?.toDouble() ?: 1.0,b["waterDrag"]?.toDouble() ?: 1.0,b["waterLift"]?.toDouble() ?: 0.0),b.physicsTracks(false)) }
+                    b["pulseReach"]?.toDouble() ?: 200.0,b["pulseBudget"]?.toDouble() ?: 1.0,b["pulseRays"]?.toInt() ?: 128),FluidSettings(b["waterlike"]?.toBooleanStrict() ?: false,b["waterDensity"]?.toDouble() ?: 1.0,b["waterDrag"]?.toDouble() ?: 1.0,b["waterLift"]?.toDouble() ?: 0.0),b.physicsTracks(false),b["anchorExplicit"]?.toBooleanStrict() ?: (b["anchorX"]!=null || b["anchorY"]!=null)) }
             row.child("placement")?.let { p -> poses[id] = Placement(p.d("x",-2e7,2e7),p.d("y",-2e7,2e7),p.d("turn",-72000.0,72000.0)) }
             row.child("input")?.let { item ->
                 require(item["kind"] in Scene.LAYER_TAGS)

@@ -7,6 +7,8 @@ Import [drop-and-bake.xml](../testdata/physics/drop-and-bake.xml) into the Compa
 3. In Bake options leave **Copy** on and apply. The copy should open with ordinary editable position/rotation keys; scrub outside Physics. Reopen the original: the ball and box should still have no generated keys. For in-place testing, use only the disposable original: turn Copy off, apply, undo once and redo. Cancel or discard an uncommitted edit and confirm that no layers changed.
 4. In Physics on the disposable copy, select Ball and open **Keys & batch**. Set a Density key at frame 6 to 2.5, choose save settings, close and reopen. Confirm the same property, frame and value. Record APK tag, device/OS, whether both Apply modes worked, and the first unexpected step. A host test, successful build or earlier preview result does not establish that this device passed.
 
+Cancel during a running bake stops that operation and keeps the working settings; use Cancel again and Discard only to leave without saving. In-place Apply writes and syncs a staged project file before replacing the original and adding a single undo entry. A save failure leaves the open project and its history unchanged so you can retry. The Driven anchor defaults to the collider’s centre of mass; a saved explicit anchor, including an old explicitly stored zero, remains body-local.
+
 ## Acceptance evidence and outstanding scope
 
 | Spec cases | Automated evidence in this checkout | What that does not establish |

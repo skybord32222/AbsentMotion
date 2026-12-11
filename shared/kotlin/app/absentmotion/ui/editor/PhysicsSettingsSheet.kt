@@ -27,7 +27,7 @@ private fun Check(label: String, checked: Boolean, set: (Boolean) -> Unit) {
 @Composable
 internal fun PhysicsSettingsSheet(
     title: String, body: BodySettings?, world: WorldSettings, fixed: Boolean,
-    onDismiss: () -> Unit, sensors:Map<Long,String> = emptyMap(), destinations:Map<Long,String> = emptyMap(), save: (BodySettings?, WorldSettings) -> Unit,
+    onDismiss: () -> Unit, sensors:Map<Long,String> = emptyMap(), destinations:Map<Long,String> = emptyMap(), mesh:PhysicsMesh?=null, save: (BodySettings?, WorldSettings) -> Unit,
 ) {
     var b by remember { mutableStateOf(body ?: BodySettings()) }
     var w by remember { mutableStateOf(world) }
@@ -48,8 +48,8 @@ internal fun PhysicsSettingsSheet(
         NumberField(R.string.layer_tool_frame, "", b.handoffFrame.toDouble(), 0.0, Int.MAX_VALUE.toDouble(), true),
         NumberField(R.string.physics_tension, "s⁻¹", b.tension, 0.0, 60.0),
         NumberField(R.string.bone_damping, "ζ", b.damping, 0.0, 4.0),
-        NumberField(R.string.physics_anchor, "X px", b.anchorX, -1e7, 1e7),
-        NumberField(R.string.physics_anchor, "Y px", b.anchorY, -1e7, 1e7),
+        NumberField(R.string.physics_anchor, "X px", b.followAnchor(mesh).x, -1e7, 1e7),
+        NumberField(R.string.physics_anchor, "Y px", b.followAnchor(mesh).y, -1e7, 1e7),
         NumberField(R.string.physics_field_strength, "m/s²", b.fields.strength, 0.0, 1000.0),
         NumberField(R.string.physics_field_radius, "px", b.fields.reach, 0.0, 1e7),
         NumberField(R.string.layer_tool_frame, "", b.fields.pulseFrame, 0.0, Int.MAX_VALUE.toDouble()),
@@ -185,8 +185,9 @@ internal fun PhysicsSettingsSheet(
                     }) { Text(stringResource(R.string.desk_shortcuts_reset_all)) }
                     TextButton(enabled = (!b.jump.enabled || fixed || numberFactor!=null) && params.indices.all { !active(it) || parsed(it) != null }, onClick = {
                         val n = params.indices.map { if (active(it)) parsed(it) ?: return@TextButton else params[it].value }
+                        val anchorChanged=PVertex(n.getOrElse(12){0.0},n.getOrElse(13){0.0})!=b.followAnchor(mesh)
                         if (isBody) save(b.copy(fluid=b.fluid.copy(density=n[20],drag=n[21],lift=n[22]),fields=b.fields.copy(strength=n[14],reach=n[15],pulseFrame=n[16],pulseReach=n[17],impulse=n[18],rays=n[19].toInt()),jump=b.jump.copy(factor=numberFactor ?: b.jump.factor),density=n[0], friction=n[1], bounce=n[2], speed=n[3], direction=n[4], spin=n[5],
-                            linearDrag=n[6], angularDrag=n[7], gravityScale=n[8],handoffFrame=n[9].toInt(),tension=n[10],damping=n[11],anchorX=n[12],anchorY=n[13]), world)
+                            linearDrag=n[6], angularDrag=n[7], gravityScale=n[8],handoffFrame=n[9].toInt(),tension=n[10],damping=n[11],anchorExplicit=b.anchorExplicit || anchorChanged,anchorX=if(anchorChanged) n[12] else b.anchorX,anchorY=if(anchorChanged) n[13] else b.anchorY), world)
                         else save(null, w.copy(gravity=n[0], direction=n[1], pixelsPerMetre=n[2], substeps=n[3].toInt(), divider=n[4], iterations=n[5].toInt()))
                     }) { Text(stringResource(R.string.apply)) }
                 }

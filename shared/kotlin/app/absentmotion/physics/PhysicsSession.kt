@@ -66,6 +66,7 @@ internal class PhysicsSessionGate {
         applying = true
         return true
     }
+    fun stopBake(cancel:()->Unit):Boolean { if(!applying) return false; cancel(); return true }
     fun endBake() { applying = false }
     fun dismiss() { open = false }
     fun edit(change: () -> Unit) { if (open && !applying) change() }

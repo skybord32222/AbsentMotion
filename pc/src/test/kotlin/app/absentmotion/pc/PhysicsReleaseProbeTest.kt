@@ -8,6 +8,37 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class PhysicsReleaseProbeTest {
+    @Test fun editorCommitsOneDurableChangeOnlyAfterSuccessfulInstallation() {
+        val dir=java.nio.file.Files.createTempDirectory("physics-in-place-editor").toFile()
+        val prior=System.getProperty("am.data")
+        System.setProperty("am.data",dir.absolutePath)
+        val executor=java.util.concurrent.Executors.newSingleThreadScheduledExecutor()
+        val engine=app.absentmotion.engine.EngineThread(0).apply { close() }
+        try {
+            val source=Scene.create("Source",240,160,24,0)
+            val store=app.absentmotion.library.ProjectStore(dir.resolve("data"));val id=store.create(source)
+            val recovery=app.absentmotion.library.Recovery(dir.resolve("recover"))
+            val saver=app.absentmotion.library.ProjectSaver(id,store,recovery,{},executor)
+            val state=EditorState(id,source,store,engine,app.absentmotion.library.AppSettings(android.content.Context()),saver)
+            val root=state.project
+            val candidate=state.physicsCandidate(root,emptyList(),state.scene.withTitle("Baked"))
+            val target=store.sceneFile(id)
+            val failed=app.absentmotion.library.PhysicsInPlace.prepare(target,candidate)
+            failed.stage.delete()
+            assertTrue(runCatching { state.installPhysicsCandidate(root,emptyList(),candidate,failed::install) }.isFailure)
+            assertEquals("Source",state.scene.title);assertFalse(state.canUndo);assertEquals("Source",store.load(id)!!.title)
+            val ready=app.absentmotion.library.PhysicsInPlace.prepare(target,candidate)
+            state.installPhysicsCandidate(root,emptyList(),candidate,ready::install)
+            assertEquals("Baked",store.load(id)!!.title);assertEquals("Baked",state.scene.title)
+            state.undo();saver.flush().get();assertEquals("Source",store.load(id)!!.title);assertFalse(state.canUndo)
+            state.redo();saver.flush().get();assertEquals("Baked",store.load(id)!!.title);assertFalse(state.canRedo)
+        } finally {
+            executor.shutdownNow();engine.close()
+            if(prior==null) System.clearProperty("am.data") else System.setProperty("am.data",prior)
+            dir.deleteRecursively()
+        }
+    }
+
     @Test fun importableDropBakesAndReopensWithNormalEditableTracks() {
         val input=listOf(File("testdata/physics/drop-and-bake.xml"),File("../testdata/physics/drop-and-bake.xml")).first { it.isFile }
         val xml=input.readText()

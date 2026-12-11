@@ -4,6 +4,20 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class PhysicsModesTest {
+    @Test fun asymmetricDrivenMeshDefaultsToMassCentreButExplicitOriginRemainsDistinct() {
+        val mesh=PhysicsMesh(listOf(listOf(PVertex(0.0,0.0),PVertex(60.0,0.0),PVertex(0.0,30.0))))
+        val opt=BodySettings(behavior=BodyBehavior.Driven,tension=7.0)
+        assertEquals(mesh.centre,opt.followAnchor(mesh))
+        val base=PhysicsBody(1,PhysicsShape.Mesh,60.0,30.0,50.0,50.0,0.0,0,30,false,opt,mesh,
+            source={f->PhysicsPose(50.0,50.0+f*2,0.0)})
+        fun path(settings:BodySettings)=buildList { simulatePhysics(listOf(base.copy(settings=settings)),0,30,30,WorldSettings(gravity=0.0)) { _,p->add(p.getValue(1L)) } }
+        val auto=path(opt)
+        assertEquals(auto,path(opt.copy(anchorExplicit=true,anchorX=mesh.centre.x,anchorY=mesh.centre.y)))
+        val origin=opt.copy(anchorExplicit=true)
+        assertEquals(PVertex(0.0,0.0),origin.followAnchor(mesh))
+        assertTrue(auto.zip(path(origin)).any { (a,b)->kotlin.math.abs(a.angle-b.angle)>0.1 })
+    }
+
     private fun spec(id:Long,x:Double=0.0,y:Double=0.0) = PhysicsBody(id,PhysicsShape.Box,10.0,10.0,x,y,0.0,0,30,false)
     private fun run(vararg bodies:PhysicsBody, world:WorldSettings=WorldSettings(gravity=0.0), first:Int=0,last:Int=30) =
         buildMap { simulatePhysics(bodies.toList(),first,last,30,world) { f,p -> put(f,p) } }

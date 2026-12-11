@@ -108,6 +108,14 @@ class ProjectSaver(
 
     fun flush(): Future<*> = project.flush().also { drafts.flush() }
 
+    internal fun afterAtomicInstall(scene:Scene) {
+        drafts.cancel()
+        executor.submit {
+            recovery.clear(id)
+            runCatching { store.versions.snapshot(id,scene,SNAPSHOT_GAP_MS) }
+        }
+    }
+
     fun snapshot(scene: Scene): Future<*> = executor.submit { runCatching { store.versions.snapshot(id, scene) } }
 
     companion object {

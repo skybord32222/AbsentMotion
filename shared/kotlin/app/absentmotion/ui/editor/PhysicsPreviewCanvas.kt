@@ -85,7 +85,7 @@ internal fun PhysicsPreviewCanvas(
                             body != null && tool == PreviewTool.Anchor && body.settings.behavior==BodyBehavior.Driven -> {
                                 val a=Math.toRadians(body.angle)
                                 change(setup.copy(properties=setup.properties+(body.id to body.settings.copy(
-                                    anchorX=(dx*cos(a)+dy*sin(a)).coerceIn(-1e7,1e7),anchorY=(-dx*sin(a)+dy*cos(a)).coerceIn(-1e7,1e7)))))
+                                    anchorExplicit=true,anchorX=(dx*cos(a)+dy*sin(a)).coerceIn(-1e7,1e7),anchorY=(-dx*sin(a)+dy*cos(a)).coerceIn(-1e7,1e7)))))
                             }
                             body != null && tool == PreviewTool.Launch && !body.fixed -> change(setup.copy(properties = setup.properties + (body.id to body.settings.copy(
                                 speed = (hypot(dx,dy)/(setup.world.pixelsPerMetre*0.25)).coerceAtMost(1000.0), direction = deg))))
@@ -171,7 +171,8 @@ internal fun PhysicsPreviewCanvas(
             }
             if (Overlay.Names in overlays) drawText(measurer.measure(labels[body.id].orEmpty(), TextStyle(color = Color.White, fontSize = 12.sp)), topLeft = centre + Offset(4f,4f))
             if(tool==PreviewTool.Anchor && selected==body.id && body.settings.behavior==BodyBehavior.Driven) rotate(p.angle.toFloat(),centre) {
-                val handle=centre+Offset(body.settings.anchorX.toFloat()*scale,body.settings.anchorY.toFloat()*scale)
+                val local=body.settings.followAnchor(body.mesh)
+                val handle=centre+Offset(local.x.toFloat()*scale,local.y.toFloat()*scale)
                 drawLine(Color.Magenta,centre,handle,2f);drawCircle(Color.Magenta,5f,handle)
             }
             if (Overlay.Velocity in overlays && !body.fixed) {

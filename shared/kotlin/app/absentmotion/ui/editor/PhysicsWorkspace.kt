@@ -164,18 +164,35 @@ internal fun PhysicsWorkspace(state: EditorState, close: () -> Unit) {
     }
     fun record(target: app.absentmotion.model.Scene) = PhysicsRecord(setup, first, until, draft.inputs,
         draft.inputs.keys.mapNotNull { id -> target.layer(id)?.let { id to physicsInputStamp(it) } }.toMap(), from, optimise, blur, positionError, angleError)
-    fun requestExit() { if (!baking && dirty) exitSheet = true else dismiss() }
+    fun requestExit() {
+        if (inputGate.stopBake { applyJob?.cancel() }) return
+        if (dirty) exitSheet = true else dismiss()
+    }
+    suspend fun installInPlace(root:app.absentmotion.model.Scene,path:List<Long>,result:app.absentmotion.model.Scene) {
+        val candidate=state.physicsCandidate(root,path,result)
+        var staged:app.absentmotion.library.PhysicsInPlace?=null
+        try {
+            withContext(Dispatchers.IO) {
+                state.saver.flush().get()
+                check(!state.saver.failing)
+                currentCoroutineContext().ensureActive()
+                staged=app.absentmotion.library.PhysicsInPlace.prepare(state.store.sceneFile(state.projectId),candidate)
+            }
+            currentCoroutineContext().ensureActive()
+            check(guard.applyIfCurrent(state.scene) { state.installPhysicsCandidate(root,path,candidate,checkNotNull(staged)::install) })
+            close()
+        } finally { withContext(NonCancellable+Dispatchers.IO) { staged?.discard() } }
+    }
     fun saveOnly() {
         if ((saved.warning && saved.record == null) || !inputGate.beginBake()) return
+        failed = false
         baking = true
         exitSheet = false
-        applyJob = scope.launch {
+        applyJob = scope.launch(start=CoroutineStart.UNDISPATCHED) {
             try {
+                val root=state.project; val path=state.groupPath.toList()
                 val next = withContext(Dispatchers.Default) { scene.withPhysicsRecord(record(scene)) }
-                check(guard.applyIfCurrent(state.scene) {
-                    state.edit { if (it.node === scene.node) next else it }
-                    close()
-                })
+                installInPlace(root,path,next)
             } catch (e: CancellationException) { throw e }
             catch (_: Exception) { failed = true }
             finally { inputGate.endBake(); baking = false }
@@ -189,12 +206,13 @@ internal fun PhysicsWorkspace(state: EditorState, close: () -> Unit) {
         val dynamic = bodies.filter { !it.fixed || (setup.poses[it.id] ?: Placement()) != Placement() }.map { it.id }.toSet()
         playing = false
         if (!inputGate.beginBake()) return
+        failed = false
         baking = true
         val root = state.project
         val path = state.groupPath.toList()
         val copyRequested = toCopy
         val copyTitle = root.title
-        applyJob = scope.launch {
+        applyJob = scope.launch(start=CoroutineStart.UNDISPATCHED) {
             var staged: app.absentmotion.library.PhysicsProjectCopy? = null
             try {
                 val contacts = cache?.second?.keys.orEmpty().flatMap { listOf(it - 1, it, it + 1) }.toSet()
@@ -226,10 +244,7 @@ internal fun PhysicsWorkspace(state: EditorState, close: () -> Unit) {
                         copy.accept()
                         close()
                     })
-                } else check(guard.applyIfCurrent(state.scene) {
-                    state.edit { current -> if (current.node === scene.node) result else current }
-                    if (state.scene.node === scene.node && result.node != scene.node) failed = true else close()
-                })
+                } else installInPlace(root,path,result)
             } catch (e: CancellationException) { throw e }
             catch (_: Exception) { failed = true }
             finally {
@@ -418,7 +433,7 @@ internal fun PhysicsWorkspace(state: EditorState, close: () -> Unit) {
         fun dismissSettings() { worldSheet = false; bodySheet = null }
         PhysicsSettingsSheet(
             if (editId == null) stringResource(R.string.physics_world) else layers.first { it.id == editId }.shownName(),
-            if (editId == null) null else bodySettings[editId] ?: BodySettings(), world, selected[editId] == true, ::dismissSettings, bodies.filter { it.id!=editId && it.settings.effectiveMode==CollisionMode.Sensor }.associate { it.id to (scene.layer(it.id)?.shownName() ?: it.id.toString()) }, bodies.associate { it.id to (scene.layer(it.id)?.shownName() ?: it.id.toString()) },
+            if (editId == null) null else bodySettings[editId] ?: BodySettings(), world, selected[editId] == true, ::dismissSettings, bodies.filter { it.id!=editId && it.settings.effectiveMode==CollisionMode.Sensor }.associate { it.id to (scene.layer(it.id)?.shownName() ?: it.id.toString()) }, bodies.associate { it.id to (scene.layer(it.id)?.shownName() ?: it.id.toString()) }, available[editId]?.mesh,
         ) { body, changedWorld ->
             if (editId != null && body != null) configure(setup.copy(properties = bodySettings + (editId to body)))
             else configure(setup.copy(world = changedWorld))

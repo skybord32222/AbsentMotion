@@ -16,6 +16,24 @@ class PhysicsCopyTest {
     private fun withImage(scene: Scene, uri: String) = Scene(scene.node.copy(children = scene.node.children + XmlNode("shape",
         mapOf("id" to "3", "startTime" to "0", "endTime" to "200", "fillType" to "media", "fillImage" to uri))))
 
+    @Test fun stagedInPlaceFailureAndCancelLeaveOriginalAndHistoryUntouched() {
+        val dir=tmp.newFolder()
+        val store=ProjectStore(dir);val source=base();val changed=source.withTitle("Baked");val id=store.create(source)
+        val target=store.sceneFile(id);val before=target.readBytes()
+        var live=source
+        val history=app.absentmotion.editor.EditHistory({live}) { s,_->live=s }
+        fun apply(stage:PhysicsInPlace) { stage.install();history.edit(null,changed) }
+        val canceled=PhysicsInPlace.prepare(target,changed)
+        assertArrayEquals(before,target.readBytes());canceled.discard()
+        val failed=PhysicsInPlace.prepare(target,changed);failed.stage.delete()
+        assertTrue(runCatching { apply(failed) }.isFailure); failed.discard()
+        assertArrayEquals(before,target.readBytes());assertFalse(history.canUndo)
+        val retry=PhysicsInPlace.prepare(target,changed);apply(retry);retry.discard()
+        assertEquals(changed.title,store.load(id)!!.title);assertEquals(changed,live)
+        history.undo();assertEquals(source,live);assertFalse(history.canUndo)
+        history.redo();assertEquals(changed,live);assertFalse(history.canRedo)
+    }
+
     @Test fun usesUnsavedRootAndPrivateCopiesOfOwnedMediaOnly() {
         val root = tmp.newFolder()
         val store = ProjectStore(root); val original = store.create(base())
