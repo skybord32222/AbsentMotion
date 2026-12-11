@@ -9,6 +9,53 @@ class PhysicsPersistenceTest {
     private fun box(id: Long) = Layer(XmlNode("shape", mapOf("id" to "$id", "s" to ".rect", "startTime" to "0", "endTime" to "999")))
         .withTransform("location", 50f, 25f, 7f).withProp("size", "vec2", 10f, 12f)
     private fun scene() = Scene(Scene.create("Input", 320, 200, 30, 0).node.with("totalTime", "999").copy(children = listOf(box(3).node)))
+    @Test fun dormantAndDrivenProduceEditableOrdinaryTracksMatchingEveryPreviewFrame() {
+        val original=scene()
+        for(mode in listOf(BodyBehavior.Dormant,BodyBehavior.Driven)) {
+            val settings=BodySettings(behavior=mode,tension=8.0)
+            val body=physicsBody(original,original.layer(3)!!,0,25,false,settings)!!
+            val incoming=body.copy(id=4,x=body.x-42,settings=BodySettings(speed=1.2,direction=0.0,gravityScale=0.0),source=null)
+            val bodies=if(mode==BodyBehavior.Dormant) listOf(body,incoming) else listOf(body.copy(source={ f->PhysicsPose(body.x+f*3,body.y+f,f*2) }))
+            val samples=buildMap { simulatePhysics(bodies,0,25,30,WorldSettings(gravity=if(mode==BodyBehavior.Dormant) 3.0 else 0.0)) { f,poses->put(f,poses) } }
+            val baked=Scene.parse(bakePhysics(original,samples,setOf(3)).toXml())
+            val layer=baked.layer(3)!!
+            for(ref in listOf(PropRef.Location,PropRef.Rotation)) assertTrue(layer.keyframes(ref).size>=2)
+            assertTrue(samples.getValue(25).getValue(3).x>body.x+1)
+            for((frame,poses) in samples) {
+                val expected=poses.getValue(3)
+                val evaluated=layer.at(baked.frameTime(frame),baked.fps)
+                assertEquals(expected.x,evaluated.location[0].toDouble(),0.01)
+                assertEquals(expected.y,evaluated.location[1].toDouble(),0.01)
+                assertEquals(expected.angle,baked.place(layer,baked.frameTime(frame)).rot.toDouble(),0.01)
+            }
+        }
+    }
+
+    @Test fun stableIdSurvivesEditorReorderingAndDuplicationWhileRegroupOrDeleteWarn() {
+        val source=scene()
+        val id=3L
+        val original=source.layer(id)!!
+        val setup=WorkspaceSetup(WorldSettings(),enabled=mapOf(id to false))
+        val record=PhysicsRecord(setup,0,20,mapOf(id to capturePhysicsInput(original)),mapOf(id to physicsInputStamp(original)))
+        val saved=source.withPhysicsRecord(record)
+        val copy=copyLayers(listOf(original),preserveOutsideParents=true,newId=saved.freeLayerIds()).single()
+        val duplicated=saved.addAbove(copy,id)
+        val reordered=duplicated.reorder(id,duplicated.layers.indexOfFirst { it.id==copy.id })
+        assertNotEquals(duplicated.layers.map { it.id },reordered.layers.map { it.id })
+        for(state in listOf(duplicated,reordered,reordered.update(id) { it.withLabel("renamed") })) {
+            val loaded=Scene.parse(state.toXml()).physicsRecord()
+            assertFalse(loaded.warning);assertEquals(record,loaded.record)
+            assertFalse(copy.id in loaded.record!!.inputs)
+        }
+        val grouped=reordered.grouped(setOf(id),null,500L,"group")
+        assertNotNull(grouped.layer(500L)!!.nested!!.layer(id))
+        for(state in listOf(grouped,reordered.remove(id))) {
+            val loaded=Scene.parse(state.toXml()).physicsRecord()
+            assertTrue(loaded.warning);assertEquals(record,loaded.record)
+            assertFalse(copy.id in loaded.record!!.inputs)
+        }
+    }
+
     @Test fun automaticAndExplicitZeroAnchorsRemainDistinctAfterReopening() {
         for(explicit in listOf(false,true)) {
             val body=BodySettings(behavior=BodyBehavior.Driven,anchorExplicit=explicit)
