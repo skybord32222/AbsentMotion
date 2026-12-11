@@ -3351,4 +3351,6 @@
     <string name="physics_contacts">Eventos de contacto</string>
     <string name="physics_dead">Inerte</string>
     <string name="physics_complex">Vista previa de física grande. Si se ralentiza o se detiene, usa menos cuerpos o un intervalo más corto.</string>
+    <string name="physics_bake_options">Opciones de horneado</string>
+    <string name="physics_optimise">Optimizar fotogramas clave</string>
 </resources>

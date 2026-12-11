@@ -3265,4 +3265,6 @@
     <string name="physics_contacts">Sự kiện tiếp xúc</string>
     <string name="physics_dead">Không hoạt động</string>
     <string name="physics_complex">Bản xem trước vật lý lớn. Nếu chạy chậm hoặc dừng, hãy giảm số vật thể hoặc rút ngắn khoảng thời gian.</string>
+    <string name="physics_bake_options">Tùy chọn ghi chuyển động</string>
+    <string name="physics_optimise">Tối ưu hóa khung hình chính</string>
 </resources>

@@ -3308,4 +3308,6 @@
     <string name="physics_contacts">সংস্পর্শের ঘটনা</string>
     <string name="physics_dead">নিষ্ক্রিয়</string>
     <string name="physics_complex">বড় পদার্থবিদ্যা প্রাকদর্শন। ধীর হয়ে গেলে বা থামলে বস্তু কমান বা সময়সীমা ছোট করুন।</string>
+    <string name="physics_bake_options">বেক করার বিকল্প</string>
+    <string name="physics_optimise">কীফ্রেম অপ্টিমাইজ করুন</string>
 </resources>

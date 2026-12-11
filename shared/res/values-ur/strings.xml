@@ -3308,4 +3308,6 @@
     <string name="physics_contacts">رابطے کے واقعات</string>
     <string name="physics_dead">غیر فعال</string>
     <string name="physics_complex">طبیعیات کا پیش منظر بڑا ہے۔ اگر یہ سست ہو یا رک جائے تو اجسام کم کریں یا دورانیہ گھٹائیں۔</string>
+    <string name="physics_bake_options">حرکت محفوظ کرنے کے اختیارات</string>
+    <string name="physics_optimise">کلیدی فریم بہتر بنائیں</string>
 </resources>

@@ -77,4 +77,23 @@ class PhysicsBakeTest {
         assertEquals(1, applied)
     }
 
+
+    @Test fun optimizedRangeMatchesDenseEvaluationKeepsProtectedFramesAndNativeBlur() {
+        val box = primitive(9, ".rect", 30f, 45f, 20f, 14f)
+        val scene = Scene(Scene.create("Output", 400, 300, 30, 0).node.with("totalTime", "2999").copy(children = listOf(box.node)))
+        val points = (8..40).associateWith { f -> mapOf(9L to PhysicsPose(30.0 + f * 2.0, 45.0, f * 12.0)) }
+        val dense = bakePhysics(scene, points, setOf(9L))
+        val packed = bakePhysics(scene, points, setOf(9L), PhysicsBakeOptions(true, 0.5, 0.1, setOf(21), true))
+        val a = dense.layer(9)!!; val b = packed.layer(9)!!
+        assertTrue(b.keyframes(PropRef.Location).size < a.keyframes(PropRef.Location).size)
+        assertTrue(b.node.children.any { it.name == "effect" && it["id"] == "absent.motionblur" })
+        assertFalse(a.node.children.any { it.name == "effect" })
+        val event = b.at(scene.frameTime(21), scene.fps).t
+        assertTrue(b.keyframes(PropRef.Location).any { kotlin.math.abs(it.t - event) < 0.000001f })
+        for (f in 0..scene.lastFrame) {
+            val x = a.at(scene.frameTime(f),scene.fps); val y = b.at(scene.frameTime(f),scene.fps)
+            assertEquals(x.location[0], y.location[0], 0.5f)
+            assertEquals(x.transform("rotation",0f)[0], y.transform("rotation",0f)[0], 0.1f)
+        }
+    }
 }

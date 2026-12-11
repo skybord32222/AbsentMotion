@@ -3342,4 +3342,6 @@
     <string name="physics_contacts">Contact events</string>
     <string name="physics_dead">Dead</string>
     <string name="physics_complex">Large physics preview. Use fewer bodies or a shorter range if it slows down or stops.</string>
+    <string name="physics_bake_options">Bake options</string>
+    <string name="physics_optimise">Optimise keyframes</string>
 </resources>

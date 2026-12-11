@@ -384,7 +384,9 @@ class MainActivity : ComponentActivity() {
                         else {
                             val screen = LocalConfiguration.current
                             CompositionLocalProvider(LocalWide provides tabletEditor(screen.smallestScreenWidthDp, screen.screenWidthDp), LocalTablet provides isTablet(screen.smallestScreenWidthDp), app.absentmotion.ui.editor.panels.LocalVibration provides settings.vibration, LocalDensity provides dense) {
-                                key(open) { Ltr { app.absentmotion.desk.DeskTyping.Track { CompositionLocalProvider(app.absentmotion.ui.home.LocalImportLink provides { if (!opening && !openingProject) projectLinkInput = "" }, app.absentmotion.desk.LocalDeskMenu provides deskBurger) { EditorScreen(open, onExit = ::closeEditor) } } } }
+                                key(open) { Ltr { app.absentmotion.desk.DeskTyping.Track { CompositionLocalProvider(app.absentmotion.ui.home.LocalImportLink provides { if (!opening && !openingProject) projectLinkInput = "" }, app.absentmotion.desk.LocalDeskMenu provides deskBurger) { EditorScreen(open, onExit = ::closeEditor, openPhysicsCopy = { id, baked, path ->
+                                    openPhysicsCopy(open, id, baked, path)
+                                }) } } } }
                             }
                         }
                         if (open.exportOpen) ExportScreen(open.project, open.exportFrame, engine, settings, fromProjectList = false, outdated) { open.exportOpen = false }
@@ -770,8 +772,18 @@ class MainActivity : ComponentActivity() {
         val scene = loadInBackground(id) ?: return null
         addedEffects.confirmMissing(scene, id)
         cameFromEditor = true
+        return prepareOpenedProject(id, scene, emptyList()).also { editor = it }
+    }
+
+    internal fun openPhysicsCopy(original: EditorState, id: String, scene: app.absentmotion.model.Scene, path: List<Long>): Boolean =
+        app.absentmotion.library.activatePhysicsCopy(
+            { editor === original }, { prepareOpenedProject(id, scene, path) }, { editor = it },
+            { engine.setScene(original.scene) }
+        )
+
+    private fun prepareOpenedProject(id: String, scene: app.absentmotion.model.Scene, path: List<Long>): EditorState {
         val saver = ProjectSaver(id, store, recovery, failed = { runOnUiThread { Toast.makeText(this, getString(R.string.home_save_project_failed), Toast.LENGTH_LONG).show() } })
-        return EditorState(id, scene, store, engine, settings, saver).also { editor = it; installFonts(it); CrashLogs.opened(scene) }
+        return EditorState(id, scene, store, engine, settings, saver).also { next -> path.forEach(next::enterGroup); installFonts(next); CrashLogs.opened(scene) }
     }
 
     private fun collectMedia(id: String) {

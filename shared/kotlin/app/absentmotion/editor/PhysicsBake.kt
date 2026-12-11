@@ -35,20 +35,44 @@ internal fun physicsBody(scene: Scene, layer: Layer, first: Int, last: Int, fixe
     return PhysicsBody(layer.id, if (circle) PhysicsShape.Circle else PhysicsShape.Box, w, h, x, y, angle, start, end, fixed)
 }
 
-internal fun bakePhysics(scene: Scene, samples: Map<Int, Map<Long, PhysicsPose>>, dynamicIds: Set<Long>): Scene {
+internal data class PhysicsBakeOptions(
+    val optimise: Boolean = false, val positionError: Double = 0.5, val angleError: Double = 0.1,
+    val protectedFrames: Set<Int> = emptySet(), val motionBlur: Boolean = false,
+) {
+    init { require(positionError.isFinite() && positionError in 0.0..100.0 && angleError.isFinite() && angleError in 0.0..360.0) }
+}
+
+private fun reducedPhysicsKeys(frames: List<Int>, keys: List<Keyframe>, tolerance: Double, guarded: Set<Int>): List<Keyframe> {
+    if (keys.size < 3) return keys
+    val times = keys.map { it.t }.toFloatArray()
+    val values = keys.map { it.v.split(',').map(String::toFloat).toFloatArray() }
+    val locks = frames.indices.filter { it == 0 || it == frames.lastIndex || frames[it] in guarded }.toSortedSet()
+    val out = sortedSetOf<Int>()
+    for ((lo,hi) in locks.zipWithNext()) {
+        val local = simplifyKeys(times.copyOfRange(lo,hi+1), values.subList(lo,hi+1), (tolerance/kotlin.math.sqrt(values[0].size.toDouble())).toFloat())
+        local.forEach { out += it + lo }
+    }
+    return out.map(keys::get)
+}
+
+internal fun bakePhysics(scene: Scene, samples: Map<Int, Map<Long, PhysicsPose>>, dynamicIds: Set<Long>, options: PhysicsBakeOptions = PhysicsBakeOptions(), checkpoint: () -> Unit = {}): Scene {
     if (samples.isEmpty()) return scene
     val first = samples.keys.min()
     val last = samples.keys.max()
     return dynamicIds.fold(scene) { result, id ->
+        checkpoint()
         val layer = scene.layer(id) ?: return@fold result
         val body = physicsBody(scene, layer, first, last, false) ?: return@fold result
         val poses = samples.entries.filter { id in it.value }.sortedBy { it.key }
         if (poses.isEmpty()) return@fold result
         require(poses.size == body.last - body.first + 1 && poses.first().key == body.first && poses.last().key == body.last)
+        val frames = mutableListOf<Int>()
         val loc = mutableListOf<Keyframe>()
         val rot = mutableListOf<Keyframe>()
         val originalAngle = layer.transform("rotation", 0f)[0]
         fun key(frame: Int, pose: PhysicsPose?) {
+            checkpoint()
+            frames += frame
             val at = layer.at(scene.frameTime(frame), scene.fps)
             val p = at.location.copyOf()
             if (pose != null) {
@@ -69,8 +93,16 @@ internal fun bakePhysics(scene: Scene, samples: Map<Int, Map<Long, PhysicsPose>>
             for ((ref, keys) in listOf(PropRef.Location to loc, PropRef.Rotation to rot)) {
                 val original = if (ref == PropRef.Location) formatFloats(source.location) else formatFloats(floatArrayOf(originalAngle))
                 if (keys.any { it.v != original }) {
-                    updated = updated.withElement(ref, (source.element(ref) ?: XmlNode(ref.name)).with("loop", null).with("loopPause", null).withKeyframes(keys))
+                    val protected = options.protectedFrames + setOf(body.first, body.last)
+                    val kept = if (options.optimise) reducedPhysicsKeys(frames, keys,
+                        if (ref == PropRef.Location) options.positionError else options.angleError, protected) else keys
+                    updated = updated.withElement(ref, (source.element(ref) ?: XmlNode(ref.name)).with("loop", null).with("loopPause", null).withKeyframes(kept))
                 }
+            }
+            if (options.motionBlur && poses.size > 1 && poses.any { it.value.getValue(id) != poses.first().value.getValue(id) }) {
+                val existing = updated.node.children.filter { it.name == "effect" }.indexOfFirst { it["id"] == "absent.motionblur" || it["id"] == "absent.shutterblur" }
+                updated = if (existing >= 0) updated.withEffect(existing) { it.with("hidden", "false") }
+                    else updated.addEffect(XmlNode("effect", mapOf("id" to "absent.motionblur", "hidden" to "false")))
             }
             updated
         }

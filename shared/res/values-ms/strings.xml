@@ -3265,4 +3265,6 @@
     <string name="physics_contacts">Peristiwa sentuhan</string>
     <string name="physics_dead">Lengai</string>
     <string name="physics_complex">Pratonton fizik besar. Jika menjadi perlahan atau terhenti, kurangkan bilangan jasad atau pendekkan julat.</string>
+    <string name="physics_bake_options">Pilihan pembakaran gerakan</string>
+    <string name="physics_optimise">Optimumkan bingkai utama</string>
 </resources>

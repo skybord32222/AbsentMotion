@@ -3308,4 +3308,6 @@
     <string name="physics_contacts">Mga kaganapan sa kontak</string>
     <string name="physics_dead">Hindi aktibo</string>
     <string name="physics_complex">Malaki ang physics preview. Kung bumagal o huminto ito, bawasan ang mga katawan o paikliin ang saklaw.</string>
+    <string name="physics_bake_options">Mga opsyon sa pag-bake</string>
+    <string name="physics_optimise">I-optimize ang mga keyframe</string>
 </resources>

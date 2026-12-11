@@ -205,6 +205,36 @@ class ProjectStore(private val root: File, private val dropProxies: (Collection<
         return copy
     }
 
+    internal fun preparePhysicsCopy(id: String, live: Scene, title: String, checkActive: () -> Unit = {}): PhysicsProjectCopy {
+        checkActive()
+        val target = newId()
+        val copyDir = mediaDir(target)
+        val destination = sceneFile(target)
+        check(!copyDir.exists() && !destination.exists())
+        val copy = PhysicsProjectCopy(target) {
+            val xmlRemoved = !destination.exists() || destination.delete()
+            val mediaRemoved = !copyDir.exists() || copyDir.deleteRecursively()
+            check(xmlRemoved && mediaRemoved)
+        }
+        try {
+            val source = mediaDir(id)
+            var scene = live.withTitle(title)
+            if (source.isDirectory) {
+                val old = folderUri(source)
+                val fresh = folderUri(copyDir)
+                copyPhysicsMedia(source, copyDir, checkActive)
+                scene = Scene(scene.node.mapMediaUris { uri -> fileForm(uri).let { if (it.startsWith(old)) fresh + it.substring(old.length) else uri } })
+            }
+            checkActive()
+            save(target, scene)
+            checkActive()
+            return copy
+        } catch (failure: Throwable) {
+            copy.discard()
+            throw failure
+        }
+    }
+
     fun replaceWith(id: String, from: String) {
         val incoming = text(from) ?: throw java.io.IOException("Missing project $from")
         text(id)?.let { if (projectScene(it) != null) versions.snapshot(id, it) else versions.keepDamaged(id, it) }

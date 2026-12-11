@@ -3308,4 +3308,6 @@
     <string name="physics_contacts">Kontaktereignisse</string>
     <string name="physics_dead">Inaktiv</string>
     <string name="physics_complex">Große Physikvorschau. Wird sie langsam oder hält sie an, verwende weniger Körper oder einen kürzeren Bereich.</string>
+    <string name="physics_bake_options">Optionen zum Backen</string>
+    <string name="physics_optimise">Schlüsselbilder optimieren</string>
 </resources>

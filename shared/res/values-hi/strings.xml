@@ -3308,4 +3308,6 @@
     <string name="physics_contacts">संपर्क घटनाएँ</string>
     <string name="physics_dead">निष्क्रिय</string>
     <string name="physics_complex">यह बड़ा भौतिकी पूर्वावलोकन है। धीमा होने या रुकने पर पिंडों की संख्या या अवधि घटाएँ।</string>
+    <string name="physics_bake_options">बेक करने के विकल्प</string>
+    <string name="physics_optimise">कीफ़्रेम ऑप्टिमाइज़ करें</string>
 </resources>

@@ -3308,4 +3308,6 @@
     <string name="physics_contacts">Temas olayları</string>
     <string name="physics_dead">Etkisiz</string>
     <string name="physics_complex">Büyük fizik önizlemesi. Yavaşlar veya durursa cisim sayısını azaltın ya da aralığı kısaltın.</string>
+    <string name="physics_bake_options">Hareketi kaydetme seçenekleri</string>
+    <string name="physics_optimise">Anahtar kareleri iyileştir</string>
 </resources>

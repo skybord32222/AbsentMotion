@@ -3308,4 +3308,6 @@
     <string name="physics_contacts">Contactgebeurtenissen</string>
     <string name="physics_dead">Inert</string>
     <string name="physics_complex">Groot fysicavoorbeeld. Gebruik minder lichamen of een korter bereik als het vertraagt of stopt.</string>
+    <string name="physics_bake_options">Bakopties</string>
+    <string name="physics_optimise">Sleutelframes optimaliseren</string>
 </resources>

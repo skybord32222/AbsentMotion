@@ -3265,4 +3265,6 @@
     <string name="physics_contacts">接触イベント</string>
     <string name="physics_dead">物理演算なし</string>
     <string name="physics_complex">大規模な物理プレビューです。遅くなったり停止したりする場合は、物体数を減らすか範囲を短くしてください。</string>
+    <string name="physics_bake_options">ベイク設定</string>
+    <string name="physics_optimise">キーフレームを最適化</string>
 </resources>

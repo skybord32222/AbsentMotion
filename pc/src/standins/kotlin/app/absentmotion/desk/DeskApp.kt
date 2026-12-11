@@ -282,8 +282,18 @@ class DeskAppState {
     suspend fun openNow(id: String): EditorState? {
         val scene = load(id) ?: return null
         addedEffects.confirmMissing(scene, id)
+        return prepareOpenedProject(id, scene, emptyList()).also { editor = it }
+    }
+
+    internal fun openPhysicsCopy(original: EditorState, id: String, scene: app.absentmotion.model.Scene, path: List<Long>): Boolean =
+        app.absentmotion.library.activatePhysicsCopy(
+            { editor === original }, { prepareOpenedProject(id, scene, path) }, { editor = it },
+            { DeskLibrary.open(original.projectId, original.scene.media.map { it.uri }); engine.setScene(original.scene) }
+        )
+
+    private fun prepareOpenedProject(id: String, scene: app.absentmotion.model.Scene, path: List<Long>): EditorState {
         val saver = ProjectSaver(id, store, recovery, failed = { javax.swing.SwingUtilities.invokeLater { toast(R.string.home_save_project_failed) } })
-        return EditorState(id, scene, store, engine, settings, saver).also { DeskLibrary.open(id, it.scene.media.map { m -> m.uri }); editor = it; installFonts(it); CrashLogs.opened(scene); CrashLogs.onScreen("editing a project") }
+        return EditorState(id, scene, store, engine, settings, saver).also { next -> path.forEach(next::enterGroup); installFonts(next); DeskLibrary.open(id, next.scene.media.map { m -> m.uri }); CrashLogs.opened(scene); CrashLogs.onScreen("editing a project") }
     }
 
     private fun installFonts(state: EditorState) {
@@ -614,7 +624,9 @@ private fun DeskContent(app: DeskAppState, scale: Float) {
             } else {
                 Box(Modifier.fillMaxSize().enterZoom()) {
                     CompositionLocalProvider(LocalDensity provides Density(density.density, density.fontScale.coerceAtMost(1.3f))) {
-                        key(open) { Ltr { CompositionLocalProvider(LocalImportLink provides { if (!app.opening) app.importLinkOpen = true }) { EditorScreen(open, onExit = { scope.launch { app.closeEditor() } }) } } }
+                        key(open) { Ltr { CompositionLocalProvider(LocalImportLink provides { if (!app.opening) app.importLinkOpen = true }) { EditorScreen(open, onExit = { scope.launch { app.closeEditor() } }, openPhysicsCopy = { id, baked, path ->
+                                    app.openPhysicsCopy(open, id, baked, path)
+                                }) } } }
                     }
                     if (open.exportOpen) ExportScreen(open.project, open.exportFrame, app.engine, app.settings, fromProjectList = false, null) { open.exportOpen = false }
                 }

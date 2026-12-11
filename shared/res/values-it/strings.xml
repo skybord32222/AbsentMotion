@@ -3351,4 +3351,6 @@
     <string name="physics_contacts">Eventi di contatto</string>
     <string name="physics_dead">Inerte</string>
     <string name="physics_complex">Anteprima fisica di grandi dimensioni. Se rallenta o si arresta, riduci il numero di corpi o accorcia l’intervallo.</string>
+    <string name="physics_bake_options">Opzioni di conversione</string>
+    <string name="physics_optimise">Ottimizza fotogrammi chiave</string>
 </resources>

@@ -3351,4 +3351,6 @@
     <string name="physics_contacts">Eventos de contato</string>
     <string name="physics_dead">Inerte</string>
     <string name="physics_complex">Prévia de física grande. Use menos corpos ou um intervalo menor se ela ficar lenta ou parar.</string>
+    <string name="physics_bake_options">Opções de conversão</string>
+    <string name="physics_optimise">Otimizar quadros-chave</string>
 </resources>

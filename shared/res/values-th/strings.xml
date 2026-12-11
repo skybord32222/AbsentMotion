@@ -3265,4 +3265,6 @@
     <string name="physics_contacts">เหตุการณ์สัมผัส</string>
     <string name="physics_dead">ไม่จำลอง</string>
     <string name="physics_complex">ตัวอย่างฟิสิกส์มีขนาดใหญ่ หากทำงานช้าหรือหยุด ให้ลดจำนวนวัตถุหรือช่วงเวลา</string>
+    <string name="physics_bake_options">ตัวเลือกการบันทึกการเคลื่อนไหว</string>
+    <string name="physics_optimise">ปรับคีย์เฟรมให้เหมาะสม</string>
 </resources>

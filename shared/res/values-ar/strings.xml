@@ -3480,4 +3480,6 @@
     <string name="physics_contacts">أحداث التلامس</string>
     <string name="physics_dead">خامل</string>
     <string name="physics_complex">معاينة فيزيائية كبيرة. استخدم أجسامًا أقل أو نطاقًا أقصر إذا تباطأت أو توقفت.</string>
+    <string name="physics_bake_options">خيارات إنشاء الإطارات</string>
+    <string name="physics_optimise">تحسين الإطارات الرئيسية</string>
 </resources>

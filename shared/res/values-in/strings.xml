@@ -3265,4 +3265,6 @@
     <string name="physics_contacts">Peristiwa kontak</string>
     <string name="physics_dead">Nonaktif</string>
     <string name="physics_complex">Pratinjau fisika besar. Kurangi jumlah objek atau pendekkan rentang jika melambat atau berhenti.</string>
+    <string name="physics_bake_options">Opsi perekaman gerak</string>
+    <string name="physics_optimise">Optimalkan bingkai kunci</string>
 </resources>

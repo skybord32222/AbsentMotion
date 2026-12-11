@@ -3394,4 +3394,6 @@
     <string name="physics_contacts">Події контакту</string>
     <string name="physics_dead">Інертне</string>
     <string name="physics_complex">Великий попередній перегляд фізики. Якщо він сповільниться або зупиниться, зменште кількість тіл або скоротіть діапазон.</string>
+    <string name="physics_bake_options">Параметри запікання</string>
+    <string name="physics_optimise">Оптимізувати ключові кадри</string>
 </resources>

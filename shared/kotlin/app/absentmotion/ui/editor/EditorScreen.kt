@@ -75,10 +75,12 @@ import kotlinx.coroutines.launch
 import androidx.compose.ui.platform.LocalContext
 import app.absentmotion.ui.home.DialogPill
 
+internal val LocalOpenPhysicsCopy = staticCompositionLocalOf<((String, app.absentmotion.model.Scene, List<Long>) -> Boolean)?> { null }
+
 internal val LocalEditorScope = staticCompositionLocalOf<CoroutineScope> { error("outside the editor") }
 
 @Composable
-fun EditorScreen(state: EditorState, onExit: () -> Unit) {
+fun EditorScreen(state: EditorState, onExit: () -> Unit, openPhysicsCopy: ((String, app.absentmotion.model.Scene, List<Long>) -> Boolean)? = null) {
     val scope = rememberCoroutineScope()
     LaunchedEffect(state) {
         androidx.compose.runtime.snapshotFlow { state.project }.collectLatest { project ->
@@ -86,7 +88,7 @@ fun EditorScreen(state: EditorState, onExit: () -> Unit) {
         }
     }
     DisposableEffect(state) { onDispose { app.absentmotion.media.VideoProxies.inUse(state, emptySet()); app.absentmotion.editor.MultiSelect.clear(); app.absentmotion.ui.editor.DeskDrop.clear() } }
-    CompositionLocalProvider(LocalEditorScope provides scope, LocalDeskEditor provides deskLayout) {
+    CompositionLocalProvider(LocalOpenPhysicsCopy provides openPhysicsCopy, LocalEditorScope provides scope, LocalDeskEditor provides deskLayout) {
         Box(Modifier.fillMaxSize().pointerInput(Unit) {
             awaitPointerEventScope {
                 while (true) {

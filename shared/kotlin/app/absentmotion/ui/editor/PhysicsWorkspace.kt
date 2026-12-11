@@ -1,6 +1,7 @@
 package app.absentmotion.ui.editor
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.background
@@ -26,6 +27,8 @@ import kotlinx.coroutines.*
 
 @Composable
 internal fun PhysicsWorkspace(state: EditorState, close: () -> Unit) {
+    val openCopy = LocalOpenPhysicsCopy.current
+    var toCopy by remember { mutableStateOf(true) }
     val scene = remember { state.scene }
     val guard = remember { PhysicsApplyGuard(scene) }
     val inputGate = remember { PhysicsSessionGate() }
@@ -33,6 +36,13 @@ internal fun PhysicsWorkspace(state: EditorState, close: () -> Unit) {
     fun dismiss() { inputGate.dismiss(); guard.dismiss(); applyJob?.cancel(); close() }
     val first = remember { state.frame.coerceIn(0, scene.lastFrame) }
     val last = scene.lastFrame
+    var outputSheet by remember { mutableStateOf(false) }
+    var from by remember { mutableIntStateOf(first) }
+    var until by remember { mutableIntStateOf(last) }
+    var optimise by remember { mutableStateOf(true) }
+    var blur by remember { mutableStateOf(false) }
+    var positionError by remember { mutableDoubleStateOf(0.5) }
+    var angleError by remember { mutableDoubleStateOf(0.1) }
     val layers = remember(scene) { scene.layers }
     val available = remember(scene, first, last) {
         layers.mapNotNull { layer -> physicsBody(scene, layer, first, last, false)?.let { layer.id to it } }.toMap()
@@ -189,31 +199,97 @@ internal fun PhysicsWorkspace(state: EditorState, close: () -> Unit) {
             if (stale || failed) Text(stringResource(if (stale) R.string.physics_stale else R.string.physics_failed))
             else if (baking) LinearProgressIndicator(Modifier.fillMaxWidth())
             else if (bodies.isNotEmpty() && cache == null) LinearProgressIndicator(progress = { progress }, Modifier.fillMaxWidth())
+            TextButton(enabled = !baking, onClick = { playing = false; outputSheet = true }) {
+                Text(stringResource(R.string.physics_bake_options) + " · " + stringResource(if (toCopy) R.string.palette_copy else R.string.apply) + " · $from…$until")
+            }
             Row {
                 TextButton(enabled = cache != null && !baking, onClick = { if (!playing && frame == last) frame = first; playing = !playing }) {
                     Text(stringResource(if (playing) R.string.play_pause else R.string.play_play))
                 }
                 TextButton(onClick = ::dismiss) { Text(stringResource(R.string.cancel)) }
-                TextButton(enabled = cache != null && !stale && !baking && bodies.any { !it.fixed || (setup.poses[it.id] ?: Placement()) != Placement() }, onClick = {
+                TextButton(enabled = cache != null && (!toCopy || openCopy != null) && !stale && !baking && bodies.any { !it.fixed || (setup.poses[it.id] ?: Placement()) != Placement() }, onClick = {
                     val samples = cache?.first ?: return@TextButton
                     val dynamic = bodies.filter { !it.fixed || (setup.poses[it.id] ?: Placement()) != Placement() }.map { it.id }.toSet()
                     playing = false
                     if (!inputGate.beginBake()) return@TextButton
                     baking = true
+                    val root = state.project
+                    val path = state.groupPath.toList()
+                    val copyRequested = toCopy
+                    val copyTitle = root.title
                     applyJob = scope.launch {
+                        var staged: app.absentmotion.library.PhysicsProjectCopy? = null
                         try {
-                            val result = withContext(Dispatchers.Default) { bakePhysics(scene, samples, dynamic) }
-                            guard.applyIfCurrent(state.scene) {
+                            val contacts = cache?.second?.keys.orEmpty().flatMap { listOf(it - 1, it, it + 1) }.toSet()
+                            val options = PhysicsBakeOptions(optimise, positionError, angleError, contacts, blur)
+                            val range = from..until
+                            check(bodies.any { it.id in dynamic && it.first <= range.last && it.last >= range.first })
+                            val result = withContext(Dispatchers.Default) {
+                                val job = currentCoroutineContext()
+                                bakePhysics(scene, samples.filterKeys { it in range }, dynamic, options) { job.ensureActive() }
+                            }
+                            if (copyRequested) {
+                                val job = currentCoroutineContext()
+                                val persisted = withContext(Dispatchers.IO) {
+                                    state.saver.flush().get()
+                                    check(!state.saver.failing)
+                                    job.ensureActive()
+                                    val copy = state.store.preparePhysicsCopy(state.projectId, root.withFocused(path, result),
+                                        app.absentmotion.i18n.AppText.get(R.string.edit_layer_copy_name, copyTitle)) { job.ensureActive() }
+                                    staged = copy
+                                    state.store.load(copy.id) ?: error("Failed to read physics project copy")
+                                }
+                                if (state.project.node !== root.node || state.groupPath != path) error("Source changed")
+                                check(persisted.openablePath(path) == path)
+                                val copy = checkNotNull(staged)
+                                check(guard.applyIfCurrent(state.scene) {
+                                    check(openCopy?.invoke(copy.id, persisted, path) == true)
+                                    copy.accept()
+                                    close()
+                                })
+                            } else check(guard.applyIfCurrent(state.scene) {
                                 state.edit { current -> if (current.node === scene.node) result else current }
                                 if (state.scene.node === scene.node && result.node != scene.node) failed = true else close()
-                            }
+                            })
                         } catch (e: CancellationException) { throw e }
                         catch (_: Exception) { failed = true }
-                        finally { inputGate.endBake(); baking = false }
+                        finally {
+                            try { withContext(NonCancellable + Dispatchers.IO) { staged?.discard() } }
+                            catch (_: Exception) { failed = true }
+                            finally { inputGate.endBake(); baking = false }
+                        }
                     }
                 }) { Text(stringResource(R.string.apply)) }
             }
         }
+    }
+    if (outputSheet) {
+        var params by remember { mutableStateOf(listOf(from.toString(), until.toString(), positionError.toString(), angleError.toString())) }
+        var duplicate by remember { mutableStateOf(toCopy) }
+        var reduce by remember { mutableStateOf(optimise) }
+        var enableBlur by remember { mutableStateOf(blur) }
+        val start = params[0].toIntOrNull()?.takeIf { it in first..last }
+        val end = params[1].toIntOrNull()?.takeIf { it in (start ?: first)..last }
+        val px = params[2].toDoubleOrNull()?.takeIf { it.isFinite() && it in 0.0..100.0 }
+        val deg = params[3].toDoubleOrNull()?.takeIf { it.isFinite() && it in 0.0..360.0 }
+        AlertDialog(onDismissRequest = { outputSheet = false }, title = { Text(stringResource(R.string.physics_bake_options)) },
+            text = { Column(Modifier.verticalScroll(rememberScrollState())) {
+                for ((label, flag, action) in listOf(
+                    Triple(R.string.palette_copy, duplicate, { b: Boolean -> duplicate = b }),
+                    Triple(R.string.physics_optimise, reduce, { b: Boolean -> reduce = b }),
+                    Triple(R.string.export_motion_blur, enableBlur, { b: Boolean -> enableBlur = b }))) {
+                    Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) { Checkbox(flag, action); Text(stringResource(label)) }
+                }
+                val names = listOf(stringResource(R.string.start), stringResource(R.string.timing_end),
+                    stringResource(R.string.caption_position) + " ±px", stringResource(R.string.puppet_rotation) + " ±°")
+                val parsed = listOf(start, end, px, deg)
+                for (i in names.indices) if (i < 2 || reduce) OutlinedTextField(params[i],
+                    { raw -> params = params.toMutableList().also { it[i] = raw } }, label = { Text(names[i]) },
+                    singleLine = true, isError = parsed[i] == null)
+            } }, confirmButton = { TextButton(enabled = start != null && end != null && (!reduce || (px != null && deg != null)), onClick = {
+                from = start!!; until = end!!; toCopy = duplicate; optimise = reduce; blur = enableBlur
+                positionError = px ?: positionError; angleError = deg ?: angleError; outputSheet = false
+            }) { Text(stringResource(R.string.apply)) } }, dismissButton = { TextButton(onClick = { outputSheet = false }) { Text(stringResource(R.string.cancel)) } })
     }
     poseSheet?.let { id ->
         val original = available.getValue(id)

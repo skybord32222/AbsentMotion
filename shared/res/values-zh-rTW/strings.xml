@@ -3265,4 +3265,6 @@
     <string name="physics_contacts">接觸事件</string>
     <string name="physics_dead">不參與模擬</string>
     <string name="physics_complex">物理預覽規模較大。如果變慢或停止，請減少物體數量或縮短範圍。</string>
+    <string name="physics_bake_options">烘焙選項</string>
+    <string name="physics_optimise">最佳化關鍵影格</string>
 </resources>
