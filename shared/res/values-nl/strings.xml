@@ -3359,4 +3359,10 @@
     <string name="physics_fluid_density">Vloeistofdichtheid</string>
     <string name="physics_fluid_drag">Stromingsweerstand</string>
     <string name="physics_fluid_lift">Hydrodynamische lift</string>
+    <string name="physics_keys_batch">Sleutels en groepsbewerking</string>
+    <string name="physics_mixed">Verschillende waarden</string>
+    <string name="physics_set_base">Basiswaarde instellen</string>
+    <string name="physics_move_key">Sleutel naar frame verplaatsen</string>
+    <string name="physics_seed">Startwaarde voor toeval</string>
+    <string name="physics_preset_refs">Sceneverwijzingen verwijderd. Kies een geldige sensor of bestemming voordat je activeert.</string>
 </resources>

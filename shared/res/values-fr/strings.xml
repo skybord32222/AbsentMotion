@@ -3402,4 +3402,10 @@
     <string name="physics_fluid_density">Densité du fluide</string>
     <string name="physics_fluid_drag">Traînée du fluide</string>
     <string name="physics_fluid_lift">Portance du fluide</string>
+    <string name="physics_keys_batch">Clés et édition groupée</string>
+    <string name="physics_mixed">Valeurs différentes</string>
+    <string name="physics_set_base">Définir la valeur de base</string>
+    <string name="physics_move_key">Déplacer la clé vers l’image</string>
+    <string name="physics_seed">Graine aléatoire</string>
+    <string name="physics_preset_refs">Les références à la scène ont été retirées. Choisissez un capteur ou une destination valide avant activation.</string>
 </resources>

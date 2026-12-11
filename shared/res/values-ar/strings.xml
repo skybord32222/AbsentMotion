@@ -3531,4 +3531,10 @@
     <string name="physics_fluid_density">كثافة السائل</string>
     <string name="physics_fluid_drag">مقاومة السائل</string>
     <string name="physics_fluid_lift">رفع السائل</string>
+    <string name="physics_keys_batch">المفاتيح والتحرير الجماعي</string>
+    <string name="physics_mixed">قيم مختلفة</string>
+    <string name="physics_set_base">تعيين القيمة الأساسية</string>
+    <string name="physics_move_key">نقل المفتاح إلى الإطار</string>
+    <string name="physics_seed">بذرة العشوائية</string>
+    <string name="physics_preset_refs">أزيلت مراجع المشهد. اختر مستشعرًا أو وجهة صالحة قبل التفعيل.</string>
 </resources>

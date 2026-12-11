@@ -3316,4 +3316,10 @@
     <string name="physics_fluid_density">流体密度</string>
     <string name="physics_fluid_drag">流体抵抗</string>
     <string name="physics_fluid_lift">流体揚力</string>
+    <string name="physics_keys_batch">キーと一括編集</string>
+    <string name="physics_mixed">複数の値</string>
+    <string name="physics_set_base">基準値を設定</string>
+    <string name="physics_move_key">キーの移動先フレーム</string>
+    <string name="physics_seed">乱数シード</string>
+    <string name="physics_preset_refs">シーン固有の参照を削除しました。有効にする前にセンサーまたは移動先を選んでください。</string>
 </resources>

@@ -3359,4 +3359,10 @@
     <string name="physics_fluid_density">তরলের ঘনত্ব</string>
     <string name="physics_fluid_drag">তরলের বাধা</string>
     <string name="physics_fluid_lift">তরলের উত্তোলন</string>
+    <string name="physics_keys_batch">কী ও সমষ্টিগত সম্পাদনা</string>
+    <string name="physics_mixed">মিশ্র মান</string>
+    <string name="physics_set_base">মূল মান নির্ধারণ</string>
+    <string name="physics_move_key">ফ্রেমে কী সরান</string>
+    <string name="physics_seed">র‍্যান্ডম সিড</string>
+    <string name="physics_preset_refs">দৃশ্যনির্ভর সংযোগ সরানো হয়েছে। সক্রিয় করার আগে সেন্সর বা গন্তব্য বেছে নিন।</string>
 </resources>

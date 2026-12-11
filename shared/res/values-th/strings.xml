@@ -3316,4 +3316,10 @@
     <string name="physics_fluid_density">ความหนาแน่นของของไหล</string>
     <string name="physics_fluid_drag">แรงต้านของของไหล</string>
     <string name="physics_fluid_lift">แรงยกของของไหล</string>
+    <string name="physics_keys_batch">คีย์และการแก้ไขแบบกลุ่ม</string>
+    <string name="physics_mixed">ค่าต่างกัน</string>
+    <string name="physics_set_base">ตั้งค่าพื้นฐาน</string>
+    <string name="physics_move_key">ย้ายคีย์ไปยังเฟรม</string>
+    <string name="physics_seed">ค่าเริ่มต้นการสุ่ม</string>
+    <string name="physics_preset_refs">ลบการอ้างอิงฉากแล้ว โปรดเลือกเซ็นเซอร์หรือปลายทางก่อนเปิดใช้</string>
 </resources>

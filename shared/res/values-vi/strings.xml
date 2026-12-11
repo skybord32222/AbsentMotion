@@ -3316,4 +3316,10 @@
     <string name="physics_fluid_density">Mật độ chất lỏng</string>
     <string name="physics_fluid_drag">Lực cản chất lỏng</string>
     <string name="physics_fluid_lift">Lực nâng chất lỏng</string>
+    <string name="physics_keys_batch">Khung chính và sửa hàng loạt</string>
+    <string name="physics_mixed">Nhiều giá trị</string>
+    <string name="physics_set_base">Đặt giá trị gốc</string>
+    <string name="physics_move_key">Chuyển khóa đến khung</string>
+    <string name="physics_seed">Hạt giống ngẫu nhiên</string>
+    <string name="physics_preset_refs">Đã bỏ liên kết riêng của cảnh. Hãy chọn cảm biến hoặc đích hợp lệ trước khi bật.</string>
 </resources>

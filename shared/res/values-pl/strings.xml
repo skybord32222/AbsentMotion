@@ -3445,4 +3445,10 @@
     <string name="physics_fluid_density">Gęstość cieczy</string>
     <string name="physics_fluid_drag">Opór cieczy</string>
     <string name="physics_fluid_lift">Siła nośna cieczy</string>
+    <string name="physics_keys_batch">Klucze i edycja grupowa</string>
+    <string name="physics_mixed">Różne wartości</string>
+    <string name="physics_set_base">Ustaw wartość bazową</string>
+    <string name="physics_move_key">Przenieś klucz do klatki</string>
+    <string name="physics_seed">Ziarno losowe</string>
+    <string name="physics_preset_refs">Usunięto odwołania do sceny. Przed włączeniem wybierz czujnik lub cel.</string>
 </resources>

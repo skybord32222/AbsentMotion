@@ -3393,4 +3393,10 @@
     <string name="physics_fluid_density">Fluid density</string>
     <string name="physics_fluid_drag">Fluid drag</string>
     <string name="physics_fluid_lift">Fluid lift</string>
+    <string name="physics_keys_batch">Keys &amp; batch</string>
+    <string name="physics_mixed">Mixed values</string>
+    <string name="physics_set_base">Set base value</string>
+    <string name="physics_move_key">Move key to frame</string>
+    <string name="physics_seed">Random seed</string>
+    <string name="physics_preset_refs">Scene-specific references were removed. Select a valid sensor or destination before enabling the behavior.</string>
 </resources>

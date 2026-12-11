@@ -3359,4 +3359,10 @@
     <string name="physics_fluid_density">Akışkan yoğunluğu</string>
     <string name="physics_fluid_drag">Akışkan direnci</string>
     <string name="physics_fluid_lift">Akışkan kaldırma etkisi</string>
+    <string name="physics_keys_batch">Anahtarlar ve toplu düzenleme</string>
+    <string name="physics_mixed">Karışık değerler</string>
+    <string name="physics_set_base">Temel değeri ayarla</string>
+    <string name="physics_move_key">Anahtarı kareye taşı</string>
+    <string name="physics_seed">Rastgelelik tohumu</string>
+    <string name="physics_preset_refs">Sahne başvuruları kaldırıldı. Etkinleştirmeden önce sensör veya hedef seçin.</string>
 </resources>

@@ -3316,4 +3316,10 @@
     <string name="physics_fluid_density">流體密度</string>
     <string name="physics_fluid_drag">流體阻力</string>
     <string name="physics_fluid_lift">流體升力</string>
+    <string name="physics_keys_batch">關鍵影格與批次編輯</string>
+    <string name="physics_mixed">多個不同值</string>
+    <string name="physics_set_base">設定基礎值</string>
+    <string name="physics_move_key">將關鍵影格移至</string>
+    <string name="physics_seed">隨機種子</string>
+    <string name="physics_preset_refs">已移除場景專屬參照。啟用前請重新選擇有效的感應器或目標。</string>
 </resources>

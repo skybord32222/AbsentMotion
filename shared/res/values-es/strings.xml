@@ -3402,4 +3402,10 @@
     <string name="physics_fluid_density">Densidad del fluido</string>
     <string name="physics_fluid_drag">Resistencia del fluido</string>
     <string name="physics_fluid_lift">Sustentación del fluido</string>
+    <string name="physics_keys_batch">Claves y edición por lotes</string>
+    <string name="physics_mixed">Valores distintos</string>
+    <string name="physics_set_base">Fijar valor base</string>
+    <string name="physics_move_key">Mover clave al fotograma</string>
+    <string name="physics_seed">Semilla aleatoria</string>
+    <string name="physics_preset_refs">Se quitaron las referencias de escena. Elige un sensor o destino válido antes de activar la función.</string>
 </resources>

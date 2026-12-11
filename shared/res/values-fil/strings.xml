@@ -3359,4 +3359,10 @@
     <string name="physics_fluid_density">Densidad ng likido</string>
     <string name="physics_fluid_drag">Resistansiya ng likido</string>
     <string name="physics_fluid_lift">Pag-angat sa daloy</string>
+    <string name="physics_keys_batch">Mga key at sabayang pag-edit</string>
+    <string name="physics_mixed">Magkakaibang halaga</string>
+    <string name="physics_set_base">Itakda ang batayang halaga</string>
+    <string name="physics_move_key">Ilipat ang key sa frame</string>
+    <string name="physics_seed">Random seed</string>
+    <string name="physics_preset_refs">Inalis ang mga sanggunian ng eksena. Pumili ng sensor o destinasyon bago paganahin.</string>
 </resources>

@@ -9,6 +9,27 @@ class PhysicsPersistenceTest {
     private fun box(id: Long) = Layer(XmlNode("shape", mapOf("id" to "$id", "s" to ".rect", "startTime" to "0", "endTime" to "999")))
         .withTransform("location", 50f, 25f, 7f).withProp("size", "vec2", 10f, 12f)
     private fun scene() = Scene(Scene.create("Input", 320, 200, 30, 0).node.with("totalTime", "999").copy(children = listOf(box(3).node)))
+    @Test fun animationAndPortablePresetsSurviveReopenWithoutProjectReferences() {
+        val keys=mapOf(PhysicsProperty.Bounce to listOf(PhysicsKey(1,0.1),PhysicsKey(9,0.9,PhysicsCurve.Smooth)))
+        val world=WorldSettings(width=320.0,height=200.0,walls=setOf(Boundary.Bottom),keys=mapOf(PhysicsProperty.Gravity to listOf(PhysicsKey(0,1.5))))
+        val body=BodySettings(keys=keys,jump=JumpSettings(true,target=3),triggerSensor=3)
+        val setup=WorkspaceSetup(world,properties=mapOf(3L to body))
+        val project=scene().withPhysicsRecord(PhysicsRecord(setup,0,20,emptyMap()))
+        assertEquals(setup,Scene.parse(project.toXml()).physicsRecord().record!!.setup)
+        val dir=java.nio.file.Files.createTempDirectory("physics-preset-test").toFile()
+        try {
+            val file=dir.resolve("presets.xml")
+            val store=app.absentmotion.library.PhysicsPresetStore(file)
+            store.save(app.absentmotion.library.PhysicsPreset("Jump",body=body))
+            store.save(app.absentmotion.library.PhysicsPreset("Pool",world=world))
+            val reopened=app.absentmotion.library.PhysicsPresetStore(file).list()
+            assertEquals(body.copy(triggerSensor=null,jump=body.jump.copy(enabled=false,target=null)),reopened.single { it.name=="Jump" }.body)
+            val savedWorld=reopened.single { it.name=="Pool" }.world!!
+            assertEquals(world.keys,savedWorld.keys);assertEquals(world.walls,savedWorld.walls)
+            assertFalse(file.readText().contains("input"));assertFalse(file.readText().contains("id="))
+            store.delete(reopened.first());assertEquals(1,store.list().size)
+        } finally { dir.deleteRecursively() }
+    }
     @Test fun saveOnlyRoundTripsAllSettingsAndKeepsOrdinaryLayersUnchanged() {
         val scene = scene()
         val setup = WorkspaceSetup(WorldSettings(width=320.0,height=200.0,gravity=4.0,walls=setOf(Boundary.Bottom)),

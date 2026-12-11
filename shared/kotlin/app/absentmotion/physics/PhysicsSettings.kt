@@ -17,9 +17,10 @@ internal data class BodySettings(
     val wait: DormantWait = DormantWait.Fixed, val tension: Double = 8.0, val damping: Double = 1.0,
     val anchorX: Double = 0.0,val anchorY: Double = 0.0,
     val triggerSensor: Long? = null, val triggerPolicy: TriggerPolicy = TriggerPolicy.Cycle, val exportContacts: Boolean = false,
-    val jump:JumpSettings=JumpSettings(),val portal:PortalSettings=PortalSettings(),val fields:FieldSettings=FieldSettings(),val fluid:FluidSettings=FluidSettings(),
+    val jump:JumpSettings=JumpSettings(),val portal:PortalSettings=PortalSettings(),val fields:FieldSettings=FieldSettings(),val fluid:FluidSettings=FluidSettings(),val keys:PhysicsTracks=emptyMap(),
 ) {
     init {
+        require(validTracks(keys,false))
         require(density.isFinite() && density > 0.0)
         require(listOf(friction, bounce, speed, linearDrag, angularDrag).all { it.isFinite() && it >= 0.0 })
         require(listOf(direction, spin, gravityScale).all(Double::isFinite))
@@ -31,9 +32,10 @@ internal data class BodySettings(
 internal data class WorldSettings(
     val gravity: Double = 9.81, val direction: Double = 90.0, val pixelsPerMetre: Double = 100.0,
     val substeps: Int = 2, val divider: Double = 1.0, val response: Boolean = true, val continuous: Boolean = true,
-    val iterations: Int = 6, val walls: Set<Boundary> = emptySet(), val width: Double = 0.0, val height: Double = 0.0,
+    val iterations: Int = 6, val walls: Set<Boundary> = emptySet(), val width: Double = 0.0, val height: Double = 0.0,val keys:PhysicsTracks=emptyMap(),
 ) {
     init {
+        require(validTracks(keys,true))
         require(gravity.isFinite() && gravity >= 0.0 && direction.isFinite())
         require(pixelsPerMetre.isFinite() && pixelsPerMetre > 0.0 && divider.isFinite() && divider > 0.0)
         require(substeps in 1..16 && iterations in 1..32)

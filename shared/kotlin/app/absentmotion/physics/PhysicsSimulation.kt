@@ -61,14 +61,16 @@ internal fun simulatePhysics(
         world.addBody(wall)
     }
     val sorted = bodies.sortedBy { it.id }
-    val specs=sorted.associateBy { it.id }
+    val specs=sorted.associateBy { it.id }.toMutableMap()
+    val animated=sorted.filter { it.settings.keys.isNotEmpty() }
+    var currentWorld=config.at(first.toDouble())
     val sleeping=mutableSetOf<Long>()
     val triggers=mutableMapOf<Long,TriggerPlayback>()
     val pendingTriggers=linkedSetOf<Long>()
     val followers=bodies.filter { !it.fixed && it.settings.behavior==BodyBehavior.Triggered }.groupBy { it.settings.triggerSensor }
     for ((sensor,users) in followers) {
         val trigger=bodies.find { it.id == sensor }
-        if(trigger == null || trigger.settings.effectiveMode!=CollisionMode.Sensor) throw PhysicsTriggerProblem(users.first().id,false)
+        if(trigger == null || trigger.settings.effectiveMode!=CollisionMode.Sensor && trigger.settings.keys[PhysicsProperty.Mode].orEmpty().none { it.value==CollisionMode.Sensor.ordinal.toDouble() }) throw PhysicsTriggerProblem(users.first().id,false)
         users.forEach {
             if(it.id==trigger.id || maxOf(first,it.first,trigger.first)>minOf(last,it.last,trigger.last)) throw PhysicsTriggerProblem(it.id,false)
             if(it.authoredFrames.size<2 || it.source==null) throw PhysicsTriggerProblem(it.id,true)
@@ -178,10 +180,10 @@ internal fun simulatePhysics(
             checkedVisit()
             for (other in world.getInContactBodies(body, true)) {
                 checkedVisit()
-                pair(id, other)?.let(::addPair)
+                if(body.getFixture(0).filter.isAllowed(other.getFixture(0).filter) && other.getFixture(0).filter.isAllowed(body.getFixture(0).filter)) pair(id, other)?.let(::addPair)
             }
         }
-        if(sleeping.isNotEmpty() && config.response) {
+        if(sleeping.isNotEmpty() && currentWorld.response) {
             val woke=mutableSetOf<Long>()
             for(contact in now) {
                 val one=specs.getValue(contact.body)
@@ -198,7 +200,7 @@ internal fun simulatePhysics(
         for (pair in (now - touching).sortedWith(order)) {
             onContact?.invoke(PhysicsContact(frame, pair, true))
             if(travelers) contactJump(pair,true)
-            for(sensor in listOfNotNull(pair.body,pair.partner)) followers[sensor]?.forEach { follower ->
+            for(sensor in listOfNotNull(pair.body,pair.partner)) if(specs[sensor]?.settings?.effectiveMode==CollisionMode.Sensor) followers[sensor]?.forEach { follower ->
                 checkedVisit()
                 if(follower.id in triggers) pendingTriggers+=follower.id
             }
@@ -217,7 +219,52 @@ internal fun simulatePhysics(
             previous[id] = radians
         }
     }
-    val regions=sorted.filter { it.settings.fluid.enabled && it.settings.effectiveMode!=CollisionMode.Disabled }
+    fun filterFor(opt:BodySettings):CategoryFilter {
+        val group=1L shl opt.group;val mask=opt.mask.toLong()
+        return when(opt.effectiveMode) {
+            CollisionMode.Disabled -> CategoryFilter(0,0)
+            CollisionMode.Sensor -> CategoryFilter(group shl 5,mask or (mask shl 5))
+            CollisionMode.Solid -> CategoryFilter(group,wallBit or (mask shl 5) or (if(currentWorld.response) mask else 0L))
+        }
+    }
+    var evaluatedAt:Double?=null
+    fun properties(time:Double,frame:Int) {
+        if(evaluatedAt==time || (animated.isEmpty() && config.keys.isEmpty()))return
+        evaluatedAt=time
+        val nextWorld=config.at(time);val globalFilter=currentWorld.response!=nextWorld.response
+        currentWorld=nextWorld
+        val radians=Math.toRadians(nextWorld.direction)
+        world.setGravity(nextWorld.gravity*cos(radians),nextWorld.gravity*sin(radians))
+        var topology=globalFilter
+        val visit=if(globalFilter) sorted else animated
+        for(base in visit) {
+            checkedVisit()
+            val prev=specs.getValue(base.id).settings
+            val opt=base.settings.at(time)
+            if(opt==prev && !globalFilter)continue
+            specs[base.id]=base.copy(settings=opt)
+            val body=active[base.id] ?: continue
+            val filter=globalFilter || prev.effectiveMode!=opt.effectiveMode || prev.mask!=opt.mask || prev.group!=opt.group
+            topology=topology || filter
+            for(fixture in body.fixtures) {
+                checkedVisit()
+                if(filter) { fixture.filter=filterFor(opt);fixture.isSensor=opt.effectiveMode==CollisionMode.Sensor }
+                if(prev.density!=opt.density)fixture.density=opt.density
+                if(prev.friction!=opt.friction)fixture.friction=opt.friction
+                if(prev.bounce!=opt.bounce)fixture.restitution=opt.bounce
+            }
+            if(prev.density!=opt.density || prev.fixedRotation!=opt.fixedRotation) {
+                val fixed=base.fixed || base.id in kinematic || base.id in triggers || base.id in sleeping && opt.wait==DormantWait.Fixed
+                body.setMass(if(fixed) MassType.INFINITE else if(opt.fixedRotation) MassType.FIXED_ANGULAR_VELOCITY else MassType.NORMAL)
+                if(!fixed && opt.fixedRotation && !prev.fixedRotation)body.angularVelocity=0.0
+            }
+            if(base.id !in sleeping && base.id !in kinematic && base.id !in triggers)body.gravityScale=opt.gravityScale
+            body.linearDamping=opt.linearDrag;body.angularDamping=opt.angularDrag
+            body.setAtRest(false)
+        }
+        if(topology) { fixedPairs.clear();world.isUpdateRequired=true;contacts(frame,active.values.toList()) }
+    }
+    val regions=sorted.filter { it.settings.fluid.enabled }
     val outlines=mutableMapOf<BodyFixture,List<Vector2>>()
     fun fluidForces() {
         if(regions.isEmpty())return
@@ -229,6 +276,7 @@ internal fun simulatePhysics(
         for(spec in regions) {
             checkedVisit()
             val region=active[spec.id] ?: continue
+            if(specs.getValue(spec.id).settings.effectiveMode==CollisionMode.Disabled)continue
             val nearby=world.detectIterator(region.createAABB(),DetectFilter<Body,BodyFixture>(false,true,region.getFixture(0).filter))
             val candidates=sortedSetOf<Long>()
             while(nearby.hasNext()) { checkedVisit();ids[nearby.next().body]?.let(candidates::add) }
@@ -246,7 +294,7 @@ internal fun simulatePhysics(
                 }
                 if(total<=1e-12)continue
                 val old=chosen[id]
-                if(old==null || total*spec.settings.fluid.density > old.second.area*specs.getValue(old.first).settings.fluid.density)
+                if(old==null || total*specs.getValue(spec.id).settings.fluid.density > old.second.area*specs.getValue(old.first).settings.fluid.density)
                     chosen[id]=spec.id to WetArea(total,x/total,y/total)
             }
         }
@@ -278,7 +326,7 @@ internal fun simulatePhysics(
         for(spec in emitters) {
             checkedVisit()
             val origin=active[spec.id]?.worldCenter ?: continue
-            val field=spec.settings.fields
+            val field=specs.getValue(spec.id).settings.fields
             if(field.strength==0.0 || field.reach==0.0) continue
             val r=field.reach/metre
             val bounds=org.dyn4j.geometry.AABB(origin.x-r,origin.y-r,origin.x+r,origin.y+r)
@@ -334,6 +382,7 @@ internal fun simulatePhysics(
         if (frame > first) repeat(config.substeps) { sub ->
             checkpoint()
             val t=frame-1.0+sub.toDouble()/config.substeps
+            properties(t,frame)
             val after=t+1.0/config.substeps
             val prescribed=mutableMapOf<Long,PhysicsPose>()
             for((id,body) in active) {
@@ -389,8 +438,10 @@ internal fun simulatePhysics(
             val gone = expired.mapTo(hashSetOf()) { it.id }
             fixedPairs.removeAll { checkedVisit(); it.body in gone || it.partner in gone }
         }
+        properties(frame.toDouble(),frame)
         val added = mutableListOf<Body>()
-        for (spec in sorted) if (frame == maxOf(first, spec.first) && frame <= spec.last) {
+        for (base in sorted) if (frame == maxOf(first, base.first) && frame <= base.last) {
+            val spec=specs.getValue(base.id)
             checkedVisit()
             val shapes = when (spec.shape) {
                 PhysicsShape.Circle -> listOf(Geometry.createCircle(spec.width / (2.0 * metre)))
@@ -404,13 +455,7 @@ internal fun simulatePhysics(
                 for (shape in shapes) {
                     val fixture = addFixture(shape, opt.density, opt.friction, opt.bounce)
                     fixture.isSensor = opt.effectiveMode == CollisionMode.Sensor
-                    val groupBit = 1L shl opt.group
-                    val allowed = opt.mask.toLong()
-                    fixture.filter = when (opt.effectiveMode) {
-                        CollisionMode.Disabled -> CategoryFilter(0, 0)
-                        CollisionMode.Sensor -> CategoryFilter(groupBit shl 5, allowed or (allowed shl 5))
-                        CollisionMode.Solid -> CategoryFilter(groupBit, wallBit or (allowed shl 5) or (if (config.response) allowed else 0L))
-                    }
+                    fixture.filter = filterFor(opt)
                 }
                 setMass(when { spec.fixed -> MassType.INFINITE; opt.fixedRotation -> MassType.FIXED_ANGULAR_VELOCITY; else -> MassType.NORMAL })
                 angularDamping = opt.angularDrag

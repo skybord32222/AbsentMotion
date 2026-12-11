@@ -3359,4 +3359,10 @@
     <string name="physics_fluid_density">چگالی سیال</string>
     <string name="physics_fluid_drag">مقاومت سیال</string>
     <string name="physics_fluid_lift">نیروی برآی سیال</string>
+    <string name="physics_keys_batch">کلیدها و ویرایش گروهی</string>
+    <string name="physics_mixed">مقادیر متفاوت</string>
+    <string name="physics_set_base">تنظیم مقدار پایه</string>
+    <string name="physics_move_key">انتقال کلید به فریم</string>
+    <string name="physics_seed">بذر تصادفی</string>
+    <string name="physics_preset_refs">ارجاع‌های صحنه حذف شدند. پیش از فعال‌سازی، حسگر یا مقصد معتبر انتخاب کنید.</string>
 </resources>

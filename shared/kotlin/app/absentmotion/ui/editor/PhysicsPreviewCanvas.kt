@@ -113,8 +113,9 @@ internal fun PhysicsPreviewCanvas(
                 drawLine(Color.Yellow, a,b, 3f)
             }
             val c = point(setup.world.width/2,setup.world.height/2)
-            val theta = Math.toRadians(setup.world.direction)
-            val len = setup.world.gravity * setup.world.pixelsPerMetre * 0.1 * scale
+            val evaluated=setup.world.at(frame.toDouble())
+            val theta = Math.toRadians(evaluated.direction)
+            val len = evaluated.gravity * setup.world.pixelsPerMetre * 0.1 * scale
             drawLine(Color.Yellow, c, c + Offset((len*cos(theta)).toFloat(), (len*sin(theta)).toFloat()), 3f)
         }
         if(Overlay.Portals in overlays) {
@@ -156,7 +157,7 @@ internal fun PhysicsPreviewCanvas(
                 drawRect(color,o,Size(w,h))
                 if (outline) drawRect(line,o,Size(w,h),style=Stroke(2f))
             }
-            val field=body.settings.fields
+            val field=body.settings.at(frame.toDouble()).fields
             val massCentre=body.mesh?.centre
             val pivot=if(massCentre==null) centre else {
                 val a=Math.toRadians(p.angle);val sx=massCentre.x;val sy=massCentre.y

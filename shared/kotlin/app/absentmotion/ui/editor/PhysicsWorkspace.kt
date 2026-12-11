@@ -92,6 +92,7 @@ internal fun PhysicsWorkspace(state: EditorState, close: () -> Unit) {
     var pan by remember { mutableStateOf(Offset.Zero) }
     var loop by remember { mutableStateOf(false) }
     var poseSheet by remember { mutableStateOf<Long?>(null) }
+    var animationSheet by remember { mutableStateOf(false) }
     var worldSheet by remember { mutableStateOf(false) }
     var bodySheet by remember { mutableStateOf<Long?>(null) }
     var frame by remember { mutableIntStateOf(first) }
@@ -242,6 +243,7 @@ internal fun PhysicsWorkspace(state: EditorState, close: () -> Unit) {
         Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface).systemBarsPadding().padding(12.dp)) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                 Text(stringResource(R.string.physics_tool), Modifier.weight(1f), style = MaterialTheme.typography.titleLarge)
+                TextButton(enabled=!baking,onClick={playing=false;animationSheet=true}){Text(stringResource(R.string.physics_keys_batch))}
                 TextButton(enabled = !baking, onClick = { playing = false; worldSheet = true }) { Text(stringResource(R.string.physics_world)) }
             }
             val poses = cache?.first?.get(frame)
@@ -422,6 +424,9 @@ internal fun PhysicsWorkspace(state: EditorState, close: () -> Unit) {
             else configure(setup.copy(world = changedWorld))
             dismissSettings()
         }
+    }
+    if(animationSheet) PhysicsAnimationSheet(setup,layers.associate { it.id to it.shownName() },focus,frame,first..last,state.store.physicsPresets,::configure) { next ->
+        animationSheet=false;frame=next
     }
 
 }

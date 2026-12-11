@@ -3359,4 +3359,10 @@
     <string name="physics_fluid_density">سیال کی کثافت</string>
     <string name="physics_fluid_drag">سیال کی مزاحمت</string>
     <string name="physics_fluid_lift">سیال کی بالابری</string>
+    <string name="physics_keys_batch">کلیدی فریم اور اجتماعی ترمیم</string>
+    <string name="physics_mixed">مختلف قدریں</string>
+    <string name="physics_set_base">بنیادی قدر مقرر کریں</string>
+    <string name="physics_move_key">کلید کو فریم پر منتقل کریں</string>
+    <string name="physics_seed">بے ترتیب بیج</string>
+    <string name="physics_preset_refs">منظر کے حوالے ہٹا دیے گئے۔ فعال کرنے سے پہلے سینسر یا منزل منتخب کریں۔</string>
 </resources>

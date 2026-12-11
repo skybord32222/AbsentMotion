@@ -3316,4 +3316,10 @@
     <string name="physics_fluid_density">Ketumpatan bendalir</string>
     <string name="physics_fluid_drag">Seretan bendalir</string>
     <string name="physics_fluid_lift">Daya angkat bendalir</string>
+    <string name="physics_keys_batch">Kunci dan suntingan kelompok</string>
+    <string name="physics_mixed">Nilai bercampur</string>
+    <string name="physics_set_base">Tetapkan nilai asas</string>
+    <string name="physics_move_key">Pindah kunci ke bingkai</string>
+    <string name="physics_seed">Benih rawak</string>
+    <string name="physics_preset_refs">Rujukan adegan dibuang. Pilih penderia atau destinasi sebelum mengaktifkan.</string>
 </resources>

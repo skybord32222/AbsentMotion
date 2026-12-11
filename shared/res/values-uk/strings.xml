@@ -3445,4 +3445,10 @@
     <string name="physics_fluid_density">Густина рідини</string>
     <string name="physics_fluid_drag">Опір рідини</string>
     <string name="physics_fluid_lift">Підйомна сила потоку</string>
+    <string name="physics_keys_batch">Ключі та групове редагування</string>
+    <string name="physics_mixed">Різні значення</string>
+    <string name="physics_set_base">Задати базове значення</string>
+    <string name="physics_move_key">Перемістити ключ на кадр</string>
+    <string name="physics_seed">Початкове число генератора</string>
+    <string name="physics_preset_refs">Посилання на сцену видалено. Перед увімкненням виберіть датчик або ціль.</string>
 </resources>

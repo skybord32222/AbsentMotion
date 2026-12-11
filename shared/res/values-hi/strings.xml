@@ -3359,4 +3359,10 @@
     <string name="physics_fluid_density">तरल का घनत्व</string>
     <string name="physics_fluid_drag">तरल प्रतिरोध</string>
     <string name="physics_fluid_lift">तरल उत्थापन</string>
+    <string name="physics_keys_batch">कीफ़्रेम और समूह संपादन</string>
+    <string name="physics_mixed">मिश्रित मान</string>
+    <string name="physics_set_base">मूल मान तय करें</string>
+    <string name="physics_move_key">कीफ़्रेम को फ़्रेम पर ले जाएँ</string>
+    <string name="physics_seed">यादृच्छिक सीड</string>
+    <string name="physics_preset_refs">दृश्य संदर्भ हटाए गए। सक्रिय करने से पहले मान्य सेंसर या गंतव्य चुनें।</string>
 </resources>

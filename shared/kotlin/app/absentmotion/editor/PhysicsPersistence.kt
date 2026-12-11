@@ -55,13 +55,26 @@ internal fun physicsInputScene(live: Scene, sources: Map<Long, XmlNode>): Scene 
 
 private fun attrs(vararg pairs: Pair<String, Any>): Map<String,String> = pairs.associate { it.first to it.second.toString() }
 
+internal fun physicsTrackNodes(keys:PhysicsTracks)=keys.entries.sortedBy { it.key.ordinal }.map { (p,track) ->
+    XmlNode("physicsTrack",mapOf("property" to p.name),track.map { k->XmlNode("key",mapOf("frame" to k.frame.toString(),"value" to k.value.toString(),"curve" to k.curve.name)) })
+}
+private fun XmlNode.physicsTracks(world:Boolean):PhysicsTracks {
+    val nodes=children.filter { it.name=="physicsTrack" }
+    val tracks=nodes.associate { n ->
+        PhysicsProperty.valueOf(requireNotNull(n["property"])) to n.children.map { k ->
+            require(k.name=="key")
+            PhysicsKey(requireNotNull(k["frame"]).toInt(),requireNotNull(k["value"]).toDouble(),PhysicsCurve.valueOf(requireNotNull(k["curve"])))
+        }
+    }
+    require(tracks.size==nodes.size && validTracks(tracks,world));return tracks
+}
 internal fun Scene.withPhysicsRecord(record: PhysicsRecord): Scene {
     val s = record.setup
     val w = s.world
     val ids = (s.enabled.keys + s.dead + s.properties.keys + s.poses.keys + s.hidden + s.colours.keys + record.inputs.keys).sorted()
     val world = XmlNode("world", attrs("gravity" to w.gravity,"direction" to w.direction,"scale" to w.pixelsPerMetre,"substeps" to w.substeps,"divider" to w.divider,
         "response" to w.response,"continuous" to w.continuous,"iterations" to w.iterations,"width" to w.width,"height" to w.height,
-        "walls" to w.walls.sortedBy { it.ordinal }.joinToString(",") { it.name }))
+        "walls" to w.walls.sortedBy { it.ordinal }.joinToString(",") { it.name }),physicsTrackNodes(w.keys))
     val rows = ids.map { id ->
         val a = attrs("id" to id, "mode" to (if (id in s.dead) "dead" else when(s.enabled[id]) { true -> "static"; false -> "dynamic"; null -> "off" }),
             "hidden" to (id in s.hidden)) + s.colours[id]?.let { mapOf("colour" to it.toString()) }.orEmpty()
@@ -76,7 +89,7 @@ internal fun Scene.withPhysicsRecord(record: PhysicsRecord): Scene {
             "portalTarget" to (b.portal.target?.toString() ?: ""),"portalInvert" to b.portal.invert,
             "magnet" to b.fields.magnet.name,"fieldStrength" to b.fields.strength,"fieldReach" to b.fields.reach,
             "fieldAccept" to b.fields.accept,"pulse" to b.fields.pulse,"pulseFrame" to b.fields.pulseFrame,"pulseReach" to b.fields.pulseReach,
-            "pulseBudget" to b.fields.impulse,"pulseRays" to b.fields.rays,"waterlike" to b.fluid.enabled,"waterDensity" to b.fluid.density,"waterDrag" to b.fluid.drag,"waterLift" to b.fluid.lift)) }
+            "pulseBudget" to b.fields.impulse,"pulseRays" to b.fields.rays,"waterlike" to b.fluid.enabled,"waterDensity" to b.fluid.density,"waterDrag" to b.fluid.drag,"waterLift" to b.fluid.lift),physicsTrackNodes(b.keys)) }
         val pose = s.poses[id]?.let { XmlNode("placement", attrs("x" to it.dx,"y" to it.dy,"turn" to it.turn)) }
         val observed = record.observed[id]?.let { XmlNode("observed", mapOf("sha256" to it)) }
         XmlNode("body", a, listOfNotNull(p, pose, record.inputs[id], observed))
@@ -99,7 +112,7 @@ internal fun Scene.physicsRecord(): PhysicsRecordRead {
         val w = requireNotNull(data.child("world"))
         val world = WorldSettings(w.d("gravity",0.0,1000.0), w.d("direction",-36000.0,36000.0), w.d("scale",1.0,10000.0),
             w.i("substeps"),w.d("divider",0.01,100.0), w.b("response"),w.b("continuous"),w.i("iterations"),
-            w.v("walls").split(',').filter { it.isNotEmpty() }.map(Boundary::valueOf).toSet(), w.d("width",0.0,1e7), w.d("height",0.0,1e7))
+            w.v("walls").split(',').filter { it.isNotEmpty() }.map(Boundary::valueOf).toSet(), w.d("width",0.0,1e7), w.d("height",0.0,1e7),w.physicsTracks(true))
         val enabled = mutableMapOf<Long, Boolean>(); val dead = mutableSetOf<Long>(); val properties = mutableMapOf<Long, BodySettings>()
         val poses = mutableMapOf<Long, Placement>(); val hidden = mutableSetOf<Long>(); val colours = mutableMapOf<Long, Int>()
         val inputs = mutableMapOf<Long, XmlNode>(); val observed = mutableMapOf<Long, String>(); val seen = mutableSetOf<Long>()
@@ -121,7 +134,7 @@ internal fun Scene.physicsRecord(): PhysicsRecordRead {
                 PortalSettings(b["portal"]?.toBooleanStrict() ?: false,b["portalTarget"]?.takeIf(String::isNotEmpty)?.toLong(),b["portalInvert"]?.toBooleanStrict() ?: false),
                 FieldSettings(b["magnet"]?.let(Magnet::valueOf) ?: Magnet.Off,b["fieldStrength"]?.toDouble() ?: 5.0,b["fieldReach"]?.toDouble() ?: 200.0,
                     b["fieldAccept"]?.toBooleanStrict() ?: true,b["pulse"]?.toBooleanStrict() ?: false,b["pulseFrame"]?.toDouble() ?: 0.0,
-                    b["pulseReach"]?.toDouble() ?: 200.0,b["pulseBudget"]?.toDouble() ?: 1.0,b["pulseRays"]?.toInt() ?: 128),FluidSettings(b["waterlike"]?.toBooleanStrict() ?: false,b["waterDensity"]?.toDouble() ?: 1.0,b["waterDrag"]?.toDouble() ?: 1.0,b["waterLift"]?.toDouble() ?: 0.0)) }
+                    b["pulseReach"]?.toDouble() ?: 200.0,b["pulseBudget"]?.toDouble() ?: 1.0,b["pulseRays"]?.toInt() ?: 128),FluidSettings(b["waterlike"]?.toBooleanStrict() ?: false,b["waterDensity"]?.toDouble() ?: 1.0,b["waterDrag"]?.toDouble() ?: 1.0,b["waterLift"]?.toDouble() ?: 0.0),b.physicsTracks(false)) }
             row.child("placement")?.let { p -> poses[id] = Placement(p.d("x",-2e7,2e7),p.d("y",-2e7,2e7),p.d("turn",-72000.0,72000.0)) }
             row.child("input")?.let { item ->
                 require(item["kind"] in Scene.LAYER_TAGS)
