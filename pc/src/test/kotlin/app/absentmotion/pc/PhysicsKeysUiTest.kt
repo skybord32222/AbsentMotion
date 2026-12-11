@@ -11,6 +11,17 @@ import java.nio.file.Files
 
 @OptIn(ExperimentalTestApi::class)
 class PhysicsKeysUiTest {
+    @Test fun inlineLaunchFieldDoesNotCommitInvalidOrUnconfirmedValues() = runComposeUiTest {
+        var speed by mutableDoubleStateOf(1.0)
+        val changes=mutableListOf<Double>()
+        setContent { app.absentmotion.ui.editor.PhysicsNumberEdit("Launch m/s",speed,0.0..1000.0,true){speed=it;changes+=it} }
+        onNode(hasSetTextAction()).performTextReplacement("-2")
+        onNode(hasClickAction() and isNotEnabled()).assertExists()
+        onNode(hasSetTextAction()).performTextReplacement("7.5")
+        runOnIdle {assertEquals(emptyList<Double>(),changes)}
+        onNode(hasClickAction() and !hasSetTextAction()).performClick()
+        runOnIdle { assertEquals(listOf(7.5),changes);assertEquals(7.5,speed,0.0) }
+    }
     @Test fun randomizerOpensDirectlyAndOnlyChangesSelectedBodies() = runComposeUiTest {
         val dir=Files.createTempDirectory("physics-variation").toFile()
         try {

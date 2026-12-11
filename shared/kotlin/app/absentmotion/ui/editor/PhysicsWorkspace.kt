@@ -267,7 +267,7 @@ internal fun PhysicsWorkspace(state: EditorState, close: () -> Unit) {
                 Text(stringResource(R.string.physics_tool),Modifier.weight(1f),style=MaterialTheme.typography.titleLarge,maxLines=1)
                 BarButton(ChromeIcons.Undo,stringResource(R.string.play_undo),Modifier.size(48.dp),history.canUndo && !baking) { inputGate.edit { playing=false;history=history.undo() } }
                 BarButton(ChromeIcons.Redo,stringResource(R.string.play_redo),Modifier.size(48.dp),history.canRedo && !baking) { inputGate.edit { playing=false;history=history.redo() } }
-                BarButton(ChromeIcons.Gear,stringResource(R.string.settings),Modifier.size(48.dp)) { showTools=!showTools }
+                BarButton(ChromeIcons.Gear,stringResource(R.string.voice_preview)+" · "+stringResource(R.string.home_tab_tools),Modifier.size(48.dp)) { showTools=!showTools }
             }
             val poses = cache?.first?.get(frame)
             val preview: @Composable (Modifier) -> Unit = { modifier ->
@@ -372,18 +372,31 @@ internal fun PhysicsWorkspace(state: EditorState, close: () -> Unit) {
                                 }
                             }
                         }
-                        TextButton(enabled=!baking,onClick={ playing=false;if(worldPane) worldSheet=true else bodySheet=id }) {Text(stringResource(R.string.settings))}
+                        if(worldPane) {
+                            Text(stringResource(R.string.physics_walls))
+                            for((side,label) in listOf(Boundary.Top to R.string.caption_position_top,Boundary.Bottom to R.string.caption_position_bottom,Boundary.Left to R.string.physics_left,Boundary.Right to R.string.physics_right)) {
+                                FilterChip(side in world.walls, { playing=false;configure(setup.copy(world=world.copy(walls=if(side in world.walls) world.walls-side else world.walls+side))) }, {Text(stringResource(label))},enabled=!baking)
+                            }
+                        } else if(id!=null) key(id) {
+                            PhysicsNumberEdit(stringResource(R.string.draw_pressure_speed)+" m/s",b.speed,0.0..1000.0,!baking) { v -> playing=false;configure(setup.copy(properties=bodySettings+(id to b.copy(speed=v)))) }
+                            PhysicsNumberEdit(stringResource(R.string.track_direction)+" °",b.direction,-36000.0..36000.0,!baking) { v -> playing=false;configure(setup.copy(properties=bodySettings+(id to b.copy(direction=v)))) }
+                        }
+                        TextButton(enabled=!baking,onClick={ playing=false;if(worldPane) worldSheet=true else bodySheet=id }) {Text(stringResource(if(worldPane) R.string.physics_world else R.string.physics_properties)+" · "+stringResource(R.string.settings_section_advanced))}
+
                     }
                     TextButton(enabled=!baking,onClick={playing=false;randomize=false;animationSheet=true}){Text(stringResource(R.string.physics_keys_batch))}
                     if(!worldPane) TextButton(enabled=!baking && selected.isNotEmpty(),onClick={playing=false;randomize=true;animationSheet=true}) {Text(stringResource(R.string.physics_randomize))}
                 }
             }
+            Column(Modifier.fillMaxWidth().heightIn(max=52.dp).verticalScroll(rememberScrollState())) {
             if (limited || bodies.size > 500) Text(stringResource(R.string.physics_complex))
             for((a,b) in missingDest) Text((scene.layer(a)?.shownName() ?: a.toString())+": "+stringResource(R.string.physics_missing_destination)+" "+b)
             triggerProblem?.let { problem -> Text((scene.layer(problem.bodyId)?.shownName() ?: problem.bodyId.toString()) + ": " + stringResource(if(problem.missingKeys) R.string.physics_source_missing else R.string.physics_sensor_missing)) }
             if (stale || failed) Text(stringResource(if (stale) R.string.physics_stale else R.string.physics_failed))
-            PhysicsProgressStatus(!geometryReady,baking && !stale && !failed,bodies.isNotEmpty() && cache==null && !stale && !failed,progress)
+
             if (saved.warning || geometryReady && selected.keys.any { it !in available }) Text(stringResource(R.string.physics_source_warning))
+            }
+            PhysicsProgressStatus(!geometryReady,baking && !stale && !failed,bodies.isNotEmpty() && cache==null && !stale && !failed,progress)
             TextButton(enabled = !baking, onClick = { playing = false; outputSheet = true }) {
                 Text(stringResource(R.string.physics_bake_options) + " · " + stringResource(if (toCopy) R.string.palette_copy else R.string.apply) + " · $from…$until")
             }

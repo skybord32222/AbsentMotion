@@ -62,15 +62,20 @@ internal fun PhysicsVector(direction:Double, magnitude:Double,unit:String) {
 
 @Composable
 internal fun PhysicsInspectorValue(prop:PhysicsProperty,value:Double,enabled:Boolean,commit:(Double)->Unit) {
-    var typed by remember(prop,value) { mutableStateOf(value.toString()) }
-    val next=typed.toDoubleOrNull()?.takeIf(prop::valid)
     val unit=when(prop) {
         PhysicsProperty.Gravity->"m/s²";PhysicsProperty.Direction->"°";PhysicsProperty.Density->"kg/m²"
         PhysicsProperty.LinearDrag,PhysicsProperty.AngularDrag->"s⁻¹";PhysicsProperty.BodyGravity->"×";else->""
     }
+    PhysicsNumberEdit(stringResource(prop.label())+" "+unit,value,prop.low..prop.high,enabled,commit)
+}
+
+@Composable
+internal fun PhysicsNumberEdit(label:String,value:Double,range:ClosedFloatingPointRange<Double>,enabled:Boolean,commit:(Double)->Unit) {
+    var typed by remember(label,value) { mutableStateOf(value.toString()) }
+    val next=typed.toDoubleOrNull()?.takeIf { it.isFinite() && it in range }
     Row(verticalAlignment=Alignment.CenterVertically) {
         OutlinedTextField(typed,{typed=it},Modifier.weight(1f),enabled=enabled,singleLine=true,isError=next==null,
-            label={Text(stringResource(prop.label())+" "+unit)})
+            label={Text(label)})
         if(typed!=value.toString()) TextButton(enabled=enabled && next!=null,onClick={next?.let(commit)}) {Text(stringResource(R.string.physics_set_base))}
     }
 }
