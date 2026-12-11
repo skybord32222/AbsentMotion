@@ -1,8 +1,7 @@
 package app.absentmotion.pc
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.*
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toAwtImage
 import androidx.compose.runtime.*
@@ -18,6 +17,24 @@ import org.junit.Test
 
 @OptIn(ExperimentalTestApi::class)
 class PhysicsCanvasTest {
+    @Test fun progressAndContactChangesKeepThePreviewBoundsFixed() = runComposeUiTest {
+        mainClock.autoAdvance=false
+        var phase by mutableIntStateOf(0)
+        setContent {
+            Column(Modifier.size(260.dp,400.dp)) {
+                Box(Modifier.fillMaxWidth().weight(1f).testTag("preview-bounds"))
+                PhysicsFrameStatus(if(phase==3) 100 else phase,120,30,if(phase==3) 2 else 0)
+                PhysicsProgressStatus(phase==0,false,phase<=1,0.5f)
+            }
+        }
+        fun bounds()=onNodeWithTag("preview-bounds").fetchSemanticsNode().boundsInRoot
+        val first=bounds()
+        val sizes=(1..4).map { p->phase=p; mainClock.advanceTimeBy(48)
+            if(p==3) onNodeWithText(": 2",substring=true).assertExists()
+            bounds() }
+        assertEquals(listOf(first,first,first,first),sizes)
+    }
+
     @Test fun fallingCircleIsClippedAtViewportAndCannotPaintOverControls() = runComposeUiTest {
         val circle = PhysicsBody(7, PhysicsShape.Circle, 40.0, 40.0, 50.0, 50.0, 0.0, 0, 12, false)
         val setup = WorkspaceSetup(WorldSettings(width = 100.0, height = 100.0))

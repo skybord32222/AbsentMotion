@@ -294,8 +294,7 @@ internal fun PhysicsWorkspace(state: EditorState, close: () -> Unit) {
                 TextButton(enabled = cache != null && !baking, onClick = { playing = false; frame = previewStep(frame, 1, first..last, loop) }) { Text(stringResource(R.string.draw_next_frame)) }
                 FilterChip(selected = loop, onClick = { loop = !loop }, label = { Text(stringResource(R.string.loop)) })
             }
-            Text(stringResource(R.string.layer_tool_frame) + " $frame / $last · " + stringResource(R.string.audio_param_time) + " " + "%.2f s".format(frame.toDouble() / scene.fps))
-            if (!cache?.second?.get(frame).isNullOrEmpty()) Text(stringResource(R.string.physics_contacts) + ": " + cache?.second?.get(frame)?.size)
+            PhysicsFrameStatus(frame,last,scene.fps,cache?.second?.get(frame)?.size ?: 0)
             val stored=remember(scene) { scene.layers.flatMap { l -> l.contactTrack().map { l.shownName() to it } }.sortedBy { it.second.frame } }
             var showTrack by remember { mutableStateOf(false) }
             if(stored.isNotEmpty()) TextButton(onClick={ playing=false;showTrack=true }) { Text(stringResource(R.string.physics_contacts)+" ("+stored.size+")") }
@@ -353,9 +352,7 @@ internal fun PhysicsWorkspace(state: EditorState, close: () -> Unit) {
             for((a,b) in missingDest) Text((scene.layer(a)?.shownName() ?: a.toString())+": "+stringResource(R.string.physics_missing_destination)+" "+b)
             triggerProblem?.let { problem -> Text((scene.layer(problem.bodyId)?.shownName() ?: problem.bodyId.toString()) + ": " + stringResource(if(problem.missingKeys) R.string.physics_source_missing else R.string.physics_sensor_missing)) }
             if (stale || failed) Text(stringResource(if (stale) R.string.physics_stale else R.string.physics_failed))
-            else if (baking) LinearProgressIndicator(Modifier.fillMaxWidth())
-            else if (bodies.isNotEmpty() && cache == null) LinearProgressIndicator(progress = { progress }, Modifier.fillMaxWidth())
-            if (!geometryReady) LinearProgressIndicator(Modifier.fillMaxWidth())
+            PhysicsProgressStatus(!geometryReady,baking && !stale && !failed,bodies.isNotEmpty() && cache==null && !stale && !failed,progress)
             if (saved.warning || geometryReady && selected.keys.any { it !in available }) Text(stringResource(R.string.physics_source_warning))
             TextButton(enabled = !baking, onClick = { playing = false; outputSheet = true }) {
                 Text(stringResource(R.string.physics_bake_options) + " · " + stringResource(if (toCopy) R.string.palette_copy else R.string.apply) + " · $from…$until")
@@ -444,4 +441,20 @@ internal fun PhysicsWorkspace(state: EditorState, close: () -> Unit) {
         animationSheet=false;frame=next
     }
 
+}
+
+@Composable
+internal fun PhysicsFrameStatus(frame:Int,last:Int,fps:Int,contacts:Int) {
+    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+        Text(stringResource(R.string.layer_tool_frame) + " $frame / $last · " + stringResource(R.string.audio_param_time) + " " + "%.2f s".format(frame.toDouble() / fps),maxLines=1)
+        Text(stringResource(R.string.physics_contacts) + ": " + contacts,maxLines=1)
+    }
+}
+
+@Composable
+internal fun PhysicsProgressStatus(geometry:Boolean,baking:Boolean,computing:Boolean,progress:Float) {
+    Box(Modifier.fillMaxWidth().height(4.dp)) {
+        if (geometry || baking) LinearProgressIndicator(Modifier.fillMaxSize())
+        else if (computing) LinearProgressIndicator(progress={progress},modifier=Modifier.fillMaxSize())
+    }
 }
