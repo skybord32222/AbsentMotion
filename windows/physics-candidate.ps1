@@ -30,7 +30,9 @@ CheckoutPin $gn https://gn.googlesource.com/gn b2afae122eeb6ce09c52d63f67dc53fc5
 Push-Location $gn
 python build/gen.py --no-last-commit-position
 @('#ifndef OUT_LAST_COMMIT_POSITION_H_', '#define OUT_LAST_COMMIT_POSITION_H_', '#define LAST_COMMIT_POSITION_NUM 0', '#define LAST_COMMIT_POSITION "0 (b2afae122eeb)"', '#endif') | Set-Content out/last_commit_position.h -Encoding ascii
-ninja -C out gn
+ninja -C out gn.exe
+$gnExe = (Resolve-Path -LiteralPath "out/gn.exe").Path
+& $gnExe --version
 Pop-Location
 python tools/skia_sync.py $env:SKIA_DIR
 Push-Location $env:SKIA_DIR
@@ -39,7 +41,7 @@ $out = 'out/win-ft-x64'
 New-Item -ItemType Directory -Force $out | Out-Null
 $vc = $vs.Replace([char]92,[char]47)+'/VC'
 @('target_cpu = "x64"',('clang_win = "'+$env:ProgramFiles.Replace([char]92,[char]47)+'/LLVM"'),('win_vc = "'+$vc+'"')) + (Get-Content "$root/windows/skia-args.gn") | Set-Content "$out/args.gn" -Encoding ascii
-& "$gn/out/gn.exe" gen $out
+& $gnExe gen $out
 ninja -C $out skia skparagraph skshaper skunicode_core skunicode_icu
 $icu = Get-ChildItem $out -Recurse -Filter icudtl.dat | Select-Object -First 1
 if (!$icu) {throw 'Pinned Skia build did not generate ICU data'}
