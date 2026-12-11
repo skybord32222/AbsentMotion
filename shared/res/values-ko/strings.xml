@@ -3291,4 +3291,15 @@
     <string name="physics_export_contacts">접촉 트랙 내보내기</string>
     <string name="physics_contact_begin">접촉 시작</string>
     <string name="physics_contact_end">접촉 종료</string>
+    <string name="physics_teleportable">접촉 시 순간 이동</string>
+    <string name="physics_self">자기 자신</string>
+    <string name="physics_initial_position">목적지의 초기 위치 사용</string>
+    <string name="physics_reset_rotation">초기 회전으로 재설정</string>
+    <string name="physics_linear_source">선속도 출처</string>
+    <string name="physics_angular_source">각속도 출처</string>
+    <string name="physics_velocity_factor">부호 있는 속도 배율</string>
+    <string name="physics_portal">포털</string>
+    <string name="physics_traveler_target">이동하는 물체의 목적지 사용</string>
+    <string name="physics_invert_spin">회전 방향 반전</string>
+    <string name="physics_missing_destination">이동 건너뜀: 목적지를 사용할 수 없음</string>
 </resources>

@@ -3334,4 +3334,15 @@
     <string name="physics_export_contacts">संपर्क ट्रैक निर्यात करें</string>
     <string name="physics_contact_begin">संपर्क शुरू</string>
     <string name="physics_contact_end">संपर्क समाप्त</string>
+    <string name="physics_teleportable">संपर्क पर टेलीपोर्ट करें</string>
+    <string name="physics_self">स्वयं</string>
+    <string name="physics_initial_position">गंतव्य की आरंभिक स्थिति प्रयोग करें</string>
+    <string name="physics_reset_rotation">आरंभिक घुमाव बहाल करें</string>
+    <string name="physics_linear_source">रैखिक वेग स्रोत</string>
+    <string name="physics_angular_source">कोणीय वेग स्रोत</string>
+    <string name="physics_velocity_factor">चिह्न सहित वेग गुणक</string>
+    <string name="physics_portal">पोर्टल</string>
+    <string name="physics_traveler_target">गतिमान वस्तु का गंतव्य प्रयोग करें</string>
+    <string name="physics_invert_spin">घुमाव उलटें</string>
+    <string name="physics_missing_destination">छलाँग छोड़ी गई: गंतव्य उपलब्ध नहीं</string>
 </resources>

@@ -3291,4 +3291,15 @@
     <string name="physics_export_contacts">Xuất rãnh tiếp xúc</string>
     <string name="physics_contact_begin">Bắt đầu tiếp xúc</string>
     <string name="physics_contact_end">Kết thúc tiếp xúc</string>
+    <string name="physics_teleportable">Dịch chuyển khi tiếp xúc</string>
+    <string name="physics_self">Chính vật thể</string>
+    <string name="physics_initial_position">Dùng vị trí ban đầu của đích</string>
+    <string name="physics_reset_rotation">Đặt lại góc xoay ban đầu</string>
+    <string name="physics_linear_source">Nguồn vận tốc dài</string>
+    <string name="physics_angular_source">Nguồn vận tốc góc</string>
+    <string name="physics_velocity_factor">Hệ số vận tốc có dấu</string>
+    <string name="physics_portal">Cổng dịch chuyển</string>
+    <string name="physics_traveler_target">Dùng đích của vật đang di chuyển</string>
+    <string name="physics_invert_spin">Đảo chiều quay</string>
+    <string name="physics_missing_destination">Bỏ qua dịch chuyển: không có đích</string>
 </resources>

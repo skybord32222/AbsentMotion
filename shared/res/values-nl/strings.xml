@@ -3334,4 +3334,15 @@
     <string name="physics_export_contacts">Contactspoor exporteren</string>
     <string name="physics_contact_begin">Contact begonnen</string>
     <string name="physics_contact_end">Contact beëindigd</string>
+    <string name="physics_teleportable">Teleporteer bij contact</string>
+    <string name="physics_self">Dit object</string>
+    <string name="physics_initial_position">Gebruik beginpositie van bestemming</string>
+    <string name="physics_reset_rotation">Herstel beginrotatie</string>
+    <string name="physics_linear_source">Bron van lineaire snelheid</string>
+    <string name="physics_angular_source">Bron van hoeksnelheid</string>
+    <string name="physics_velocity_factor">Snelheidsfactor met teken</string>
+    <string name="physics_portal">Portaal</string>
+    <string name="physics_traveler_target">Gebruik bestemming van bewegend lichaam</string>
+    <string name="physics_invert_spin">Draairichting omkeren</string>
+    <string name="physics_missing_destination">Sprong overgeslagen: bestemming niet beschikbaar</string>
 </resources>

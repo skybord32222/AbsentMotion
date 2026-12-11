@@ -3420,4 +3420,15 @@
     <string name="physics_export_contacts">Eksportuj ścieżkę kontaktów</string>
     <string name="physics_contact_begin">Początek kontaktu</string>
     <string name="physics_contact_end">Koniec kontaktu</string>
+    <string name="physics_teleportable">Teleportuj przy kontakcie</string>
+    <string name="physics_self">Ten obiekt</string>
+    <string name="physics_initial_position">Użyj początkowej pozycji celu</string>
+    <string name="physics_reset_rotation">Przywróć początkowy obrót</string>
+    <string name="physics_linear_source">Źródło prędkości liniowej</string>
+    <string name="physics_angular_source">Źródło prędkości kątowej</string>
+    <string name="physics_velocity_factor">Mnożnik prędkości ze znakiem</string>
+    <string name="physics_portal">Portal</string>
+    <string name="physics_traveler_target">Użyj celu poruszającego się ciała</string>
+    <string name="physics_invert_spin">Odwróć obrót</string>
+    <string name="physics_missing_destination">Pominięto skok: cel niedostępny</string>
 </resources>

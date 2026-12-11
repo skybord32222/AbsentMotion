@@ -3420,4 +3420,15 @@
     <string name="physics_export_contacts">Экспорт дорожки контактов</string>
     <string name="physics_contact_begin">Начало контакта</string>
     <string name="physics_contact_end">Конец контакта</string>
+    <string name="physics_teleportable">Телепортировать при контакте</string>
+    <string name="physics_self">Сам объект</string>
+    <string name="physics_initial_position">Начальная позиция цели</string>
+    <string name="physics_reset_rotation">Вернуть начальный угол</string>
+    <string name="physics_linear_source">Источник линейной скорости</string>
+    <string name="physics_angular_source">Источник угловой скорости</string>
+    <string name="physics_velocity_factor">Множитель скорости со знаком</string>
+    <string name="physics_portal">Портал</string>
+    <string name="physics_traveler_target">Использовать цель движущегося тела</string>
+    <string name="physics_invert_spin">Обратить вращение</string>
+    <string name="physics_missing_destination">Переход пропущен: цель недоступна</string>
 </resources>

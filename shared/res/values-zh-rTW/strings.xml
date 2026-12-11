@@ -3291,4 +3291,15 @@
     <string name="physics_export_contacts">匯出接觸軌道</string>
     <string name="physics_contact_begin">開始接觸</string>
     <string name="physics_contact_end">結束接觸</string>
+    <string name="physics_teleportable">接觸時傳送</string>
+    <string name="physics_self">自身</string>
+    <string name="physics_initial_position">使用目標初始位置</string>
+    <string name="physics_reset_rotation">重設為初始角度</string>
+    <string name="physics_linear_source">線速度來源</string>
+    <string name="physics_angular_source">角速度來源</string>
+    <string name="physics_velocity_factor">帶正負號的速度倍率</string>
+    <string name="physics_portal">傳送門</string>
+    <string name="physics_traveler_target">使用移動物體的目標</string>
+    <string name="physics_invert_spin">反轉自轉</string>
+    <string name="physics_missing_destination">已略過傳送：目標無法使用</string>
 </resources>

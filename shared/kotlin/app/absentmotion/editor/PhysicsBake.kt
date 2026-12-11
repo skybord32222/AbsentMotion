@@ -131,8 +131,9 @@ internal fun bakePhysics(scene: Scene, samples: Map<Int, Map<Long, PhysicsPose>>
                 val parent=layer.node["parent"]?.toLongOrNull()?.let(scene::layer)
                 val local=if(parent==null) world else requireNotNull(decompose(world,physicsPlace(scene,parent,ms,values),layer.pull(ms,scene.fps)))
                 p[0]=local.x; p[1]=local.y
-                loc += Keyframe(at.t,formatFloats(p))
-                rot += Keyframe(at.t,formatFloats(floatArrayOf(local.rot)))
+                val easing=if(pose.discontinuity) HoldEasing else null
+                loc += Keyframe(at.t,formatFloats(p),easing)
+                rot += Keyframe(at.t,formatFloats(floatArrayOf(local.rot)),easing)
                 return
             }
             loc += Keyframe(at.t, formatFloats(p))
@@ -146,7 +147,8 @@ internal fun bakePhysics(scene: Scene, samples: Map<Int, Map<Long, PhysicsPose>>
             for ((ref, keys) in listOf(PropRef.Location to loc, PropRef.Rotation to rot)) {
                 val original = if (ref == PropRef.Location) formatFloats(source.location) else formatFloats(floatArrayOf(originalAngle))
                 if (keys.any { it.v != original }) {
-                    val protected = options.protectedFrames + setOf(body.first, body.last)
+                    val jumps=poses.filter { it.value.getValue(id).discontinuity }.flatMap { listOf(it.key-1,it.key) }
+                    val protected = options.protectedFrames + setOf(body.first, body.last) + jumps
                     val kept = if (options.optimise) reducedPhysicsKeys(frames, keys,
                         if (ref == PropRef.Location) options.positionError else options.angleError, protected) else keys
                     updated = updated.withElement(ref, (source.element(ref) ?: XmlNode(ref.name)).with("loop", null).with("loopPause", null).withKeyframes(kept))

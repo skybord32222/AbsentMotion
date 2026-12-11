@@ -3334,4 +3334,15 @@
     <string name="physics_export_contacts">صدور مسیر تماس</string>
     <string name="physics_contact_begin">شروع تماس</string>
     <string name="physics_contact_end">پایان تماس</string>
+    <string name="physics_teleportable">انتقال هنگام تماس</string>
+    <string name="physics_self">خود جسم</string>
+    <string name="physics_initial_position">استفاده از موقعیت اولیه مقصد</string>
+    <string name="physics_reset_rotation">بازنشانی چرخش اولیه</string>
+    <string name="physics_linear_source">منبع سرعت خطی</string>
+    <string name="physics_angular_source">منبع سرعت زاویه‌ای</string>
+    <string name="physics_velocity_factor">ضریب سرعت علامت‌دار</string>
+    <string name="physics_portal">درگاه</string>
+    <string name="physics_traveler_target">استفاده از مقصد جسم متحرک</string>
+    <string name="physics_invert_spin">وارونه کردن چرخش</string>
+    <string name="physics_missing_destination">انتقال انجام نشد: مقصد در دسترس نیست</string>
 </resources>

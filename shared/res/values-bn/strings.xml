@@ -3334,4 +3334,15 @@
     <string name="physics_export_contacts">সংযোগ ট্র্যাক রপ্তানি</string>
     <string name="physics_contact_begin">সংযোগ শুরু</string>
     <string name="physics_contact_end">সংযোগ শেষ</string>
+    <string name="physics_teleportable">স্পর্শে টেলিপোর্ট</string>
+    <string name="physics_self">নিজে</string>
+    <string name="physics_initial_position">গন্তব্যের প্রাথমিক অবস্থান ব্যবহার করুন</string>
+    <string name="physics_reset_rotation">প্রাথমিক ঘূর্ণনে ফেরান</string>
+    <string name="physics_linear_source">রৈখিক বেগের উৎস</string>
+    <string name="physics_angular_source">কৌণিক বেগের উৎস</string>
+    <string name="physics_velocity_factor">চিহ্নসহ বেগের গুণক</string>
+    <string name="physics_portal">পোর্টাল</string>
+    <string name="physics_traveler_target">চলন্ত বস্তুর গন্তব্য ব্যবহার করুন</string>
+    <string name="physics_invert_spin">ঘূর্ণন উল্টান</string>
+    <string name="physics_missing_destination">স্থানান্তর বাদ: গন্তব্য নেই</string>
 </resources>

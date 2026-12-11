@@ -114,6 +114,7 @@ internal fun PhysicsWorkspace(state: EditorState, close: () -> Unit) {
     val bodies = remember(selected, bodySettings, setup.poses, available) { selected.mapNotNull { (id, fixed) -> available[id]?.copy(fixed = fixed, settings = bodySettings[id] ?: BodySettings())?.placed(setup.poses[id]) } }
     var cache by remember(bodies, world) { mutableStateOf<Pair<Map<Int, Map<Long, PhysicsPose>>, Map<Int, List<PhysicsContact>>>?>(null) }
     val computed = remember(bodies, world) { java.util.concurrent.atomic.AtomicInteger(0) }
+    var missingDest by remember(bodies,world) { mutableStateOf(emptySet<Pair<Long,Long>>()) }
     var progress by remember(bodies, world) { mutableFloatStateOf(0f) }
     LaunchedEffect(bodies, world, cache, failed) {
         while (bodies.isNotEmpty() && cache == null && !failed) {
@@ -137,13 +138,16 @@ internal fun PhysicsWorkspace(state: EditorState, close: () -> Unit) {
                 if (frames + entries > 500_000L) throw PhysicsPreviewLimit()
                 val events = mutableMapOf<Int, MutableList<PhysicsContact>>()
                 var count=0
-                buildMap<Int, Map<Long, PhysicsPose>> {
-                    simulatePhysics(bodies, first, last, scene.fps, world, { e -> if(++count > 500_000) throw PhysicsPreviewLimit(); events.getOrPut(e.frame) { mutableListOf() }.add(e) }, { job.ensureActive() }) { index, poses ->
+                val missing=linkedSetOf<Pair<Long,Long>>()
+                val posesByFrame=buildMap<Int, Map<Long, PhysicsPose>> {
+                    simulatePhysics(bodies, first, last, scene.fps, world, { e -> if(++count > 500_000) throw PhysicsPreviewLimit(); events.getOrPut(e.frame) { mutableListOf() }.add(e) }, { job.ensureActive() }, { a,b -> missing+=a to b }) { index, poses ->
                         job.ensureActive()
                         put(index, poses)
                         computed.set(index - first + 1)
                     }
-                } to events.toMap()
+                }
+                withContext(Dispatchers.Main) { missingDest=missing.toSet() }
+                posesByFrame to events.toMap()
             }
         } catch (e: CancellationException) { throw e }
         catch (problem: PhysicsTriggerProblem) { triggerProblem=problem; failed=true }
@@ -256,7 +260,7 @@ internal fun PhysicsWorkspace(state: EditorState, close: () -> Unit) {
             }
             Row(Modifier.horizontalScroll(rememberScrollState())) {
                 for ((overlay, label) in listOf(Overlay.Outline to R.string.caption_outline, Overlay.Centre to R.string.border_center,
-                    Overlay.Mesh to R.string.physics_mesh, Overlay.Names to R.string.desk_name, Overlay.Velocity to R.string.draw_pressure_speed, Overlay.World to R.string.physics_world)) {
+                    Overlay.Portals to R.string.physics_portal, Overlay.Mesh to R.string.physics_mesh, Overlay.Names to R.string.desk_name, Overlay.Velocity to R.string.draw_pressure_speed, Overlay.World to R.string.physics_world)) {
                     FilterChip(selected = overlay in overlays, onClick = { overlays = if (overlay in overlays) overlays - overlay else overlays + overlay }, label = { Text(stringResource(label)) })
                 }
                 focus?.takeIf { it in selected }?.let { id ->
@@ -329,6 +333,7 @@ internal fun PhysicsWorkspace(state: EditorState, close: () -> Unit) {
                 }
             }
             if (limited || bodies.size > 500) Text(stringResource(R.string.physics_complex))
+            for((a,b) in missingDest) Text((scene.layer(a)?.shownName() ?: a.toString())+": "+stringResource(R.string.physics_missing_destination)+" "+b)
             triggerProblem?.let { problem -> Text((scene.layer(problem.bodyId)?.shownName() ?: problem.bodyId.toString()) + ": " + stringResource(if(problem.missingKeys) R.string.physics_source_missing else R.string.physics_sensor_missing)) }
             if (stale || failed) Text(stringResource(if (stale) R.string.physics_stale else R.string.physics_failed))
             else if (baking) LinearProgressIndicator(Modifier.fillMaxWidth())
@@ -411,7 +416,7 @@ internal fun PhysicsWorkspace(state: EditorState, close: () -> Unit) {
         fun dismissSettings() { worldSheet = false; bodySheet = null }
         PhysicsSettingsSheet(
             if (editId == null) stringResource(R.string.physics_world) else layers.first { it.id == editId }.shownName(),
-            if (editId == null) null else bodySettings[editId] ?: BodySettings(), world, selected[editId] == true, ::dismissSettings, bodies.filter { it.id!=editId && it.settings.mode==CollisionMode.Sensor }.associate { it.id to (scene.layer(it.id)?.shownName() ?: it.id.toString()) },
+            if (editId == null) null else bodySettings[editId] ?: BodySettings(), world, selected[editId] == true, ::dismissSettings, bodies.filter { it.id!=editId && it.settings.effectiveMode==CollisionMode.Sensor }.associate { it.id to (scene.layer(it.id)?.shownName() ?: it.id.toString()) }, bodies.associate { it.id to (scene.layer(it.id)?.shownName() ?: it.id.toString()) },
         ) { body, changedWorld ->
             if (editId != null && body != null) configure(setup.copy(properties = bodySettings + (editId to body)))
             else configure(setup.copy(world = changedWorld))

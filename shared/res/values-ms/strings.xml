@@ -3291,4 +3291,15 @@
     <string name="physics_export_contacts">Eksport trek sentuhan</string>
     <string name="physics_contact_begin">Sentuhan bermula</string>
     <string name="physics_contact_end">Sentuhan berakhir</string>
+    <string name="physics_teleportable">Teleport apabila bersentuhan</string>
+    <string name="physics_self">Sendiri</string>
+    <string name="physics_initial_position">Guna kedudukan awal destinasi</string>
+    <string name="physics_reset_rotation">Tetap semula putaran awal</string>
+    <string name="physics_linear_source">Sumber halaju linear</string>
+    <string name="physics_angular_source">Sumber halaju sudut</string>
+    <string name="physics_velocity_factor">Faktor halaju bertanda</string>
+    <string name="physics_portal">Portal</string>
+    <string name="physics_traveler_target">Guna destinasi jasad bergerak</string>
+    <string name="physics_invert_spin">Songsangkan putaran</string>
+    <string name="physics_missing_destination">Lompatan dilangkau: destinasi tiada</string>
 </resources>

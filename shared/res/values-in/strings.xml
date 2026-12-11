@@ -3291,4 +3291,15 @@
     <string name="physics_export_contacts">Ekspor trek kontak</string>
     <string name="physics_contact_begin">Kontak dimulai</string>
     <string name="physics_contact_end">Kontak berakhir</string>
+    <string name="physics_teleportable">Teleportasi saat bersentuhan</string>
+    <string name="physics_self">Diri sendiri</string>
+    <string name="physics_initial_position">Gunakan posisi awal tujuan</string>
+    <string name="physics_reset_rotation">Atur ulang ke rotasi awal</string>
+    <string name="physics_linear_source">Sumber kecepatan linear</string>
+    <string name="physics_angular_source">Sumber kecepatan sudut</string>
+    <string name="physics_velocity_factor">Faktor kecepatan bertanda</string>
+    <string name="physics_portal">Portal</string>
+    <string name="physics_traveler_target">Gunakan tujuan benda bergerak</string>
+    <string name="physics_invert_spin">Balik putaran</string>
+    <string name="physics_missing_destination">Lompatan dilewati: tujuan tidak tersedia</string>
 </resources>

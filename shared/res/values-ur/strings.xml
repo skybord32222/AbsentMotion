@@ -3334,4 +3334,15 @@
     <string name="physics_export_contacts">رابطے کا ٹریک برآمد کریں</string>
     <string name="physics_contact_begin">رابطہ شروع</string>
     <string name="physics_contact_end">رابطہ ختم</string>
+    <string name="physics_teleportable">رابطے پر منتقل کریں</string>
+    <string name="physics_self">خود</string>
+    <string name="physics_initial_position">منزل کی ابتدائی جگہ استعمال کریں</string>
+    <string name="physics_reset_rotation">ابتدائی گردش بحال کریں</string>
+    <string name="physics_linear_source">خطی رفتار کا ماخذ</string>
+    <string name="physics_angular_source">زاویائی رفتار کا ماخذ</string>
+    <string name="physics_velocity_factor">علامت سمیت رفتار کا ضارب</string>
+    <string name="physics_portal">دروازہ</string>
+    <string name="physics_traveler_target">متحرک جسم کی منزل استعمال کریں</string>
+    <string name="physics_invert_spin">گردش الٹیں</string>
+    <string name="physics_missing_destination">منتقلی چھوڑ دی گئی: منزل دستیاب نہیں</string>
 </resources>

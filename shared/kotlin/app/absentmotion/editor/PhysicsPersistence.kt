@@ -69,7 +69,11 @@ internal fun Scene.withPhysicsRecord(record: PhysicsRecord): Scene {
             "direction" to b.direction, "spin" to b.spin, "linear" to b.linearDrag, "angular" to b.angularDrag, "gravity" to b.gravityScale,
             "fixed" to b.fixedRotation, "mode" to b.mode.name, "group" to b.group, "mask" to b.mask, "geometry" to b.geometry.name, "precision" to b.precision,
             "behavior" to b.behavior.name,"handoff" to b.handoff.name,"handoffFrame" to b.handoffFrame,"wait" to b.wait.name,
-            "tension" to b.tension,"damping" to b.damping,"anchorX" to b.anchorX,"anchorY" to b.anchorY,"triggerSensor" to (b.triggerSensor?.toString() ?: ""),"triggerPolicy" to b.triggerPolicy.name,"exportContacts" to b.exportContacts)) }
+            "tension" to b.tension,"damping" to b.damping,"anchorX" to b.anchorX,"anchorY" to b.anchorY,"triggerSensor" to (b.triggerSensor?.toString() ?: ""),"triggerPolicy" to b.triggerPolicy.name,"exportContacts" to b.exportContacts,
+            "jump" to b.jump.enabled,"jumpBegin" to b.jump.begin,"jumpTarget" to (b.jump.target?.toString() ?: ""),
+            "jumpInitial" to b.jump.initialPosition,"jumpLinear" to b.jump.linear.name,"jumpAngular" to b.jump.angular.name,
+            "jumpFactor" to b.jump.factor,"jumpReset" to b.jump.resetRotation,"portal" to b.portal.enabled,
+            "portalTarget" to (b.portal.target?.toString() ?: ""),"portalInvert" to b.portal.invert)) }
         val pose = s.poses[id]?.let { XmlNode("placement", attrs("x" to it.dx,"y" to it.dy,"turn" to it.turn)) }
         val observed = record.observed[id]?.let { XmlNode("observed", mapOf("sha256" to it)) }
         XmlNode("body", a, listOfNotNull(p, pose, record.inputs[id], observed))
@@ -107,7 +111,11 @@ internal fun Scene.physicsRecord(): PhysicsRecordRead {
                 b.d("gravity",-100.0,100.0),b.b("fixed"),CollisionMode.valueOf(b.v("mode")),b.i("group"),b.i("mask"),b["geometry"]?.let(ColliderMode::valueOf) ?: ColliderMode.Detailed,b["precision"]?.toInt() ?: 2,
                 b["behavior"]?.let(BodyBehavior::valueOf) ?: BodyBehavior.Dynamic,b["handoff"]?.let(Handoff::valueOf) ?: Handoff.LastKey,
                 b["handoffFrame"]?.toInt() ?: 0,b["wait"]?.let(DormantWait::valueOf) ?: DormantWait.Fixed,b["tension"]?.toDouble() ?: 8.0,
-                b["damping"]?.toDouble() ?: 1.0,b["anchorX"]?.toDouble() ?: 0.0,b["anchorY"]?.toDouble() ?: 0.0,b["triggerSensor"]?.takeIf { it.isNotEmpty() }?.toLong(),b["triggerPolicy"]?.let(TriggerPolicy::valueOf) ?: TriggerPolicy.Cycle,b["exportContacts"]?.toBooleanStrict() ?: false) }
+                b["damping"]?.toDouble() ?: 1.0,b["anchorX"]?.toDouble() ?: 0.0,b["anchorY"]?.toDouble() ?: 0.0,b["triggerSensor"]?.takeIf { it.isNotEmpty() }?.toLong(),b["triggerPolicy"]?.let(TriggerPolicy::valueOf) ?: TriggerPolicy.Cycle,b["exportContacts"]?.toBooleanStrict() ?: false,
+                JumpSettings(b["jump"]?.toBooleanStrict() ?: false,b["jumpBegin"]?.toBooleanStrict() ?: true,b["jumpTarget"]?.takeIf(String::isNotEmpty)?.toLong(),
+                    b["jumpInitial"]?.toBooleanStrict() ?: false,b["jumpLinear"]?.let(VelocitySource::valueOf) ?: VelocitySource.OwnCurrent,
+                    b["jumpAngular"]?.let(VelocitySource::valueOf) ?: VelocitySource.OwnCurrent,b["jumpFactor"]?.toDouble() ?: 1.0,b["jumpReset"]?.toBooleanStrict() ?: false),
+                PortalSettings(b["portal"]?.toBooleanStrict() ?: false,b["portalTarget"]?.takeIf(String::isNotEmpty)?.toLong(),b["portalInvert"]?.toBooleanStrict() ?: false)) }
             row.child("placement")?.let { p -> poses[id] = Placement(p.d("x",-2e7,2e7),p.d("y",-2e7,2e7),p.d("turn",-72000.0,72000.0)) }
             row.child("input")?.let { item ->
                 require(item["kind"] in Scene.LAYER_TAGS)
@@ -169,7 +177,7 @@ internal fun transferPhysicsBake(live: Scene, baked: Scene, ids: Set<Long>, inte
                     continue
                 }
                 val margin = 0.0000005f
-                if ((first..last).all { frame ->
+                if (out?.keyframes.orEmpty().none { it.e==HoldEasing } && (first..last).all { frame ->
                     checkpoint()
                     val before = original.at(live.frameTime(frame),live.fps)
                     val after = output.at(live.frameTime(frame),live.fps)

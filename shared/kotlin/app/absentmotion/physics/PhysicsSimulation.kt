@@ -19,13 +19,14 @@ internal data class PhysicsBody(
     val x: Double, val y: Double, val angle: Double, val first: Int, val last: Int, val fixed: Boolean, val settings: BodySettings = BodySettings(), val mesh: PhysicsMesh? = null, val frozen: Boolean = false, val source: ((Double) -> PhysicsPose)? = null, val lastSourceKey: Int = first, val authoredFrames: List<Int> = emptyList(),
 )
 
-internal data class PhysicsPose(val x: Double, val y: Double, val angle: Double)
+internal data class PhysicsPose(val x: Double, val y: Double, val angle: Double, val discontinuity:Boolean=false)
 
 internal fun simulatePhysics(
     bodies: List<PhysicsBody>, first: Int, last: Int, fps: Int,
     config: WorldSettings = WorldSettings(),
     onContact: ((PhysicsContact) -> Unit)? = null,
     checkpoint: () -> Unit = {},
+    onMissingDestination: (Long,Long)->Unit = { _,_ -> },
     onFrame: (Int, Map<Long, PhysicsPose>) -> Unit,
 ) {
     require(first >= 0 && last >= first && fps > 0)
@@ -67,7 +68,7 @@ internal fun simulatePhysics(
     val followers=bodies.filter { !it.fixed && it.settings.behavior==BodyBehavior.Triggered }.groupBy { it.settings.triggerSensor }
     for ((sensor,users) in followers) {
         val trigger=bodies.find { it.id == sensor }
-        if(trigger == null || trigger.settings.mode!=CollisionMode.Sensor) throw PhysicsTriggerProblem(users.first().id,false)
+        if(trigger == null || trigger.settings.effectiveMode!=CollisionMode.Sensor) throw PhysicsTriggerProblem(users.first().id,false)
         users.forEach {
             if(it.id==trigger.id || maxOf(first,it.first,trigger.first)>minOf(last,it.last,trigger.last)) throw PhysicsTriggerProblem(it.id,false)
             if(it.authoredFrames.size<2 || it.source==null) throw PhysicsTriggerProblem(it.id,true)
@@ -79,7 +80,12 @@ internal fun simulatePhysics(
         Handoff.Frame -> spec.settings.handoffFrame.toDouble()
         Handoff.LastKey -> spec.lastSourceKey.toDouble()
     }
-    fun target(spec: PhysicsBody,t:Double) = spec.source?.invoke(t) ?: PhysicsPose(spec.x,spec.y,spec.angle)
+    val authoredOffsets=mutableMapOf<Long,PhysicsPose>()
+    fun target(spec:PhysicsBody,t:Double):PhysicsPose {
+        val value=spec.source?.invoke(t) ?: PhysicsPose(spec.x,spec.y,spec.angle)
+        val offset=authoredOffsets[spec.id] ?: return value
+        return PhysicsPose(value.x+offset.x,value.y+offset.y,value.angle+offset.angle)
+    }
     fun arm(p:PhysicsPose, offset:Vector2):Vector2 {
         val a=Math.toRadians(p.angle)
         return Vector2(p.x/metre + cos(a)*offset.x-sin(a)*offset.y, p.y/metre + sin(a)*offset.x+cos(a)*offset.y)
@@ -103,6 +109,26 @@ internal fun simulatePhysics(
     val angles = mutableMapOf<Long, Double>()
     val previous = mutableMapOf<Long, Double>()
     val ids = mutableMapOf<Body, Long>()
+    val initial=mutableMapOf<Long,PortalMotion>()
+    val requests=linkedMapOf<Long,Long?>()
+    val blocked=mutableMapOf<Long,MutableSet<ContactPair>>()
+    val travelers=bodies.any { !it.fixed && it.settings.jump.enabled }
+    fun contactJump(p:ContactPair,begin:Boolean) {
+        for(id in listOfNotNull(p.body,p.partner)) {
+            val spec=specs[id] ?: continue
+            if(!spec.settings.jump.enabled || spec.fixed || id !in active) continue
+            val ignored=blocked[id]
+            if(ignored!=null && p in ignored) { if(!begin) ignored.remove(p); continue }
+            if(spec.settings.jump.begin!=begin) continue
+            val partner=if(id==p.body) p.partner else p.body
+            if(id !in requests) requests[id]=partner
+        }
+    }
+    fun motion(id:Long):PortalMotion {
+        val body=active.getValue(id)
+        return PortalMotion(body.transform.translationX*metre,body.transform.translationY*metre,angles.getValue(id),
+            body.linearVelocity.x,body.linearVelocity.y,body.angularVelocity)
+    }
     var touching: Set<ContactPair> = emptySet()
     val overlap = Gjk()
     var visits = 0
@@ -112,7 +138,7 @@ internal fun simulatePhysics(
     }
     val fixedPairs = mutableSetOf<ContactPair>()
     fun contacts(frame: Int, added: List<Body> = emptyList()) {
-        if (onContact == null && sleeping.isEmpty() && triggers.isEmpty()) return
+        if (onContact == null && sleeping.isEmpty() && triggers.isEmpty() && !travelers) return
         val now = linkedSetOf<ContactPair>()
         fun addPair(pair: ContactPair) {
             now += pair
@@ -160,7 +186,7 @@ internal fun simulatePhysics(
             for(contact in now) {
                 val one=specs.getValue(contact.body)
                 val two=contact.partner?.let(specs::get)
-                if(one.settings.mode != CollisionMode.Solid || (two!=null && two.settings.mode!=CollisionMode.Solid))continue
+                if(one.settings.effectiveMode != CollisionMode.Solid || (two!=null && two.settings.effectiveMode!=CollisionMode.Solid))continue
                 for(id in listOfNotNull(contact.body,contact.partner)) if(sleeping.remove(id)) {
                     dynamic(active.getValue(id),specs.getValue(id));woke+=id
                 }
@@ -168,9 +194,10 @@ internal fun simulatePhysics(
             fixedPairs.removeAll { it.body in woke || it.partner in woke }
         }
         val order = compareBy<ContactPair>({ it.body }, { it.partner }, { it.boundary?.ordinal })
-        for (pair in (touching - now).sortedWith(order)) onContact?.invoke(PhysicsContact(frame, pair, false))
+        for (pair in (touching - now).sortedWith(order)) { onContact?.invoke(PhysicsContact(frame, pair, false)); if(travelers) contactJump(pair,false) }
         for (pair in (now - touching).sortedWith(order)) {
             onContact?.invoke(PhysicsContact(frame, pair, true))
+            if(travelers) contactJump(pair,true)
             for(sensor in listOfNotNull(pair.body,pair.partner)) followers[sensor]?.forEach { follower ->
                 checkedVisit()
                 if(follower.id in triggers) pendingTriggers+=follower.id
@@ -237,7 +264,7 @@ internal fun simulatePhysics(
         for (spec in expired) {
             val removed = active.remove(spec.id)!!
             world.removeBody(removed)
-            triggers.remove(spec.id);ids.remove(removed);sleeping.remove(spec.id);kinematic.remove(spec.id)
+            initial.remove(spec.id);authoredOffsets.remove(spec.id);blocked.remove(spec.id);requests.remove(spec.id);triggers.remove(spec.id);ids.remove(removed);sleeping.remove(spec.id);kinematic.remove(spec.id)
 
             angles.remove(spec.id)
             previous.remove(spec.id)
@@ -260,10 +287,10 @@ internal fun simulatePhysics(
                 val opt = spec.settings
                 for (shape in shapes) {
                     val fixture = addFixture(shape, opt.density, opt.friction, opt.bounce)
-                    fixture.isSensor = opt.mode == CollisionMode.Sensor
+                    fixture.isSensor = opt.effectiveMode == CollisionMode.Sensor
                     val groupBit = 1L shl opt.group
                     val allowed = opt.mask.toLong()
-                    fixture.filter = when (opt.mode) {
+                    fixture.filter = when (opt.effectiveMode) {
                         CollisionMode.Disabled -> CategoryFilter(0, 0)
                         CollisionMode.Sensor -> CategoryFilter(groupBit shl 5, allowed or (allowed shl 5))
                         CollisionMode.Solid -> CategoryFilter(groupBit, wallBit or (allowed shl 5) or (if (config.response) allowed else 0L))
@@ -286,7 +313,7 @@ internal fun simulatePhysics(
                 when(spec.settings.behavior) {
                     BodyBehavior.Triggered -> {
                         val keys=spec.authoredFrames
-                        val player=TriggerPlayback(spec.settings.triggerPolicy,keys.first().toDouble(),keys[keys.lastIndex-1].toDouble(),keys.last().toDouble(),checkNotNull(spec.source))
+                        val player=TriggerPlayback(spec.settings.triggerPolicy,keys.first().toDouble(),keys[keys.lastIndex-1].toDouble(),keys.last().toDouble()) { t -> target(spec,t) }
                         triggers[spec.id]=player
                         val initial=player.pose(frame.toDouble())
                         body.transform.setRotation(Math.toRadians(initial.angle));body.transform.setTranslation(initial.x/metre,initial.y/metre)
@@ -313,6 +340,7 @@ internal fun simulatePhysics(
             added += body
             previous[spec.id] = body.transform.rotationAngle
             angles[spec.id] = if(!spec.fixed && spec.settings.behavior==BodyBehavior.Kinematic) target(spec,frame.toDouble()).angle else triggers[spec.id]?.pose(frame.toDouble())?.angle ?: spec.angle
+            if(travelers) initial[spec.id]=motion(spec.id)
         }
         if (expired.isNotEmpty() || added.isNotEmpty()) contacts(frame, added)
         for(id in pendingTriggers) {
@@ -324,12 +352,46 @@ internal fun simulatePhysics(
             previous[id]=body.transform.rotationAngle;angles[id]=q.angle
         }
         pendingTriggers.clear()
+        val jumped=mutableSetOf<Long>()
+        val before=if(requests.isEmpty()) emptyMap() else active.keys.associateWith(::motion)
+        for((id,partner) in requests.toSortedMap()) {
+            checkedVisit()
+            val body=active[id] ?: continue
+            val spec=specs.getValue(id);val o=spec.settings.jump
+            val portal=partner?.let(specs::get)?.settings?.portal?.takeIf { it.enabled }
+            val targetId=portal?.target ?: o.target ?: id
+            val dest=before[targetId]
+            if(dest==null) { onMissingDestination(id,targetId); continue }
+            val q=resolveJump(o,portal?.invert==true,initial.getValue(id),before.getValue(id),initial.getValue(targetId),dest)
+            val from=before.getValue(id)
+            if(id in kinematic || id in triggers || spec.settings.behavior==BodyBehavior.Driven) {
+                val old=authoredOffsets[id] ?: PhysicsPose(0.0,0.0,0.0)
+                authoredOffsets[id]=PhysicsPose(old.x+q.x-from.x,old.y+q.y-from.y,old.angle+q.angle-from.angle)
+            }
+            body.transform.setRotation(Math.toRadians(q.angle));body.transform.setTranslation(q.x/metre,q.y/metre)
+            body.setLinearVelocity(q.vx,q.vy);body.angularVelocity=if(spec.settings.fixedRotation) 0.0 else q.spin
+            body.setAtRest(false);previous[id]=body.transform.rotationAngle;angles[id]=q.angle;jumped+=id
+            fixedPairs.removeAll { it.body==id || it.partner==id }
+            val ignore=blocked.getOrPut(id){ mutableSetOf() }
+            ignore+=touching.filter { it.body==id || it.partner==id }
+            val candidates=world.detectIterator(body.createAABB(),DetectFilter<Body,BodyFixture>(false,true,body.getFixture(0).filter))
+            while(candidates.hasNext()) {
+                checkedVisit()
+                val c=candidates.next();val other=c.body
+                if(other===body || body.fixtures.none { a -> checkedVisit(); a.filter.isAllowed(c.fixture.filter) &&
+                    c.fixture.filter.isAllowed(a.filter) && overlap.detect(a.shape,body.transform,c.fixture.shape,other.transform) }) continue
+                val partnerId=ids[other]
+                val pair=if(partnerId!=null) ContactPair(minOf(id,partnerId),maxOf(id,partnerId)) else wallIds[other]?.let { ContactPair(id,boundary=it) }
+                if(pair!=null) ignore+=pair
+            }
+        }
+        requests.clear()
         onFrame(frame, active.mapValues { (id, body) ->
             val x = body.transform.translationX * metre
             val y = body.transform.translationY * metre
             val angle = angles.getValue(id)
             check(x.isFinite() && y.isFinite() && angle.isFinite()) { "Non-finite physics result for layer $id at frame $frame" }
-            PhysicsPose(x, y, angle)
+            PhysicsPose(x, y, angle,id in jumped)
         })
     }
 }

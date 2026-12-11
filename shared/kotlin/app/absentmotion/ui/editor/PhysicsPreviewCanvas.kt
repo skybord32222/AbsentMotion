@@ -24,7 +24,7 @@ import app.absentmotion.physics.*
 import kotlin.math.*
 
 internal enum class PreviewTool { Pick, Pan, Move, Rotate, Launch, Gravity, Anchor }
-internal enum class Overlay { Outline, Centre, Names, Velocity, World, Mesh }
+internal enum class Overlay { Outline, Centre, Names, Velocity, World, Mesh, Portals }
 
 internal val bodyPalette = listOf(Color(0xff53d7ad), Color(0xffe4a44e), Color(0xff65ace8), Color(0xffe283a7), Color(0xffb49bed), Color(0xffa8b5c8))
 
@@ -116,6 +116,18 @@ internal fun PhysicsPreviewCanvas(
             val theta = Math.toRadians(setup.world.direction)
             val len = setup.world.gravity * setup.world.pixelsPerMetre * 0.1 * scale
             drawLine(Color.Yellow, c, c + Offset((len*cos(theta)).toFloat(), (len*sin(theta)).toFloat()), 3f)
+        }
+        if(Overlay.Portals in overlays) {
+            val active=visible.associateBy { it.id }
+            for(body in visible) {
+                val portal=body.settings.portal;val jump=body.settings.jump
+                val target=if(portal.enabled) portal.target else if(jump.enabled) jump.target else null
+                val linked=active[target] ?: continue
+                val a=pose(body) ?: continue
+                val b=pose(linked) ?: continue
+                drawLine(Color.Magenta.copy(alpha=0.65f),point(a.x,a.y),point(b.x,b.y),2f)
+                drawCircle(Color.Magenta,4f,point(b.x,b.y))
+            }
         }
         for (body in visible) {
             val p = pose(body) ?: continue

@@ -130,6 +130,7 @@ fun XmlNode.valueAt(time: Float): String? {
     val b = keys[next]
     val u = (t - a.t) / (b.t - a.t)
     val easing = b.e
+    if(easing == HoldEasing) return a.v
     val factor = if (easing.isNullOrEmpty()) u else {
         val parsed = Easing.parse(easing)
         if (parsed.type == "cubicBezier") parsed.at(u) else NativeEngine.ease(easing, u)

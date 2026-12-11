@@ -3291,4 +3291,15 @@
     <string name="physics_export_contacts">接触トラックを書き出す</string>
     <string name="physics_contact_begin">接触開始</string>
     <string name="physics_contact_end">接触終了</string>
+    <string name="physics_teleportable">接触時にテレポート</string>
+    <string name="physics_self">自身</string>
+    <string name="physics_initial_position">移動先の初期位置を使用</string>
+    <string name="physics_reset_rotation">初期回転に戻す</string>
+    <string name="physics_linear_source">移動速度の参照元</string>
+    <string name="physics_angular_source">角速度の参照元</string>
+    <string name="physics_velocity_factor">符号付き速度倍率</string>
+    <string name="physics_portal">ポータル</string>
+    <string name="physics_traveler_target">移動する物体の行き先を使用</string>
+    <string name="physics_invert_spin">回転方向を反転</string>
+    <string name="physics_missing_destination">ジャンプをスキップ：移動先が無効です</string>
 </resources>

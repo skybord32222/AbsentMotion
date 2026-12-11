@@ -3334,4 +3334,15 @@
     <string name="physics_export_contacts">Temas izini dışa aktar</string>
     <string name="physics_contact_begin">Temas başladı</string>
     <string name="physics_contact_end">Temas bitti</string>
+    <string name="physics_teleportable">Temasta ışınla</string>
+    <string name="physics_self">Kendisi</string>
+    <string name="physics_initial_position">Hedefin ilk konumunu kullan</string>
+    <string name="physics_reset_rotation">Başlangıç açısına dön</string>
+    <string name="physics_linear_source">Doğrusal hız kaynağı</string>
+    <string name="physics_angular_source">Açısal hız kaynağı</string>
+    <string name="physics_velocity_factor">İşaretli hız çarpanı</string>
+    <string name="physics_portal">Geçit</string>
+    <string name="physics_traveler_target">Hareketli cismin hedefini kullan</string>
+    <string name="physics_invert_spin">Dönüşü tersine çevir</string>
+    <string name="physics_missing_destination">Atlama es geçildi: hedef yok</string>
 </resources>

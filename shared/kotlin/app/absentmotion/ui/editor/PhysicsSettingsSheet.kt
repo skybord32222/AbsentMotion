@@ -27,10 +27,12 @@ private fun Check(label: String, checked: Boolean, set: (Boolean) -> Unit) {
 @Composable
 internal fun PhysicsSettingsSheet(
     title: String, body: BodySettings?, world: WorldSettings, fixed: Boolean,
-    onDismiss: () -> Unit, sensors:Map<Long,String> = emptyMap(), save: (BodySettings?, WorldSettings) -> Unit,
+    onDismiss: () -> Unit, sensors:Map<Long,String> = emptyMap(), destinations:Map<Long,String> = emptyMap(), save: (BodySettings?, WorldSettings) -> Unit,
 ) {
     var b by remember { mutableStateOf(body ?: BodySettings()) }
     var w by remember { mutableStateOf(world) }
+    var factor by remember { mutableStateOf(b.jump.factor.toString()) }
+    val numberFactor=factor.toDoubleOrNull()?.takeIf { it.isFinite() && it in -100.0..100.0 }
     val isBody = body != null
     var advanced by remember { mutableStateOf(false) }
     fun fields(b: BodySettings, w: WorldSettings) = if (isBody) listOf(
@@ -109,6 +111,27 @@ internal fun PhysicsSettingsSheet(
                         supportingText = { if (parsed(i) == null) Text("${p.min} … ${p.max}") },
                     )
                     if (isBody && advanced) {
+                        if(!fixed) Check(stringResource(R.string.physics_teleportable),b.jump.enabled){ b=b.copy(jump=b.jump.copy(enabled=it)) }
+                        if(!fixed && b.jump.enabled) {
+                            for((start,label) in listOf(true to R.string.physics_contact_begin,false to R.string.physics_contact_end))
+                                FilterChip(b.jump.begin==start,{b=b.copy(jump=b.jump.copy(begin=start))},{Text(stringResource(label))})
+                            FilterChip(b.jump.target==null,{b=b.copy(jump=b.jump.copy(target=null))},{Text(stringResource(R.string.physics_self))})
+                            for((id,name) in destinations) FilterChip(b.jump.target==id,{ b=b.copy(jump=b.jump.copy(target=id)) },{Text(name)})
+                            Check(stringResource(R.string.physics_initial_position),b.jump.initialPosition){ b=b.copy(jump=b.jump.copy(initialPosition=it)) }
+                            Check(stringResource(R.string.physics_reset_rotation),b.jump.resetRotation){ b=b.copy(jump=b.jump.copy(resetRotation=it)) }
+                            for(linear in listOf(true,false)) {
+                                Text(stringResource(if(linear) R.string.physics_linear_source else R.string.physics_angular_source))
+                                for(source in VelocitySource.entries) FilterChip((if(linear) b.jump.linear else b.jump.angular)==source,
+                                    { b=b.copy(jump=if(linear) b.jump.copy(linear=source) else b.jump.copy(angular=source)) }, { Text(source.name) })
+                            }
+                            OutlinedTextField(factor,{factor=it},label={Text(stringResource(R.string.physics_velocity_factor))},singleLine=true,isError=numberFactor==null)
+                        }
+                        Check(stringResource(R.string.physics_portal),b.portal.enabled){ b=b.copy(portal=b.portal.copy(enabled=it)) }
+                        if(b.portal.enabled) {
+                            FilterChip(b.portal.target==null,{b=b.copy(portal=b.portal.copy(target=null))},{Text(stringResource(R.string.physics_traveler_target))})
+                            for((id,name) in destinations) FilterChip(b.portal.target==id,{ b=b.copy(portal=b.portal.copy(target=id)) },{Text(name)})
+                            Check(stringResource(R.string.physics_invert_spin),b.portal.invert){ b=b.copy(portal=b.portal.copy(invert=it)) }
+                        }
                         Check(stringResource(R.string.physics_export_contacts),b.exportContacts) { b=b.copy(exportContacts=it) }
                         Text(stringResource(R.string.physics_collision))
                         Row {
@@ -143,11 +166,11 @@ internal fun PhysicsSettingsSheet(
                     TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
                     TextButton(onClick = {
                         b = BodySettings(); w = WorldSettings(width = world.width, height = world.height)
-                        values = defaults.map { it.value.toString() }
+                        factor=b.jump.factor.toString();values = defaults.map { it.value.toString() }
                     }) { Text(stringResource(R.string.desk_shortcuts_reset_all)) }
-                    TextButton(enabled = params.indices.all { !active(it) || parsed(it) != null }, onClick = {
+                    TextButton(enabled = (!b.jump.enabled || fixed || numberFactor!=null) && params.indices.all { !active(it) || parsed(it) != null }, onClick = {
                         val n = params.indices.map { if (active(it)) parsed(it) ?: return@TextButton else params[it].value }
-                        if (isBody) save(b.copy(density=n[0], friction=n[1], bounce=n[2], speed=n[3], direction=n[4], spin=n[5],
+                        if (isBody) save(b.copy(jump=b.jump.copy(factor=numberFactor ?: b.jump.factor),density=n[0], friction=n[1], bounce=n[2], speed=n[3], direction=n[4], spin=n[5],
                             linearDrag=n[6], angularDrag=n[7], gravityScale=n[8],handoffFrame=n[9].toInt(),tension=n[10],damping=n[11],anchorX=n[12],anchorY=n[13]), world)
                         else save(null, w.copy(gravity=n[0], direction=n[1], pixelsPerMetre=n[2], substeps=n[3].toInt(), divider=n[4], iterations=n[5].toInt()))
                     }) { Text(stringResource(R.string.apply)) }

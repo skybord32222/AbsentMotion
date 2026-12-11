@@ -10,6 +10,23 @@ class PhysicsBakeTest {
         Layer(XmlNode("shape", mapOf("id" to "$id", "s" to shape, "startTime" to "0", "endTime" to "2999")))
             .withTransform("location", x, y, 17f).withProp("size", "vec2", w/2, h/2)
 
+    @Test fun teleportUsesAnEditableNativeHoldEvenBetweenDisplayFrames() {
+        val layer=primitive(7,".circle",12f,18f,20f,20f)
+        val scene=Scene(Scene.create("Jump",320,240,30,0).node.with("totalTime","2999").copy(children=listOf(layer.node)))
+        val samples=(0..10).associateWith { f -> mapOf(7L to if(f<5) PhysicsPose(12.0,18.0,15.0) else PhysicsPose(180.0,110.0,75.0,discontinuity=f==5)) }
+        val built=bakePhysics(scene,samples,setOf(7),PhysicsBakeOptions(optimise=true,positionError=99.0,angleError=99.0))
+        val saved=Scene.parse(transferPhysicsBake(scene,built,setOf(7),0..10){}.toXml())
+        val output=saved.layer(7)!!
+        val t5=layer.at(scene.frameTime(5),30).t
+        for(ref in listOf(PropRef.Location,PropRef.Rotation)) assertEquals(HoldEasing,output.keyframes(ref).minBy { kotlin.math.abs(it.t-t5) }.e)
+        for(ms in scene.frameTime(4) until scene.frameTime(5)) {
+            val at=output.at(ms,30)
+            assertEquals(12f,at.location[0],0.01f); assertEquals(15f,at.transform("rotation",0f)[0],0.01f)
+        }
+        assertEquals(180f,output.at(scene.frameTime(5),30).location[0],0.01f)
+        assertEquals(75f,output.at(scene.frameTime(5),30).transform("rotation",0f)[0],0.01f)
+    }
+
     @Test fun nativeKinematicTrackKeepsItsOriginalEditableKeysWhenNeverReleased() {
         val base = primitive(7, ".circle", 50f, 50f, 20f, 20f)
         val keys = listOf(Keyframe(0f,"50,50,17"), Keyframe(1f,"110,75,17"))

@@ -3368,4 +3368,15 @@
     <string name="physics_export_contacts">Export contact track</string>
     <string name="physics_contact_begin">Contact began</string>
     <string name="physics_contact_end">Contact ended</string>
+    <string name="physics_teleportable">Teleport on contact</string>
+    <string name="physics_self">Self</string>
+    <string name="physics_initial_position">Use initial destination position</string>
+    <string name="physics_reset_rotation">Reset to initial rotation</string>
+    <string name="physics_linear_source">Linear velocity source</string>
+    <string name="physics_angular_source">Angular velocity source</string>
+    <string name="physics_velocity_factor">Signed velocity factor</string>
+    <string name="physics_portal">Portal</string>
+    <string name="physics_traveler_target">Use the moving body’s destination</string>
+    <string name="physics_invert_spin">Invert spin</string>
+    <string name="physics_missing_destination">Jump skipped: unavailable destination</string>
 </resources>

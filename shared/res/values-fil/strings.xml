@@ -3334,4 +3334,15 @@
     <string name="physics_export_contacts">I-export ang track ng pagdikit</string>
     <string name="physics_contact_begin">Simula ng pagdikit</string>
     <string name="physics_contact_end">Wakas ng pagdikit</string>
+    <string name="physics_teleportable">Mag-teleport kapag dumikit</string>
+    <string name="physics_self">Sarili</string>
+    <string name="physics_initial_position">Gamitin ang unang posisyon ng destinasyon</string>
+    <string name="physics_reset_rotation">Ibalik ang unang pag-ikot</string>
+    <string name="physics_linear_source">Pinagmulan ng bilis na linyar</string>
+    <string name="physics_angular_source">Pinagmulan ng bilis ng pag-ikot</string>
+    <string name="physics_velocity_factor">Salik ng bilis na may tanda</string>
+    <string name="physics_portal">Portal</string>
+    <string name="physics_traveler_target">Gamitin ang destinasyon ng gumagalaw na bagay</string>
+    <string name="physics_invert_spin">Baligtarin ang ikot</string>
+    <string name="physics_missing_destination">Nilaktawan ang paglipat: walang destinasyon</string>
 </resources>

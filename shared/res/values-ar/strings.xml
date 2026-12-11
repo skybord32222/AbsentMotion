@@ -3506,4 +3506,15 @@
     <string name="physics_export_contacts">تصدير مسار التلامس</string>
     <string name="physics_contact_begin">بداية التلامس</string>
     <string name="physics_contact_end">نهاية التلامس</string>
+    <string name="physics_teleportable">انتقال عند التلامس</string>
+    <string name="physics_self">الجسم نفسه</string>
+    <string name="physics_initial_position">استخدم موضع الوجهة الأولي</string>
+    <string name="physics_reset_rotation">إعادة ضبط الدوران الأولي</string>
+    <string name="physics_linear_source">مصدر السرعة الخطية</string>
+    <string name="physics_angular_source">مصدر السرعة الزاوية</string>
+    <string name="physics_velocity_factor">معامل السرعة بإشارة</string>
+    <string name="physics_portal">بوابة</string>
+    <string name="physics_traveler_target">استخدم وجهة الجسم المتحرك</string>
+    <string name="physics_invert_spin">عكس الدوران</string>
+    <string name="physics_missing_destination">تُخطي الانتقال: الوجهة غير متاحة</string>
 </resources>

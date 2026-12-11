@@ -3377,4 +3377,15 @@
     <string name="physics_export_contacts">Exportar faixa de contatos</string>
     <string name="physics_contact_begin">Início do contato</string>
     <string name="physics_contact_end">Fim do contato</string>
+    <string name="physics_teleportable">Teleportar ao tocar</string>
+    <string name="physics_self">O próprio corpo</string>
+    <string name="physics_initial_position">Usar posição inicial do destino</string>
+    <string name="physics_reset_rotation">Restaurar rotação inicial</string>
+    <string name="physics_linear_source">Origem da velocidade linear</string>
+    <string name="physics_angular_source">Origem da velocidade angular</string>
+    <string name="physics_velocity_factor">Fator de velocidade com sinal</string>
+    <string name="physics_portal">Portal</string>
+    <string name="physics_traveler_target">Usar destino do corpo em movimento</string>
+    <string name="physics_invert_spin">Inverter giro</string>
+    <string name="physics_missing_destination">Salto ignorado: destino indisponível</string>
 </resources>

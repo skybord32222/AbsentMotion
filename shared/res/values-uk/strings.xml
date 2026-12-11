@@ -3420,4 +3420,15 @@
     <string name="physics_export_contacts">Експорт доріжки контактів</string>
     <string name="physics_contact_begin">Початок контакту</string>
     <string name="physics_contact_end">Кінець контакту</string>
+    <string name="physics_teleportable">Телепортувати під час контакту</string>
+    <string name="physics_self">Сам об’єкт</string>
+    <string name="physics_initial_position">Початкова позиція цілі</string>
+    <string name="physics_reset_rotation">Повернути початковий кут</string>
+    <string name="physics_linear_source">Джерело лінійної швидкості</string>
+    <string name="physics_angular_source">Джерело кутової швидкості</string>
+    <string name="physics_velocity_factor">Множник швидкості зі знаком</string>
+    <string name="physics_portal">Портал</string>
+    <string name="physics_traveler_target">Використати ціль рухомого тіла</string>
+    <string name="physics_invert_spin">Змінити напрям обертання</string>
+    <string name="physics_missing_destination">Перехід пропущено: ціль недоступна</string>
 </resources>

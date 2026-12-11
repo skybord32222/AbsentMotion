@@ -3334,4 +3334,15 @@
     <string name="physics_export_contacts">Kontaktspur exportieren</string>
     <string name="physics_contact_begin">Kontakt begonnen</string>
     <string name="physics_contact_end">Kontakt beendet</string>
+    <string name="physics_teleportable">Bei Kontakt teleportieren</string>
+    <string name="physics_self">Selbst</string>
+    <string name="physics_initial_position">Anfangsposition des Ziels verwenden</string>
+    <string name="physics_reset_rotation">Auf Anfangsdrehung zurücksetzen</string>
+    <string name="physics_linear_source">Quelle der linearen Geschwindigkeit</string>
+    <string name="physics_angular_source">Quelle der Winkelgeschwindigkeit</string>
+    <string name="physics_velocity_factor">Geschwindigkeitsfaktor mit Vorzeichen</string>
+    <string name="physics_portal">Portal</string>
+    <string name="physics_traveler_target">Ziel des bewegten Körpers verwenden</string>
+    <string name="physics_invert_spin">Drehrichtung umkehren</string>
+    <string name="physics_missing_destination">Sprung übersprungen: Ziel nicht verfügbar</string>
 </resources>
