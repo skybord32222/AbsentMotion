@@ -16,7 +16,7 @@ if (!(Get-Command nasm -ErrorAction Ignore)) {
     choco install nasm --version=2.16.03 -y --no-progress
     $env:PATH += ";$env:ProgramFiles/NASM;${env:ProgramFiles(x86)}/NASM"
 }
-foreach ($tool in 'clang-cl','nasm','cmake','ninja','cl') { Get-Command $tool | Out-Null }
+foreach ($tool in 'clang-cl','clang','llvm-ar','nasm','cmake','ninja','cl','python') { Get-Command $tool | Out-Null }
 function CheckoutPin($dir,$url,$sha) {
     git init -q $dir
     git -C $dir fetch -q --depth=1 $url $sha
@@ -37,8 +37,8 @@ Push-Location $env:SKIA_DIR
 foreach ($patch in (Get-ChildItem "$root/tools/skia-patches/*.patch" | Sort-Object Name)) { git apply $patch.FullName }
 $out = 'out/win-ft-x64'
 New-Item -ItemType Directory -Force $out | Out-Null
-$vc = $vs.Replace('\','/')+'/VC'
-@('target_cpu = "x64"',('clang_win = "'+$env:ProgramFiles.Replace('\','/')+'/LLVM"'),('win_vc = "'+$vc+'"')) + (Get-Content "$root/windows/skia-args.gn") | Set-Content "$out/args.gn" -Encoding ascii
+$vc = $vs.Replace([char]92,[char]47)+'/VC'
+@('target_cpu = "x64"',('clang_win = "'+$env:ProgramFiles.Replace([char]92,[char]47)+'/LLVM"'),('win_vc = "'+$vc+'"')) + (Get-Content "$root/windows/skia-args.gn") | Set-Content "$out/args.gn" -Encoding ascii
 & "$gn/out/gn.exe" gen $out
 ninja -C $out skia skparagraph skshaper skunicode_core skunicode_icu
 $icu = Get-ChildItem $out -Recurse -Filter icudtl.dat | Select-Object -First 1
@@ -48,7 +48,11 @@ Copy-Item $icu.FullName out/win-x64/icudtl.dat
 Pop-Location
 if ((git -C third_party/FFamp rev-parse HEAD) -ne 'f243d13f3e100dee88b62ca9f99107a27719d93d') {throw 'Unexpected FFamp pin'}
 $env:FFAMP_DEPS = "$env:RUNNER_TEMP/ffamp-deps"
-& "$env:ProgramFiles/Git/bin/bash.exe" third_party/FFamp/third_party/build_windows.sh $env:FFAMP_DEPS.Replace('\','/') "$($env:RUNNER_TEMP.Replace('\','/'))/ffamp-work"
+$bash = "$env:ProgramFiles/Git/bin/bash.exe"
+& $bash -c 'set -eu; for t in tar curl sed sha256sum python clang-cl clang llvm-ar cmake ninja nasm cl; do command -v "$t" >/dev/null; done; python -m pip --version'
+$env:PIP_CONSTRAINT = "$env:RUNNER_TEMP/physics-pip-constraint.txt"
+'meson==1.7.2' | Set-Content $env:PIP_CONSTRAINT -Encoding ascii
+& $bash third_party/FFamp/third_party/build_windows.sh $env:FFAMP_DEPS.Replace([char]92,[char]47) "$($env:RUNNER_TEMP.Replace([char]92,[char]47))/ffamp-work"
 ./gradlew.bat -p pc createDistributable -PphysicsCandidate=true --no-daemon
 $image = "$root/pc/build/compose/binaries/main/app/AbsentMotion"
 if (!(Test-Path "$image/AbsentMotion.exe")) {throw 'Portable launcher missing'}
