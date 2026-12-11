@@ -3310,4 +3310,7 @@
     <string name="physics_complex">यह बड़ा भौतिकी पूर्वावलोकन है। धीमा होने या रुकने पर पिंडों की संख्या या अवधि घटाएँ।</string>
     <string name="physics_bake_options">बेक करने के विकल्प</string>
     <string name="physics_optimise">कीफ़्रेम ऑप्टिमाइज़ करें</string>
+    <string name="physics_save_setup">भौतिकी सेटिंग सहेजें</string>
+    <string name="physics_recapture">मूल ऐनिमेशन फिर कैप्चर करें</string>
+    <string name="physics_source_warning">सेटिंग या स्रोत परतें बदल गई हैं या पढ़ी नहीं जा सकतीं। लागू करने से पहले जाँचें।</string>
 </resources>

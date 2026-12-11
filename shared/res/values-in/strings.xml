@@ -3267,4 +3267,7 @@
     <string name="physics_complex">Pratinjau fisika besar. Kurangi jumlah objek atau pendekkan rentang jika melambat atau berhenti.</string>
     <string name="physics_bake_options">Opsi perekaman gerak</string>
     <string name="physics_optimise">Optimalkan bingkai kunci</string>
+    <string name="physics_save_setup">Simpan pengaturan fisika</string>
+    <string name="physics_recapture">Rekam ulang animasi sumber</string>
+    <string name="physics_source_warning">Pengaturan atau lapisan sumber berubah atau tidak terbaca. Periksa sebelum menerapkan.</string>
 </resources>

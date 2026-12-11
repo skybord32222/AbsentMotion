@@ -3310,4 +3310,7 @@
     <string name="physics_complex">طبیعیات کا پیش منظر بڑا ہے۔ اگر یہ سست ہو یا رک جائے تو اجسام کم کریں یا دورانیہ گھٹائیں۔</string>
     <string name="physics_bake_options">حرکت محفوظ کرنے کے اختیارات</string>
     <string name="physics_optimise">کلیدی فریم بہتر بنائیں</string>
+    <string name="physics_save_setup">طبیعیات کی ترتیبات محفوظ کریں</string>
+    <string name="physics_recapture">اصل اینیمیشن دوبارہ ریکارڈ کریں</string>
+    <string name="physics_source_warning">ترتیبات یا ماخذ تہیں بدل گئی ہیں یا پڑھی نہیں جا سکتیں۔ اطلاق سے پہلے جانچیں۔</string>
 </resources>

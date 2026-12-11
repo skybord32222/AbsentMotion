@@ -3267,4 +3267,7 @@
     <string name="physics_complex">物理预览规模较大。如果变慢或停止，请减少物体数量或缩短范围。</string>
     <string name="physics_bake_options">烘焙选项</string>
     <string name="physics_optimise">优化关键帧</string>
+    <string name="physics_save_setup">保存物理设置</string>
+    <string name="physics_recapture">重新采集源动画</string>
+    <string name="physics_source_warning">物理设置或源图层已更改或无法读取。请先检查再应用。</string>
 </resources>

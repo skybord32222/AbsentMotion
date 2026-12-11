@@ -3267,4 +3267,7 @@
     <string name="physics_complex">大規模な物理プレビューです。遅くなったり停止したりする場合は、物体数を減らすか範囲を短くしてください。</string>
     <string name="physics_bake_options">ベイク設定</string>
     <string name="physics_optimise">キーフレームを最適化</string>
+    <string name="physics_save_setup">物理設定を保存</string>
+    <string name="physics_recapture">元のアニメーションを再取得</string>
+    <string name="physics_source_warning">設定または元のレイヤーが変更されたか、読み取れません。適用前に確認してください。</string>
 </resources>

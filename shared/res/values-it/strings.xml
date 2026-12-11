@@ -3353,4 +3353,7 @@
     <string name="physics_complex">Anteprima fisica di grandi dimensioni. Se rallenta o si arresta, riduci il numero di corpi o accorcia l’intervallo.</string>
     <string name="physics_bake_options">Opzioni di conversione</string>
     <string name="physics_optimise">Ottimizza fotogrammi chiave</string>
+    <string name="physics_save_setup">Salva impostazioni fisiche</string>
+    <string name="physics_recapture">Acquisisci di nuovo l’animazione sorgente</string>
+    <string name="physics_source_warning">Le impostazioni o i livelli sorgente sono cambiati o illeggibili. Controlla prima di applicare.</string>
 </resources>

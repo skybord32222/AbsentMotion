@@ -3353,4 +3353,7 @@
     <string name="physics_complex">Vista previa de física grande. Si se ralentiza o se detiene, usa menos cuerpos o un intervalo más corto.</string>
     <string name="physics_bake_options">Opciones de horneado</string>
     <string name="physics_optimise">Optimizar fotogramas clave</string>
+    <string name="physics_save_setup">Guardar ajustes de física</string>
+    <string name="physics_recapture">Volver a capturar la animación original</string>
+    <string name="physics_source_warning">Los ajustes o las capas de origen cambiaron o no se pueden leer. Revisa antes de aplicar.</string>
 </resources>

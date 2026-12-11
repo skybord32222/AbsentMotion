@@ -3344,4 +3344,7 @@
     <string name="physics_complex">Large physics preview. Use fewer bodies or a shorter range if it slows down or stops.</string>
     <string name="physics_bake_options">Bake options</string>
     <string name="physics_optimise">Optimise keyframes</string>
+    <string name="physics_save_setup">Save physics settings</string>
+    <string name="physics_recapture">Recapture source animation</string>
+    <string name="physics_source_warning">Physics settings or source layers changed or cannot be read. Check the setup before applying.</string>
 </resources>

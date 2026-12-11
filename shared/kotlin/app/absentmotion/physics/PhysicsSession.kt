@@ -14,13 +14,13 @@ internal data class WorkspaceSetup(
     val colours: Map<Long, Int> = emptyMap(),
 )
 
-internal class PhysicsHistory private constructor(private val previous: List<WorkspaceSetup>, val current: WorkspaceSetup, private val next: List<WorkspaceSetup>) {
-    constructor(initial: WorkspaceSetup) : this(emptyList(), initial, emptyList())
+internal class PhysicsHistory<T> private constructor(private val previous: List<T>, val current: T, private val next: List<T>) {
+    constructor(initial: T) : this(emptyList(), initial, emptyList())
     val canUndo get() = previous.isNotEmpty()
     val canRedo get() = next.isNotEmpty()
-    fun edit(value: WorkspaceSetup): PhysicsHistory = if (value == current) this else PhysicsHistory((previous + current).takeLast(64), value, emptyList())
-    fun undo(): PhysicsHistory = if (!canUndo) this else PhysicsHistory(previous.dropLast(1), previous.last(), next + current)
-    fun redo(): PhysicsHistory = if (!canRedo) this else PhysicsHistory(previous + current, next.last(), next.dropLast(1))
+    fun edit(value: T): PhysicsHistory<T> = if (value == current) this else PhysicsHistory((previous + current).takeLast(64), value, emptyList())
+    fun undo(): PhysicsHistory<T> = if (!canUndo) this else PhysicsHistory(previous.dropLast(1), previous.last(), next + current)
+    fun redo(): PhysicsHistory<T> = if (!canRedo) this else PhysicsHistory(previous + current, next.last(), next.dropLast(1))
 }
 
 internal fun previewStep(frame: Int, delta: Int, range: IntRange, loop: Boolean): Int {

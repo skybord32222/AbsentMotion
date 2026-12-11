@@ -3396,4 +3396,7 @@
     <string name="physics_complex">Duży podgląd fizyki. Jeśli zwolni lub się zatrzyma, zmniejsz liczbę ciał lub skróć zakres.</string>
     <string name="physics_bake_options">Opcje zapisu ruchu</string>
     <string name="physics_optimise">Optymalizuj klatki kluczowe</string>
+    <string name="physics_save_setup">Zapisz ustawienia fizyki</string>
+    <string name="physics_recapture">Ponownie przechwyć animację źródłową</string>
+    <string name="physics_source_warning">Ustawienia lub warstwy źródłowe uległy zmianie lub są nieczytelne. Sprawdź je przed zastosowaniem.</string>
 </resources>

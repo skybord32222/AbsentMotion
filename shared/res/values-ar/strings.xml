@@ -3482,4 +3482,7 @@
     <string name="physics_complex">معاينة فيزيائية كبيرة. استخدم أجسامًا أقل أو نطاقًا أقصر إذا تباطأت أو توقفت.</string>
     <string name="physics_bake_options">خيارات إنشاء الإطارات</string>
     <string name="physics_optimise">تحسين الإطارات الرئيسية</string>
+    <string name="physics_save_setup">حفظ إعدادات الفيزياء</string>
+    <string name="physics_recapture">إعادة التقاط الحركة الأصلية</string>
+    <string name="physics_source_warning">تغيّرت الإعدادات أو طبقات المصدر أو تعذرت قراءتها. تحقق قبل التطبيق.</string>
 </resources>

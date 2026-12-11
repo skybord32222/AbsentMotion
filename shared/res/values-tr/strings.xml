@@ -3310,4 +3310,7 @@
     <string name="physics_complex">Büyük fizik önizlemesi. Yavaşlar veya durursa cisim sayısını azaltın ya da aralığı kısaltın.</string>
     <string name="physics_bake_options">Hareketi kaydetme seçenekleri</string>
     <string name="physics_optimise">Anahtar kareleri iyileştir</string>
+    <string name="physics_save_setup">Fizik ayarlarını kaydet</string>
+    <string name="physics_recapture">Kaynak animasyonu yeniden yakala</string>
+    <string name="physics_source_warning">Ayarlar veya kaynak katmanlar değişmiş ya da okunamıyor. Uygulamadan önce denetleyin.</string>
 </resources>

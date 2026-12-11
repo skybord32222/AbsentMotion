@@ -3267,4 +3267,7 @@
     <string name="physics_complex">Pratonton fizik besar. Jika menjadi perlahan atau terhenti, kurangkan bilangan jasad atau pendekkan julat.</string>
     <string name="physics_bake_options">Pilihan pembakaran gerakan</string>
     <string name="physics_optimise">Optimumkan bingkai utama</string>
+    <string name="physics_save_setup">Simpan tetapan fizik</string>
+    <string name="physics_recapture">Tangkap semula animasi sumber</string>
+    <string name="physics_source_warning">Tetapan atau lapisan sumber berubah atau tidak boleh dibaca. Semak sebelum menerapkan.</string>
 </resources>

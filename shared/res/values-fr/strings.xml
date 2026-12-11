@@ -3353,4 +3353,7 @@
     <string name="physics_complex">Aperçu physique volumineux. En cas de ralentissement ou d’arrêt, réduisez le nombre de corps ou raccourcissez la plage.</string>
     <string name="physics_bake_options">Options de conversion</string>
     <string name="physics_optimise">Optimiser les images clés</string>
+    <string name="physics_save_setup">Enregistrer les réglages physiques</string>
+    <string name="physics_recapture">Recapturer l’animation source</string>
+    <string name="physics_source_warning">Les réglages ou les calques sources ont changé ou sont illisibles. Vérifiez avant d’appliquer.</string>
 </resources>

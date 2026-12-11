@@ -3396,4 +3396,7 @@
     <string name="physics_complex">Великий попередній перегляд фізики. Якщо він сповільниться або зупиниться, зменште кількість тіл або скоротіть діапазон.</string>
     <string name="physics_bake_options">Параметри запікання</string>
     <string name="physics_optimise">Оптимізувати ключові кадри</string>
+    <string name="physics_save_setup">Зберегти налаштування фізики</string>
+    <string name="physics_recapture">Заново записати вихідну анімацію</string>
+    <string name="physics_source_warning">Налаштування або вихідні шари змінилися чи не читаються. Перевірте перед застосуванням.</string>
 </resources>

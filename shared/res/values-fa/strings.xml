@@ -3310,4 +3310,7 @@
     <string name="physics_complex">پیش‌نمایش فیزیک بزرگ است. اگر کند یا متوقف شد، تعداد جسم‌ها یا طول بازه را کاهش دهید.</string>
     <string name="physics_bake_options">گزینه‌های ثبت حرکت</string>
     <string name="physics_optimise">بهینه‌سازی فریم‌های کلیدی</string>
+    <string name="physics_save_setup">ذخیرهٔ تنظیمات فیزیک</string>
+    <string name="physics_recapture">ثبت دوبارهٔ پویانمایی منبع</string>
+    <string name="physics_source_warning">تنظیمات یا لایه‌های منبع تغییر کرده‌اند یا خوانده نمی‌شوند. پیش از اعمال بررسی کنید.</string>
 </resources>

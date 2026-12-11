@@ -1,0 +1,116 @@
+package app.absentmotion.editor
+
+import app.absentmotion.model.*
+import app.absentmotion.physics.*
+import org.junit.Assert.*
+import org.junit.Test
+
+class PhysicsPersistenceTest {
+    private fun box(id: Long) = Layer(XmlNode("shape", mapOf("id" to "$id", "s" to ".rect", "startTime" to "0", "endTime" to "999")))
+        .withTransform("location", 50f, 25f, 7f).withProp("size", "vec2", 10f, 12f)
+    private fun scene() = Scene(Scene.create("Input", 320, 200, 30, 0).node.with("totalTime", "999").copy(children = listOf(box(3).node)))
+    @Test fun saveOnlyRoundTripsAllSettingsAndKeepsOrdinaryLayersUnchanged() {
+        val scene = scene()
+        val setup = WorkspaceSetup(WorldSettings(width=320.0,height=200.0,gravity=4.0,walls=setOf(Boundary.Bottom)),
+            enabled=mapOf(3L to false), properties=mapOf(3L to BodySettings(bounce=0.83, mask=7)),
+            poses=mapOf(3L to Placement(1.25,-2.5,30.0)), hidden=setOf(3L), colours=mapOf(3L to 2))
+        val saved = scene.withPhysicsRecord(PhysicsRecord(setup, 4, 24, mapOf(3L to capturePhysicsInput(box(3)))))
+        val loaded = Scene.parse(saved.toXml())
+        val record = checkNotNull(loaded.physicsRecord().record)
+        assertEquals(setup, record.setup)
+        assertEquals(4, record.first)
+        assertEquals(24, record.last)
+        assertEquals(scene.layers.map { it.node }, loaded.layers.map { it.node })
+        assertFalse(saved.toXml().contains("cache"))
+        assertEquals(1, loaded.node.children.count { it.name == "amPhysics" })
+    }
+    @Test fun restoredSourceIsOriginalNotPreviousBakeAndKeepsUnrelatedAppearance() {
+        val scene = scene()
+        val old = capturePhysicsInput(box(3))
+        val setup = WorkspaceSetup(WorldSettings(), enabled=mapOf(3L to false))
+        val generated = scene.update(3) { it.withTransform("location", 220f, 180f, 7f).withTransform("opacity", 0.42f) }
+        val stored = generated.withPhysicsRecord(PhysicsRecord(setup, 0, 20, mapOf(3L to old)))
+        val input = physicsInputScene(stored, stored.physicsRecord().record!!.inputs)
+        assertEquals(50f, input.layer(3)!!.location[0], 0f)
+        assertEquals(0.42f, input.layer(3)!!.opacity, 0f)
+        assertEquals(220f, stored.layer(3)!!.location[0], 0f)
+    }
+    @Test fun unknownAndCorruptMetadataArePreservedAndOrdinarySceneRemainsReadable() {
+        for (node in listOf(XmlNode("amPhysics", mapOf("version" to "42")), XmlNode("amPhysics", mapOf("version" to "1"), listOf(XmlNode("broken"))))) {
+            val input = scene(); val mixed = Scene(input.node.withChild("amPhysics", node))
+            val restored = Scene.parse(mixed.toXml())
+            assertTrue(restored.physicsRecord().warning)
+            assertNull(restored.physicsRecord().record)
+            assertEquals(node, restored.node.child("amPhysics"))
+            assertEquals(input.layers.map { it.node }, restored.layers.map { it.node })
+        }
+    }
+
+    @Test fun secondBakeUsesSavedSourceNotLastBakeAndRecaptureIsUndoable() {
+        val live = scene()
+        val captured = mapOf(3L to capturePhysicsInput(live.layer(3)!!))
+        val settings = WorkspaceSetup(WorldSettings(width=320.0,height=200.0), enabled=mapOf(3L to false))
+        fun run(source: Scene, inputs: Map<Long,XmlNode>): Scene {
+            val simulation = physicsSimulationSource(source,inputs,0)
+            val body = physicsBody(simulation,simulation.layer(3)!!,0,25,false)!!
+            val samples = buildMap { simulatePhysics(listOf(body),0,25,30) { f,p -> put(f,p) } }
+            val result = transferPhysicsBake(source,bakePhysics(simulation,samples,setOf(3)),setOf(3),0..25) {}
+            return result.withPhysicsRecord(PhysicsRecord(settings,0,25,inputs,mapOf(3L to physicsInputStamp(result.layer(3)!!))))
+        }
+        val one = run(live,captured)
+        val restored = Scene.parse(one.toXml())
+        val parsed = restored.physicsRecord()
+        assertFalse(parsed.warning)
+        val inputs = parsed.record!!.inputs
+        val two = run(restored,inputs)
+        for (f in 0..29) assertEquals(one.layer(3)!!.at(live.frameTime(f),30).location[1],two.layer(3)!!.at(live.frameTime(f),30).location[1],0.01f)
+        val changed = restored.update(3) { it.withElement(PropRef.Location, XmlNode("location",mapOf("value" to "10,90,7"))) }
+        assertTrue(changed.physicsRecord().warning)
+        val before = PhysicsDraft(settings,inputs)
+        val replacement = mapOf(3L to capturePhysicsInput(changed.layer(3)!!))
+        val history = PhysicsHistory(before).edit(before.copy(inputs=replacement))
+        assertEquals(inputs, history.undo().current.inputs)
+        assertEquals(90f, physicsSimulationSource(changed,history.current.inputs,0).layer(3)!!.location[1],0f)
+        assertEquals(25f, physicsSimulationSource(changed,history.undo().current.inputs,0).layer(3)!!.location[1],0f)
+        val renamed = restored.update(3) { it.withLabel("New name") }
+        assertFalse(renamed.physicsRecord().warning)
+        assertTrue(restored.remove(3).physicsRecord().warning)
+        assertTrue(Scene(restored.node.copy(children=restored.node.children + box(4).node)).physicsRecord().record!!.setup.enabled.keys == setOf(3L))
+    }
+
+    @Test fun savedBakeOptionsRoundTripAndOlderRecordsUseDefaults() {
+        val source = scene()
+        val record = PhysicsRecord(WorkspaceSetup(WorldSettings()), 2, 22, emptyMap(), outputFirst=8,
+            optimise=false,blur=true,positionError=2.3,angleError=3.1)
+        val saved = source.withPhysicsRecord(record)
+        assertEquals(record,Scene.parse(saved.toXml()).physicsRecord().record)
+        var legacy = saved.node.child("amPhysics")!!
+        for (key in listOf("optimise","blur","positionError","angleError","outputFirst")) legacy = legacy.with(key,null)
+        val defaults = Scene(saved.node.withChild("amPhysics",legacy)).physicsRecord().record!!
+        assertTrue(defaults.optimise); assertFalse(defaults.blur)
+        assertEquals(0.5,defaults.positionError,0.0); assertEquals(0.1,defaults.angleError,0.0)
+        assertEquals(2, defaults.outputFirst)
+    }
+    @Test fun croppedSecondBakePreservesEveryOutsideFrameAndItsOriginalKeys() {
+        val original = scene()
+        val inputs = mapOf(3L to capturePhysicsInput(original.layer(3)!!))
+        fun samples(range: IntRange, shift: Double) = range.associateWith { f -> mapOf(3L to PhysicsPose(
+            50.0 + shift + f * f * 0.11, 25.0 + f * 3.0, shift + f * 4.0)) }
+        val first = bakePhysics(original,samples(0..29,0.0),setOf(3),PhysicsBakeOptions(true,1.0,0.1))
+        val input = physicsSimulationSource(first,inputs,0)
+        val replacement = bakePhysics(input,samples(10..17,80.0),setOf(3))
+        val next = transferPhysicsBake(first,replacement,setOf(3),10..17) {}
+        fun loc(s:Scene,f:Int) = s.layer(3)!!.at(s.frameTime(f),s.fps)
+        for (f in 0..29) {
+            val expected = loc(if (f in 10..17) replacement else first,f)
+            val actual = loc(next,f)
+            assertArrayEquals(expected.location,actual.location,0.003f)
+            assertEquals(expected.rotation,actual.rotation,0.003f)
+        }
+        val lo=loc(first,10).t; val hi=loc(first,17).t
+        for (ref in listOf(PropRef.Location,PropRef.Rotation)) {
+            val old = first.layer(3)!!.keyframes(ref).filter { it.t < lo - 0.000001f || it.t > hi + 0.000001f }
+            assertTrue(next.layer(3)!!.keyframes(ref).containsAll(old))
+        }
+    }
+}

@@ -3267,4 +3267,7 @@
     <string name="physics_complex">규모가 큰 물리 미리보기입니다. 느려지거나 멈추면 물체 수를 줄이거나 구간을 줄이세요.</string>
     <string name="physics_bake_options">베이크 옵션</string>
     <string name="physics_optimise">키프레임 최적화</string>
+    <string name="physics_save_setup">물리 설정 저장</string>
+    <string name="physics_recapture">원본 애니메이션 다시 캡처</string>
+    <string name="physics_source_warning">설정 또는 원본 레이어가 변경되었거나 읽을 수 없습니다. 적용 전에 확인하세요.</string>
 </resources>

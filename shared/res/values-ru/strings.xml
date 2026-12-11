@@ -3396,4 +3396,7 @@
     <string name="physics_complex">Большой предпросмотр физики. Если он замедлится или остановится, уменьшите число тел или сократите интервал.</string>
     <string name="physics_bake_options">Параметры запекания</string>
     <string name="physics_optimise">Оптимизировать ключевые кадры</string>
+    <string name="physics_save_setup">Сохранить настройки физики</string>
+    <string name="physics_recapture">Заново записать исходную анимацию</string>
+    <string name="physics_source_warning">Настройки или исходные слои изменились либо не читаются. Проверьте перед применением.</string>
 </resources>

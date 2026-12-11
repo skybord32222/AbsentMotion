@@ -3310,4 +3310,7 @@
     <string name="physics_complex">Große Physikvorschau. Wird sie langsam oder hält sie an, verwende weniger Körper oder einen kürzeren Bereich.</string>
     <string name="physics_bake_options">Optionen zum Backen</string>
     <string name="physics_optimise">Schlüsselbilder optimieren</string>
+    <string name="physics_save_setup">Physikeinstellungen speichern</string>
+    <string name="physics_recapture">Quellanimation neu erfassen</string>
+    <string name="physics_source_warning">Einstellungen oder Quellebenen wurden geändert oder sind nicht lesbar. Vor dem Anwenden prüfen.</string>
 </resources>

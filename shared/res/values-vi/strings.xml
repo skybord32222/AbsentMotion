@@ -3267,4 +3267,7 @@
     <string name="physics_complex">Bản xem trước vật lý lớn. Nếu chạy chậm hoặc dừng, hãy giảm số vật thể hoặc rút ngắn khoảng thời gian.</string>
     <string name="physics_bake_options">Tùy chọn ghi chuyển động</string>
     <string name="physics_optimise">Tối ưu hóa khung hình chính</string>
+    <string name="physics_save_setup">Lưu cài đặt vật lý</string>
+    <string name="physics_recapture">Ghi lại hoạt ảnh nguồn</string>
+    <string name="physics_source_warning">Cài đặt hoặc lớp nguồn đã thay đổi hoặc không đọc được. Hãy kiểm tra trước khi áp dụng.</string>
 </resources>
