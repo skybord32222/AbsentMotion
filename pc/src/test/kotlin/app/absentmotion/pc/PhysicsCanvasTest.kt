@@ -1,6 +1,10 @@
 package app.absentmotion.pc
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toAwtImage
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -14,6 +18,33 @@ import org.junit.Test
 
 @OptIn(ExperimentalTestApi::class)
 class PhysicsCanvasTest {
+    @Test fun fallingCircleIsClippedAtViewportAndCannotPaintOverControls() = runComposeUiTest {
+        val circle = PhysicsBody(7, PhysicsShape.Circle, 40.0, 40.0, 50.0, 50.0, 0.0, 0, 12, false)
+        val setup = WorkspaceSetup(WorldSettings(width = 100.0, height = 100.0))
+        var y by mutableStateOf(99.0)
+        setContent {
+            Box(Modifier.size(100.dp, 180.dp).background(Color.Magenta).testTag("dialog")) {
+                PhysicsPreviewCanvas(Modifier.size(100.dp), setup, listOf(circle), mapOf(7L to PhysicsPose(50.0,y,0.0)), null, 30, 5,
+                    emptyMap(), PreviewTool.Pick, null, setOf(Overlay.Outline), 1.0, Offset.Zero, { _, _ -> }, {}, {}, {})
+            }
+        }
+        fun checkPixels(partlyInView: Boolean) {
+            val shot = onNodeWithTag("dialog").captureToImage().toAwtImage()
+            val edge = shot.width
+            assertTrue(shot.height > edge)
+            val background = shot.getRGB(0, edge / 2)
+            val control = shot.getRGB(0, shot.height - 1)
+            assertNotEquals(background, control)
+            assertEquals(partlyInView, (edge * 3 / 4 until edge).any { row ->
+                (edge / 5 until edge * 4 / 5).any { x -> shot.getRGB(x,row) != background }
+            })
+            assertTrue((edge until shot.height).all { row -> (0 until edge).all { x -> shot.getRGB(x,row) == control } })
+        }
+        checkPixels(true)
+        runOnIdle { y = 137.0 }
+        checkPixels(false)
+    }
+
     @Test fun clickSelectsOnlyVisiblePreviewBodiesAndPanDoesNotEditThem() = runComposeUiTest {
         val box = PhysicsBody(7, PhysicsShape.Box, 40.0, 25.0, 50.0, 50.0, 15.0, 0, 5, false)
         var setup by mutableStateOf(WorkspaceSetup(WorldSettings(width = 100.0, height = 100.0)))

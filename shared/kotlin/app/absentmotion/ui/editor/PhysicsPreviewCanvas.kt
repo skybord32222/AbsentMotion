@@ -7,6 +7,7 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -90,7 +91,7 @@ internal fun PhysicsPreviewCanvas(
             ) { pointer, _ -> if (dragFrom != null) { pointer.consume(); dragTo = pointer.position } }
         }
     }
-    Canvas(modifier.onSizeChanged { canvas = it }.background(Color(0xff202327)).then(input)) {
+    Canvas(modifier.clipToBounds().onSizeChanged { canvas = it }.background(Color(0xff202327)).then(input)) {
         val scale = view.scale.toFloat()
         fun point(x:Double,y:Double) = Offset(view.x(x).toFloat(), view.y(y).toFloat())
         val origin = point(0.0,0.0)
