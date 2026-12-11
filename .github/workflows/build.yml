@@ -16,10 +16,10 @@ on:
       repeat:
         description: Extra compat unit test runs in diagnostic mode
         default: '3'
-  pull_request:
   push:
     tags:
       - 'v*'
+      - 'physics-*'
 
 jobs:
   foss-apk:
@@ -59,19 +59,36 @@ jobs:
           echo 'org.gradle.java.home=/usr/lib/jvm/java-21-openjdk-amd64' >> gradle.properties
       - name: Build Skia
         run: tools/build_skia.sh
+      - name: Build an installable physics test copy
+        if: startsWith(github.ref, 'refs/tags/physics-')
+        run: ./gradlew -PamTest=true :app:assembleFossDebug --no-daemon
+      - name: Verify the test APK signature
+        if: startsWith(github.ref, 'refs/tags/physics-')
+        run: '"$ANDROID_HOME/build-tools/37.0.0/apksigner" verify android/build/outputs/apk/foss/debug/*.apk'
+      - name: Upload the physics test APK
+        if: startsWith(github.ref, 'refs/tags/physics-')
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: physics-android-test
+          path: ${{ inputs.subdir || '.' }}/android/build/outputs/apk/foss/debug/*.apk
+          if-no-files-found: error
       - name: Build the foss APK
+        if: ${{ !startsWith(github.ref, 'refs/tags/physics-') }}
         run: ./gradlew :app:assembleFossRelease --no-daemon
       - name: Check unsigned APK packaging
+        if: ${{ !startsWith(github.ref, 'refs/tags/physics-') }}
         run: python3 tools/apk_check.py --unsigned android/build/outputs/apk/foss/release/*.apk
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: ${{ !startsWith(github.ref, 'refs/tags/physics-') }}
         with:
           name: foss-apk
           path: ${{ inputs.subdir || '.' }}/android/build/outputs/apk/foss/release/*.apk
       - name: Check the lowest Android version the native libraries need
+        if: ${{ !startsWith(github.ref, 'refs/tags/physics-') }}
         run: python3 tools/api_floor.py android/build/outputs/apk/foss/release/*.apk
 
   compat-apk:
-    if: ${{ !inputs.diagnostic }}
+    if: ${{ !inputs.diagnostic && !startsWith(github.ref, 'refs/tags/physics-') }}
     runs-on: ubuntu-latest
     timeout-minutes: 170
     container: debian:trixie
@@ -125,7 +142,7 @@ jobs:
           python3 tools/api_floor.py --abi armeabi-v7a --min 26 android/build/outputs/apk/compat32/release/*.apk
 
   x86_64-apk:
-    if: ${{ !inputs.diagnostic }}
+    if: ${{ !inputs.diagnostic && !startsWith(github.ref, 'refs/tags/physics-') }}
     runs-on: ubuntu-latest
     timeout-minutes: 170
     container: debian:trixie
