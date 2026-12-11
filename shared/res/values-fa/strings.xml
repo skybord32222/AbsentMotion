@@ -3345,4 +3345,14 @@
     <string name="physics_traveler_target">استفاده از مقصد جسم متحرک</string>
     <string name="physics_invert_spin">وارونه کردن چرخش</string>
     <string name="physics_missing_destination">انتقال انجام نشد: مقصد در دسترس نیست</string>
+    <string name="physics_field_strength">شدت میدان</string>
+    <string name="physics_field_radius">برد مغناطیسی</string>
+    <string name="physics_pulse_radius">شعاع پالس</string>
+    <string name="physics_pulse_budget">تکانه کل</string>
+    <string name="physics_pulse_rays">تعداد پرتوها</string>
+    <string name="physics_magnetic_field">میدان مغناطیسی</string>
+    <string name="physics_field_attract">جذب</string>
+    <string name="physics_field_repel">دفع</string>
+    <string name="physics_field_accept">پاسخ به میدان مغناطیسی</string>
+    <string name="physics_pulse">تکانه شعاعی</string>
 </resources>

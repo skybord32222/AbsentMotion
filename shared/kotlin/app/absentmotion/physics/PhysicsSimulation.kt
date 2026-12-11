@@ -217,6 +217,64 @@ internal fun simulatePhysics(
             previous[id] = radians
         }
     }
+    val emitters=sorted.filter { it.settings.fields.magnet!=Magnet.Off }
+    val impulses=sorted.filter { it.settings.fields.pulse }
+    val fired=mutableSetOf<Long>()
+    fun magnetism() {
+        for(spec in emitters) {
+            checkedVisit()
+            val origin=active[spec.id]?.worldCenter ?: continue
+            val field=spec.settings.fields
+            if(field.strength==0.0 || field.reach==0.0) continue
+            val r=field.reach/metre
+            val bounds=org.dyn4j.geometry.AABB(origin.x-r,origin.y-r,origin.x+r,origin.y+r)
+            val hits=world.detectIterator(bounds,DetectFilter<Body,BodyFixture>(false,true,null))
+            val found=sortedSetOf<Long>()
+            while(hits.hasNext()) { checkedVisit(); ids[hits.next().body]?.let(found::add) }
+            for(id in found) {
+                checkedVisit()
+                val body=active.getValue(id)
+                if(id==spec.id || body.mass.isInfinite || !specs.getValue(id).settings.fields.accept) continue
+                val delta=origin.difference(body.worldCenter)
+                val length=delta.magnitude
+                if(length<=1e-9 || length>=r) continue
+                val edge=1-length/r
+                val acceleration=field.strength*edge*edge*(if(field.magnet==Magnet.Attract) 1 else -1)
+                body.applyForce(delta.multiply(body.mass.mass*acceleration/length))
+            }
+        }
+    }
+    fun pulse(t:Double) {
+        for(spec in impulses) {
+            checkedVisit()
+            val opt=spec.settings.fields
+            if(spec.id in fired || opt.pulseFrame < maxOf(first,spec.first) || opt.pulseFrame>spec.last || t+1e-9<opt.pulseFrame) continue
+            val emitter=active[spec.id] ?: continue
+            fired+=spec.id
+            if(opt.pulseReach==0.0 || opt.impulse==0.0) continue
+            val origin=emitter.worldCenter;val reach=opt.pulseReach/metre
+            val kicks=sortedMapOf<Long,Vector2>()
+            for(i in 0 until opt.rays) {
+                checkedVisit()
+                val angle=2*Math.PI*i/opt.rays
+                val dir=Vector2(cos(angle),sin(angle))
+                val hits=world.raycastIterator(org.dyn4j.geometry.Ray(origin,dir),reach,DetectFilter<Body,BodyFixture>(true,true,null))
+                var nearest=Double.POSITIVE_INFINITY;var winner=Long.MAX_VALUE
+                while(hits.hasNext()) {
+                    checkedVisit()
+                    val hit=hits.next(); val id=ids[hit.body] ?: Long.MIN_VALUE
+                    if(hit.body===emitter || (id!=Long.MIN_VALUE && specs.getValue(id).settings.effectiveMode!=CollisionMode.Solid)) continue
+                    val d=hit.raycast.distance
+                    if(d<nearest || (d==nearest && id<winner)) { nearest=d;winner=id }
+                }
+                val target=active[winner] ?: continue
+                if(target.mass.isInfinite) continue
+                val kick=opt.impulse*(1-nearest/reach).coerceIn(0.0,1.0)/opt.rays
+                kicks.getOrPut(winner) { Vector2() }.add(dir.multiply(kick))
+            }
+            for((id,kick) in kicks) active.getValue(id).applyImpulse(kick)
+        }
+    }
     for (frame in first..last) {
         checkpoint()
         if (frame > first) repeat(config.substeps) { sub ->
@@ -256,7 +314,7 @@ internal fun simulatePhysics(
                     }
                 }
             }
-            world.updatev(step);updateAngles()
+            pulse(t);magnetism();world.updatev(step);updateAngles()
             for((id,b) in prescribed) {
                 val body=active.getValue(id)
                 body.transform.setRotation(Math.toRadians(b.angle));body.transform.setTranslation(b.x/metre,b.y/metre)
@@ -390,6 +448,7 @@ internal fun simulatePhysics(
             }
         }
         requests.clear()
+        pulse(frame.toDouble())
         onFrame(frame, active.mapValues { (id, body) ->
             val x = body.transform.translationX * metre
             val y = body.transform.translationY * metre

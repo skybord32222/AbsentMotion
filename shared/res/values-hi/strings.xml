@@ -3345,4 +3345,14 @@
     <string name="physics_traveler_target">गतिमान वस्तु का गंतव्य प्रयोग करें</string>
     <string name="physics_invert_spin">घुमाव उलटें</string>
     <string name="physics_missing_destination">छलाँग छोड़ी गई: गंतव्य उपलब्ध नहीं</string>
+    <string name="physics_field_strength">क्षेत्र की तीव्रता</string>
+    <string name="physics_field_radius">चुंबकीय सीमा</string>
+    <string name="physics_pulse_radius">स्पंद त्रिज्या</string>
+    <string name="physics_pulse_budget">कुल आवेग</string>
+    <string name="physics_pulse_rays">किरणों की संख्या</string>
+    <string name="physics_magnetic_field">चुंबकीय क्षेत्र</string>
+    <string name="physics_field_attract">आकर्षित करें</string>
+    <string name="physics_field_repel">प्रतिकर्षित करें</string>
+    <string name="physics_field_accept">चुंबकीय क्षेत्रों पर प्रतिक्रिया दें</string>
+    <string name="physics_pulse">त्रिज्यीय आवेग</string>
 </resources>

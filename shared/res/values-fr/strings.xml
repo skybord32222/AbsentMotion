@@ -3388,4 +3388,14 @@
     <string name="physics_traveler_target">Utiliser la destination du corps mobile</string>
     <string name="physics_invert_spin">Inverser la rotation</string>
     <string name="physics_missing_destination">Saut ignoré : destination indisponible</string>
+    <string name="physics_field_strength">Intensité du champ</string>
+    <string name="physics_field_radius">Portée magnétique</string>
+    <string name="physics_pulse_radius">Rayon de l’impulsion</string>
+    <string name="physics_pulse_budget">Impulsion totale</string>
+    <string name="physics_pulse_rays">Nombre de rayons</string>
+    <string name="physics_magnetic_field">Champ magnétique</string>
+    <string name="physics_field_attract">Attirer</string>
+    <string name="physics_field_repel">Repousser</string>
+    <string name="physics_field_accept">Réagir aux champs magnétiques</string>
+    <string name="physics_pulse">Impulsion radiale</string>
 </resources>

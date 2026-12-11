@@ -3302,4 +3302,14 @@
     <string name="physics_traveler_target">使用移动物体的目标</string>
     <string name="physics_invert_spin">反转自转</string>
     <string name="physics_missing_destination">已跳过传送：目标不可用</string>
+    <string name="physics_field_strength">场强</string>
+    <string name="physics_field_radius">磁场范围</string>
+    <string name="physics_pulse_radius">脉冲半径</string>
+    <string name="physics_pulse_budget">总冲量</string>
+    <string name="physics_pulse_rays">射线数</string>
+    <string name="physics_magnetic_field">磁场</string>
+    <string name="physics_field_attract">吸引</string>
+    <string name="physics_field_repel">排斥</string>
+    <string name="physics_field_accept">受磁场影响</string>
+    <string name="physics_pulse">径向冲量</string>
 </resources>

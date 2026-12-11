@@ -3345,4 +3345,14 @@
     <string name="physics_traveler_target">Hareketli cismin hedefini kullan</string>
     <string name="physics_invert_spin">Dönüşü tersine çevir</string>
     <string name="physics_missing_destination">Atlama es geçildi: hedef yok</string>
+    <string name="physics_field_strength">Alan şiddeti</string>
+    <string name="physics_field_radius">Manyetik menzil</string>
+    <string name="physics_pulse_radius">Darbe yarıçapı</string>
+    <string name="physics_pulse_budget">Toplam itki</string>
+    <string name="physics_pulse_rays">Işın sayısı</string>
+    <string name="physics_magnetic_field">Manyetik alan</string>
+    <string name="physics_field_attract">Çek</string>
+    <string name="physics_field_repel">İt</string>
+    <string name="physics_field_accept">Manyetik alanlara tepki ver</string>
+    <string name="physics_pulse">Radyal itki</string>
 </resources>

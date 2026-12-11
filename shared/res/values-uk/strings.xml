@@ -3431,4 +3431,14 @@
     <string name="physics_traveler_target">Використати ціль рухомого тіла</string>
     <string name="physics_invert_spin">Змінити напрям обертання</string>
     <string name="physics_missing_destination">Перехід пропущено: ціль недоступна</string>
+    <string name="physics_field_strength">Сила поля</string>
+    <string name="physics_field_radius">Магнітний радіус</string>
+    <string name="physics_pulse_radius">Радіус імпульсу</string>
+    <string name="physics_pulse_budget">Сумарний імпульс</string>
+    <string name="physics_pulse_rays">Кількість променів</string>
+    <string name="physics_magnetic_field">Магнітне поле</string>
+    <string name="physics_field_attract">Притягувати</string>
+    <string name="physics_field_repel">Відштовхувати</string>
+    <string name="physics_field_accept">Реагувати на магнітні поля</string>
+    <string name="physics_pulse">Радіальний імпульс</string>
 </resources>

@@ -3345,4 +3345,14 @@
     <string name="physics_traveler_target">متحرک جسم کی منزل استعمال کریں</string>
     <string name="physics_invert_spin">گردش الٹیں</string>
     <string name="physics_missing_destination">منتقلی چھوڑ دی گئی: منزل دستیاب نہیں</string>
+    <string name="physics_field_strength">میدان کی طاقت</string>
+    <string name="physics_field_radius">مقناطیسی حد</string>
+    <string name="physics_pulse_radius">نبض کا رداس</string>
+    <string name="physics_pulse_budget">کل ضربہ</string>
+    <string name="physics_pulse_rays">شعاعوں کی تعداد</string>
+    <string name="physics_magnetic_field">مقناطیسی میدان</string>
+    <string name="physics_field_attract">کھینچیں</string>
+    <string name="physics_field_repel">دھکیلیں</string>
+    <string name="physics_field_accept">مقناطیسی میدانوں پر ردعمل</string>
+    <string name="physics_pulse">شعاعی ضربہ</string>
 </resources>

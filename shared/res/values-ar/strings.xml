@@ -3517,4 +3517,14 @@
     <string name="physics_traveler_target">استخدم وجهة الجسم المتحرك</string>
     <string name="physics_invert_spin">عكس الدوران</string>
     <string name="physics_missing_destination">تُخطي الانتقال: الوجهة غير متاحة</string>
+    <string name="physics_field_strength">شدة المجال</string>
+    <string name="physics_field_radius">نطاق المغناطيسية</string>
+    <string name="physics_pulse_radius">نصف قطر النبضة</string>
+    <string name="physics_pulse_budget">مقدار الدفع</string>
+    <string name="physics_pulse_rays">عينات الأشعة</string>
+    <string name="physics_magnetic_field">مجال مغناطيسي</string>
+    <string name="physics_field_attract">جذب</string>
+    <string name="physics_field_repel">تنافر</string>
+    <string name="physics_field_accept">الاستجابة للمجالات المغناطيسية</string>
+    <string name="physics_pulse">دفعة شعاعية</string>
 </resources>

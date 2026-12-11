@@ -3302,4 +3302,14 @@
     <string name="physics_traveler_target">使用移動物體的目標</string>
     <string name="physics_invert_spin">反轉自轉</string>
     <string name="physics_missing_destination">已略過傳送：目標無法使用</string>
+    <string name="physics_field_strength">場強</string>
+    <string name="physics_field_radius">磁場範圍</string>
+    <string name="physics_pulse_radius">脈衝半徑</string>
+    <string name="physics_pulse_budget">總衝量</string>
+    <string name="physics_pulse_rays">射線數</string>
+    <string name="physics_magnetic_field">磁場</string>
+    <string name="physics_field_attract">吸引</string>
+    <string name="physics_field_repel">排斥</string>
+    <string name="physics_field_accept">受磁場影響</string>
+    <string name="physics_pulse">徑向衝量</string>
 </resources>

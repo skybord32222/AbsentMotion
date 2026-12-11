@@ -73,7 +73,10 @@ internal fun Scene.withPhysicsRecord(record: PhysicsRecord): Scene {
             "jump" to b.jump.enabled,"jumpBegin" to b.jump.begin,"jumpTarget" to (b.jump.target?.toString() ?: ""),
             "jumpInitial" to b.jump.initialPosition,"jumpLinear" to b.jump.linear.name,"jumpAngular" to b.jump.angular.name,
             "jumpFactor" to b.jump.factor,"jumpReset" to b.jump.resetRotation,"portal" to b.portal.enabled,
-            "portalTarget" to (b.portal.target?.toString() ?: ""),"portalInvert" to b.portal.invert)) }
+            "portalTarget" to (b.portal.target?.toString() ?: ""),"portalInvert" to b.portal.invert,
+            "magnet" to b.fields.magnet.name,"fieldStrength" to b.fields.strength,"fieldReach" to b.fields.reach,
+            "fieldAccept" to b.fields.accept,"pulse" to b.fields.pulse,"pulseFrame" to b.fields.pulseFrame,"pulseReach" to b.fields.pulseReach,
+            "pulseBudget" to b.fields.impulse,"pulseRays" to b.fields.rays)) }
         val pose = s.poses[id]?.let { XmlNode("placement", attrs("x" to it.dx,"y" to it.dy,"turn" to it.turn)) }
         val observed = record.observed[id]?.let { XmlNode("observed", mapOf("sha256" to it)) }
         XmlNode("body", a, listOfNotNull(p, pose, record.inputs[id], observed))
@@ -115,7 +118,10 @@ internal fun Scene.physicsRecord(): PhysicsRecordRead {
                 JumpSettings(b["jump"]?.toBooleanStrict() ?: false,b["jumpBegin"]?.toBooleanStrict() ?: true,b["jumpTarget"]?.takeIf(String::isNotEmpty)?.toLong(),
                     b["jumpInitial"]?.toBooleanStrict() ?: false,b["jumpLinear"]?.let(VelocitySource::valueOf) ?: VelocitySource.OwnCurrent,
                     b["jumpAngular"]?.let(VelocitySource::valueOf) ?: VelocitySource.OwnCurrent,b["jumpFactor"]?.toDouble() ?: 1.0,b["jumpReset"]?.toBooleanStrict() ?: false),
-                PortalSettings(b["portal"]?.toBooleanStrict() ?: false,b["portalTarget"]?.takeIf(String::isNotEmpty)?.toLong(),b["portalInvert"]?.toBooleanStrict() ?: false)) }
+                PortalSettings(b["portal"]?.toBooleanStrict() ?: false,b["portalTarget"]?.takeIf(String::isNotEmpty)?.toLong(),b["portalInvert"]?.toBooleanStrict() ?: false),
+                FieldSettings(b["magnet"]?.let(Magnet::valueOf) ?: Magnet.Off,b["fieldStrength"]?.toDouble() ?: 5.0,b["fieldReach"]?.toDouble() ?: 200.0,
+                    b["fieldAccept"]?.toBooleanStrict() ?: true,b["pulse"]?.toBooleanStrict() ?: false,b["pulseFrame"]?.toDouble() ?: 0.0,
+                    b["pulseReach"]?.toDouble() ?: 200.0,b["pulseBudget"]?.toDouble() ?: 1.0,b["pulseRays"]?.toInt() ?: 128)) }
             row.child("placement")?.let { p -> poses[id] = Placement(p.d("x",-2e7,2e7),p.d("y",-2e7,2e7),p.d("turn",-72000.0,72000.0)) }
             row.child("input")?.let { item ->
                 require(item["kind"] in Scene.LAYER_TAGS)

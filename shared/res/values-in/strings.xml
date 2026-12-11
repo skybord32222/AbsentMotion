@@ -3302,4 +3302,14 @@
     <string name="physics_traveler_target">Gunakan tujuan benda bergerak</string>
     <string name="physics_invert_spin">Balik putaran</string>
     <string name="physics_missing_destination">Lompatan dilewati: tujuan tidak tersedia</string>
+    <string name="physics_field_strength">Kekuatan medan</string>
+    <string name="physics_field_radius">Jangkauan magnet</string>
+    <string name="physics_pulse_radius">Radius pulsa</string>
+    <string name="physics_pulse_budget">Impuls total</string>
+    <string name="physics_pulse_rays">Jumlah sinar</string>
+    <string name="physics_magnetic_field">Medan magnet</string>
+    <string name="physics_field_attract">Tarik</string>
+    <string name="physics_field_repel">Tolak</string>
+    <string name="physics_field_accept">Merespons medan magnet</string>
+    <string name="physics_pulse">Impuls radial</string>
 </resources>

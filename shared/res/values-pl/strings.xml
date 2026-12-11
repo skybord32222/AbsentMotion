@@ -3431,4 +3431,14 @@
     <string name="physics_traveler_target">Użyj celu poruszającego się ciała</string>
     <string name="physics_invert_spin">Odwróć obrót</string>
     <string name="physics_missing_destination">Pominięto skok: cel niedostępny</string>
+    <string name="physics_field_strength">Natężenie pola</string>
+    <string name="physics_field_radius">Zasięg magnetyczny</string>
+    <string name="physics_pulse_radius">Promień impulsu</string>
+    <string name="physics_pulse_budget">Całkowity impuls</string>
+    <string name="physics_pulse_rays">Liczba promieni</string>
+    <string name="physics_magnetic_field">Pole magnetyczne</string>
+    <string name="physics_field_attract">Przyciągaj</string>
+    <string name="physics_field_repel">Odpychaj</string>
+    <string name="physics_field_accept">Reaguj na pola magnetyczne</string>
+    <string name="physics_pulse">Impuls promieniowy</string>
 </resources>

@@ -260,7 +260,7 @@ internal fun PhysicsWorkspace(state: EditorState, close: () -> Unit) {
             }
             Row(Modifier.horizontalScroll(rememberScrollState())) {
                 for ((overlay, label) in listOf(Overlay.Outline to R.string.caption_outline, Overlay.Centre to R.string.border_center,
-                    Overlay.Portals to R.string.physics_portal, Overlay.Mesh to R.string.physics_mesh, Overlay.Names to R.string.desk_name, Overlay.Velocity to R.string.draw_pressure_speed, Overlay.World to R.string.physics_world)) {
+                    Overlay.FieldRadius to R.string.physics_field_radius,Overlay.PulseRadius to R.string.physics_pulse_radius,Overlay.Portals to R.string.physics_portal, Overlay.Mesh to R.string.physics_mesh, Overlay.Names to R.string.desk_name, Overlay.Velocity to R.string.draw_pressure_speed, Overlay.World to R.string.physics_world)) {
                     FilterChip(selected = overlay in overlays, onClick = { overlays = if (overlay in overlays) overlays - overlay else overlays + overlay }, label = { Text(stringResource(label)) })
                 }
                 focus?.takeIf { it in selected }?.let { id ->

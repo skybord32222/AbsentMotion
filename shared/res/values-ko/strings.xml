@@ -3302,4 +3302,14 @@
     <string name="physics_traveler_target">이동하는 물체의 목적지 사용</string>
     <string name="physics_invert_spin">회전 방향 반전</string>
     <string name="physics_missing_destination">이동 건너뜀: 목적지를 사용할 수 없음</string>
+    <string name="physics_field_strength">자기장 세기</string>
+    <string name="physics_field_radius">자기장 범위</string>
+    <string name="physics_pulse_radius">펄스 반경</string>
+    <string name="physics_pulse_budget">총 충격량</string>
+    <string name="physics_pulse_rays">광선 수</string>
+    <string name="physics_magnetic_field">자기장</string>
+    <string name="physics_field_attract">끌어당기기</string>
+    <string name="physics_field_repel">밀어내기</string>
+    <string name="physics_field_accept">자기장에 반응</string>
+    <string name="physics_pulse">방사형 충격</string>
 </resources>

@@ -3345,4 +3345,14 @@
     <string name="physics_traveler_target">Gebruik bestemming van bewegend lichaam</string>
     <string name="physics_invert_spin">Draairichting omkeren</string>
     <string name="physics_missing_destination">Sprong overgeslagen: bestemming niet beschikbaar</string>
+    <string name="physics_field_strength">Veldsterkte</string>
+    <string name="physics_field_radius">Magnetisch bereik</string>
+    <string name="physics_pulse_radius">Pulsstraal</string>
+    <string name="physics_pulse_budget">Totale impuls</string>
+    <string name="physics_pulse_rays">Aantal stralen</string>
+    <string name="physics_magnetic_field">Magnetisch veld</string>
+    <string name="physics_field_attract">Aantrekken</string>
+    <string name="physics_field_repel">Afstoten</string>
+    <string name="physics_field_accept">Reageren op magnetische velden</string>
+    <string name="physics_pulse">Radiale impuls</string>
 </resources>

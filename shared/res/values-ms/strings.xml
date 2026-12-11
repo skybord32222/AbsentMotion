@@ -3302,4 +3302,14 @@
     <string name="physics_traveler_target">Guna destinasi jasad bergerak</string>
     <string name="physics_invert_spin">Songsangkan putaran</string>
     <string name="physics_missing_destination">Lompatan dilangkau: destinasi tiada</string>
+    <string name="physics_field_strength">Kekuatan medan</string>
+    <string name="physics_field_radius">Julat magnet</string>
+    <string name="physics_pulse_radius">Jejari denyut</string>
+    <string name="physics_pulse_budget">Jumlah impuls</string>
+    <string name="physics_pulse_rays">Bilangan sinar</string>
+    <string name="physics_magnetic_field">Medan magnet</string>
+    <string name="physics_field_attract">Tarik</string>
+    <string name="physics_field_repel">Tolak</string>
+    <string name="physics_field_accept">Bertindak balas terhadap medan magnet</string>
+    <string name="physics_pulse">Impuls jejari</string>
 </resources>

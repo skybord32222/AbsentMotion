@@ -3345,4 +3345,14 @@
     <string name="physics_traveler_target">Ziel des bewegten Körpers verwenden</string>
     <string name="physics_invert_spin">Drehrichtung umkehren</string>
     <string name="physics_missing_destination">Sprung übersprungen: Ziel nicht verfügbar</string>
+    <string name="physics_field_strength">Feldstärke</string>
+    <string name="physics_field_radius">Magnetische Reichweite</string>
+    <string name="physics_pulse_radius">Impulsradius</string>
+    <string name="physics_pulse_budget">Gesamtimpuls</string>
+    <string name="physics_pulse_rays">Strahlanzahl</string>
+    <string name="physics_magnetic_field">Magnetfeld</string>
+    <string name="physics_field_attract">Anziehen</string>
+    <string name="physics_field_repel">Abstoßen</string>
+    <string name="physics_field_accept">Auf Magnetfelder reagieren</string>
+    <string name="physics_pulse">Radialimpuls</string>
 </resources>

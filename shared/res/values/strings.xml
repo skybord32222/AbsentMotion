@@ -3379,4 +3379,14 @@
     <string name="physics_traveler_target">Use the moving body’s destination</string>
     <string name="physics_invert_spin">Invert spin</string>
     <string name="physics_missing_destination">Jump skipped: unavailable destination</string>
+    <string name="physics_field_strength">Field strength</string>
+    <string name="physics_field_radius">Magnetic range</string>
+    <string name="physics_pulse_radius">Pulse radius</string>
+    <string name="physics_pulse_budget">Impulse budget</string>
+    <string name="physics_pulse_rays">Ray samples</string>
+    <string name="physics_magnetic_field">Magnetic field</string>
+    <string name="physics_field_attract">Attract</string>
+    <string name="physics_field_repel">Repel</string>
+    <string name="physics_field_accept">Respond to magnetic fields</string>
+    <string name="physics_pulse">Radial impulse</string>
 </resources>

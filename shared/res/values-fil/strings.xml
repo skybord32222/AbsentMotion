@@ -3345,4 +3345,14 @@
     <string name="physics_traveler_target">Gamitin ang destinasyon ng gumagalaw na bagay</string>
     <string name="physics_invert_spin">Baligtarin ang ikot</string>
     <string name="physics_missing_destination">Nilaktawan ang paglipat: walang destinasyon</string>
+    <string name="physics_field_strength">Lakas ng field</string>
+    <string name="physics_field_radius">Abot ng magnet</string>
+    <string name="physics_pulse_radius">Radius ng pulso</string>
+    <string name="physics_pulse_budget">Kabuuang impulso</string>
+    <string name="physics_pulse_rays">Bilang ng sinag</string>
+    <string name="physics_magnetic_field">Magnetic field</string>
+    <string name="physics_field_attract">Hilahin</string>
+    <string name="physics_field_repel">Itulak</string>
+    <string name="physics_field_accept">Tumugon sa magnetic field</string>
+    <string name="physics_pulse">Radial na impulso</string>
 </resources>

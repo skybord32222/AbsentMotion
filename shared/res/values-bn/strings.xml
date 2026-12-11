@@ -3345,4 +3345,14 @@
     <string name="physics_traveler_target">চলন্ত বস্তুর গন্তব্য ব্যবহার করুন</string>
     <string name="physics_invert_spin">ঘূর্ণন উল্টান</string>
     <string name="physics_missing_destination">স্থানান্তর বাদ: গন্তব্য নেই</string>
+    <string name="physics_field_strength">ক্ষেত্রের শক্তি</string>
+    <string name="physics_field_radius">চৌম্বক পরিসর</string>
+    <string name="physics_pulse_radius">স্পন্দনের ব্যাসার্ধ</string>
+    <string name="physics_pulse_budget">মোট ঘাত</string>
+    <string name="physics_pulse_rays">রশ্মির নমুনা</string>
+    <string name="physics_magnetic_field">চৌম্বক ক্ষেত্র</string>
+    <string name="physics_field_attract">আকর্ষণ</string>
+    <string name="physics_field_repel">বিকর্ষণ</string>
+    <string name="physics_field_accept">চৌম্বক ক্ষেত্রে সাড়া দিন</string>
+    <string name="physics_pulse">রেডিয়াল ঘাত</string>
 </resources>

@@ -3302,4 +3302,14 @@
     <string name="physics_traveler_target">移動する物体の行き先を使用</string>
     <string name="physics_invert_spin">回転方向を反転</string>
     <string name="physics_missing_destination">ジャンプをスキップ：移動先が無効です</string>
+    <string name="physics_field_strength">磁場の強さ</string>
+    <string name="physics_field_radius">磁力の範囲</string>
+    <string name="physics_pulse_radius">パルス半径</string>
+    <string name="physics_pulse_budget">総力積</string>
+    <string name="physics_pulse_rays">レイの本数</string>
+    <string name="physics_magnetic_field">磁場</string>
+    <string name="physics_field_attract">引き寄せる</string>
+    <string name="physics_field_repel">反発する</string>
+    <string name="physics_field_accept">磁場に反応</string>
+    <string name="physics_pulse">放射状インパルス</string>
 </resources>

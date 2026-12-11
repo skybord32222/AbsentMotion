@@ -24,7 +24,7 @@ import app.absentmotion.physics.*
 import kotlin.math.*
 
 internal enum class PreviewTool { Pick, Pan, Move, Rotate, Launch, Gravity, Anchor }
-internal enum class Overlay { Outline, Centre, Names, Velocity, World, Mesh, Portals }
+internal enum class Overlay { Outline, Centre, Names, Velocity, World, Mesh, Portals, FieldRadius, PulseRadius }
 
 internal val bodyPalette = listOf(Color(0xff53d7ad), Color(0xffe4a44e), Color(0xff65ace8), Color(0xffe283a7), Color(0xffb49bed), Color(0xffa8b5c8))
 
@@ -156,6 +156,14 @@ internal fun PhysicsPreviewCanvas(
                 drawRect(color,o,Size(w,h))
                 if (outline) drawRect(line,o,Size(w,h),style=Stroke(2f))
             }
+            val field=body.settings.fields
+            val massCentre=body.mesh?.centre
+            val pivot=if(massCentre==null) centre else {
+                val a=Math.toRadians(p.angle);val sx=massCentre.x;val sy=massCentre.y
+                point(p.x+sx*cos(a)-sy*sin(a),p.y+sx*sin(a)+sy*cos(a))
+            }
+            if(Overlay.FieldRadius in overlays && field.magnet!=Magnet.Off && field.reach>0) drawCircle(Color.Cyan.copy(alpha=0.65f),(field.reach*scale).toFloat(),pivot,style=Stroke(1.5f))
+            if(Overlay.PulseRadius in overlays && field.pulse && field.pulseReach>0) drawCircle(Color.Yellow.copy(alpha=0.65f),(field.pulseReach*scale).toFloat(),pivot,style=Stroke(2f))
             if (Overlay.Centre in overlays) rotate(p.angle.toFloat(),centre) {
                 val com=body.mesh?.centre ?: PVertex(0.0,0.0)
                 drawCircle(Color.White,2.5f,centre+Offset(com.x.toFloat()*scale,com.y.toFloat()*scale))

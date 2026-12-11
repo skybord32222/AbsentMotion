@@ -3302,4 +3302,14 @@
     <string name="physics_traveler_target">Dùng đích của vật đang di chuyển</string>
     <string name="physics_invert_spin">Đảo chiều quay</string>
     <string name="physics_missing_destination">Bỏ qua dịch chuyển: không có đích</string>
+    <string name="physics_field_strength">Cường độ trường</string>
+    <string name="physics_field_radius">Phạm vi từ trường</string>
+    <string name="physics_pulse_radius">Bán kính xung</string>
+    <string name="physics_pulse_budget">Tổng xung lực</string>
+    <string name="physics_pulse_rays">Số tia</string>
+    <string name="physics_magnetic_field">Từ trường</string>
+    <string name="physics_field_attract">Hút</string>
+    <string name="physics_field_repel">Đẩy</string>
+    <string name="physics_field_accept">Chịu tác động của từ trường</string>
+    <string name="physics_pulse">Xung lực tỏa tròn</string>
 </resources>

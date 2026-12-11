@@ -3302,4 +3302,14 @@
     <string name="physics_traveler_target">ใช้ปลายทางของวัตถุที่เคลื่อนที่</string>
     <string name="physics_invert_spin">กลับทิศการหมุน</string>
     <string name="physics_missing_destination">ข้ามการย้าย: ปลายทางไม่พร้อม</string>
+    <string name="physics_field_strength">ความแรงของสนาม</string>
+    <string name="physics_field_radius">ระยะแม่เหล็ก</string>
+    <string name="physics_pulse_radius">รัศมีพัลส์</string>
+    <string name="physics_pulse_budget">แรงดลรวม</string>
+    <string name="physics_pulse_rays">จำนวนรังสี</string>
+    <string name="physics_magnetic_field">สนามแม่เหล็ก</string>
+    <string name="physics_field_attract">ดึงดูด</string>
+    <string name="physics_field_repel">ผลักออก</string>
+    <string name="physics_field_accept">ตอบสนองต่อสนามแม่เหล็ก</string>
+    <string name="physics_pulse">แรงดลแนวรัศมี</string>
 </resources>
