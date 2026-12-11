@@ -53,6 +53,23 @@ class PhysicsColliderAdapterTest {
             assertEquals(120.0,body.width,0.01)
             val frames=buildMap { simulatePhysics(listOf(body),0,20,30){f,p->put(f,p)} }
             val output=Scene.parse(transferPhysicsBake(source,bakePhysics(source,frames,setOf(7)),setOf(7),0..20){}.toXml())
+            val dir=java.nio.file.Files.createTempDirectory("physics-irregular-bake").toFile()
+            try {
+                val store=app.absentmotion.library.ProjectStore(dir)
+                val id=store.create(source)
+                val before=store.sceneFile(id).readBytes()
+                val copy=store.preparePhysicsCopy(id,output,"Arrow copy")
+                val persistedCopy=store.load(copy.id)!!
+                copy.accept()
+                assertArrayEquals(before,store.sceneFile(id).readBytes())
+                val staged=app.absentmotion.library.PhysicsInPlace.prepare(store.sceneFile(id),output)
+                staged.install()
+                val inPlace=store.load(id)!!
+                for(reopened in listOf(persistedCopy,inPlace)) {
+                    assertEquals(output.layer(7)!!.node,reopened.layer(7)!!.node)
+                    for(f in 0..20) assertEquals(output.place(output.layer(7)!!,output.frameTime(f)),reopened.place(reopened.layer(7)!!,reopened.frameTime(f)))
+                }
+            } finally {dir.deleteRecursively()}
             for((f,poses) in frames) {
                 val transform=output.place(output.layer(7)!!,output.frameTime(f))
                 val pose=poses.getValue(7)
