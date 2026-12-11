@@ -4,6 +4,23 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class PhysicsPortalTest {
+    @Test fun unsampledLandingOverlapDoesNotBlockAGenuineReturn() {
+        fun square(id:Long,x:Double)=PhysicsBody(id,PhysicsShape.Box,4.0,4.0,x,0.0,0.0,0,12,true)
+        val initial=square(2,0.0).copy(settings=BodySettings(portal=PortalSettings(true,3)))
+        val landing=square(3,100.0).copy(settings=BodySettings(portal=PortalSettings(true,4)))
+        val destination=square(4,200.0).copy(settings=BodySettings(mode=CollisionMode.Disabled))
+        val traveller=square(1,0.0).copy(fixed=false,settings=BodySettings(behavior=BodyBehavior.Kinematic,handoff=Handoff.Never,jump=JumpSettings(true)),
+            source={ f->PhysicsPose(if(f<=2) f*12 else (48-12*f).coerceAtLeast(0.0),0.0,0.0) })
+        val jumps=mutableListOf<Int>();val begins=mutableListOf<Int>()
+        simulatePhysics(listOf(traveller,initial,landing,destination),0,10,30,WorldSettings(gravity=0.0,substeps=1,continuous=false),
+            onContact={ e -> if(e.began && e.pair==ContactPair(1,3)) begins+=e.frame }) { f,p ->
+            if(p.getValue(1L).discontinuity) jumps+=f
+        }
+        assertEquals(listOf(0),jumps.take(1))
+        assertTrue("expected a genuine later sensor entry: $begins",begins.any { it>=4 })
+        assertEquals("a new entry after the unsampled landing must trigger: $begins", 2,jumps.size)
+    }
+
     @Test fun aRealSeparationRearmsTheSamePortalForTheNextPass() {
         val traveller=PhysicsBody(1,PhysicsShape.Box,8.0,8.0,0.0,0.0,0.0,0,32,false,
             BodySettings(jump=JumpSettings(enabled=true,initialPosition=true)))

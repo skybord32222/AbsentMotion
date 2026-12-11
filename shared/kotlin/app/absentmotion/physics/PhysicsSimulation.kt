@@ -203,6 +203,10 @@ internal fun simulatePhysics(
                 if(follower.id in triggers) pendingTriggers+=follower.id
             }
         }
+        if(travelers) blocked.values.removeAll { suppressed ->
+            suppressed.removeAll { pair -> checkedVisit(); pair !in now }
+            suppressed.isEmpty()
+        }
         touching = now
     }
     fun updateAngles() {
