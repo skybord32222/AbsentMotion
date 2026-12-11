@@ -3370,4 +3370,11 @@
     <string name="physics_no_gravity">Sin gravedad</string>
     <string name="physics_tension">Tensión de seguimiento</string>
     <string name="physics_anchor">Anclaje de seguimiento</string>
+    <string name="physics_triggered">Activado por sensor</string>
+    <string name="physics_trigger_sensor">Sensor de activación</string>
+    <string name="physics_sensor_missing">Elige un sensor participante</string>
+    <string name="physics_source_missing">Añade al menos dos fotogramas clave de posición o rotación</string>
+    <string name="physics_export_contacts">Exportar pista de contactos</string>
+    <string name="physics_contact_begin">Inicio de contacto</string>
+    <string name="physics_contact_end">Fin de contacto</string>
 </resources>

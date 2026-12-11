@@ -45,9 +45,10 @@ internal fun physicsBody(scene: Scene, layer: Layer, first: Int, last: Int, fixe
         val a=Math.toRadians(q.rot.toDouble());val ux=q.sx*q.px;val uy=q.sy*q.py
         PhysicsPose(q.x-ux*cos(a)+uy*sin(a),q.y-ux*sin(a)-uy*cos(a),q.rot.toDouble())
     }
-    val lastKey=chain.maxOf { target ->
-        listOf(PropRef.Location,PropRef.Rotation).flatMap { target.keyframes(it) }.maxOfOrNull { scene.frameAt(target.timeOf(it.t)) } ?: start
-    }
+    val authoredFrames=chain.flatMap { target ->
+        listOf(PropRef.Location,PropRef.Rotation).flatMap { target.keyframes(it) }.map { scene.frameAt(target.timeOf(it.t)) }
+    }.distinct().sorted()
+    val lastKey=authoredFrames.lastOrNull() ?: start
     val primitive = if(layer.kind != "shape" || layer.node.child("path") != null) null else when {
         layer.shape == ".rect" -> PhysicsShape.Box
         layer.shape == ".circle" && options.geometry == ColliderMode.Bounds -> PhysicsShape.Box
@@ -56,14 +57,14 @@ internal fun physicsBody(scene: Scene, layer: Layer, first: Int, last: Int, fixe
     }
     if (primitive != null) {
         if (width <= 0 || height <= 0 || !width.isFinite() || !height.isFinite()) return null
-        return PhysicsBody(layer.id,primitive,width,height,x,y,angle,start,end,fixed,options,frozen=frozen,source=source,lastSourceKey=lastKey)
+        return PhysicsBody(layer.id,primitive,width,height,x,y,angle,start,end,fixed,options,frozen=frozen,source=source,lastSourceKey=lastKey,authoredFrames=authoredFrames)
     }
     val (contours,approx) = collisionContours(at,place.sx.toDouble(),place.sy.toDouble(),options.precision,ms,scene.fps,outline) ?: return null
     val built = physicsMesh(contours,options.geometry,options.precision) ?: return null
     val mesh = if(approx) built.copy(fallback=true) else built
     val vertices=mesh.parts.flatten()
     return PhysicsBody(layer.id,PhysicsShape.Mesh,vertices.maxOf { it.x }-vertices.minOf { it.x },vertices.maxOf { it.y }-vertices.minOf { it.y },
-        x,y,angle,start,end,fixed,options,mesh,frozen,source,lastKey)
+        x,y,angle,start,end,fixed,options,mesh,frozen,source,lastKey,authoredFrames)
 }
 
 private fun physicsPlace(scene: Scene, layer: Layer, ms: Int, poses: Map<Long,PhysicsPose>, depth: Int = 0): Place {

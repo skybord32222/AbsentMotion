@@ -3284,4 +3284,11 @@
     <string name="physics_no_gravity">无重力</string>
     <string name="physics_tension">跟随强度</string>
     <string name="physics_anchor">跟随锚点</string>
+    <string name="physics_triggered">触发播放</string>
+    <string name="physics_trigger_sensor">触发传感器</string>
+    <string name="physics_sensor_missing">请选择参与模拟的传感器</string>
+    <string name="physics_source_missing">请添加至少两个位置或旋转关键帧</string>
+    <string name="physics_export_contacts">导出接触轨道</string>
+    <string name="physics_contact_begin">开始接触</string>
+    <string name="physics_contact_end">结束接触</string>
 </resources>

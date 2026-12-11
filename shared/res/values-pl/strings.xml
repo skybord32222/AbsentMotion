@@ -3413,4 +3413,11 @@
     <string name="physics_no_gravity">Bez grawitacji</string>
     <string name="physics_tension">Napięcie śledzenia</string>
     <string name="physics_anchor">Kotwica śledzenia</string>
+    <string name="physics_triggered">Wyzwalany</string>
+    <string name="physics_trigger_sensor">Czujnik wyzwalający</string>
+    <string name="physics_sensor_missing">Wybierz uczestniczący czujnik</string>
+    <string name="physics_source_missing">Dodaj co najmniej dwie klatki kluczowe położenia lub obrotu</string>
+    <string name="physics_export_contacts">Eksportuj ścieżkę kontaktów</string>
+    <string name="physics_contact_begin">Początek kontaktu</string>
+    <string name="physics_contact_end">Koniec kontaktu</string>
 </resources>

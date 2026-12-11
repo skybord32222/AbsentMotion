@@ -3284,4 +3284,11 @@
     <string name="physics_no_gravity">Tanpa graviti</string>
     <string name="physics_tension">Ketegangan ikutan</string>
     <string name="physics_anchor">Sauh ikutan</string>
+    <string name="physics_triggered">Dicetuskan</string>
+    <string name="physics_trigger_sensor">Penderia pencetus</string>
+    <string name="physics_sensor_missing">Pilih penderia yang mengambil bahagian</string>
+    <string name="physics_source_missing">Tambah sekurang-kurangnya dua bingkai utama kedudukan atau putaran</string>
+    <string name="physics_export_contacts">Eksport trek sentuhan</string>
+    <string name="physics_contact_begin">Sentuhan bermula</string>
+    <string name="physics_contact_end">Sentuhan berakhir</string>
 </resources>

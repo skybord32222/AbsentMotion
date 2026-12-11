@@ -3327,4 +3327,11 @@
     <string name="physics_no_gravity">Walang gravity</string>
     <string name="physics_tension">Tensiyon ng pagsunod</string>
     <string name="physics_anchor">Angkla ng pagsunod</string>
+    <string name="physics_triggered">Pinapagana ng sensor</string>
+    <string name="physics_trigger_sensor">Sensor na tagapagpasimula</string>
+    <string name="physics_sensor_missing">Pumili ng kasaling sensor</string>
+    <string name="physics_source_missing">Magdagdag ng dalawang keyframe o higit pa para sa posisyon o pag-ikot</string>
+    <string name="physics_export_contacts">I-export ang track ng pagdikit</string>
+    <string name="physics_contact_begin">Simula ng pagdikit</string>
+    <string name="physics_contact_end">Wakas ng pagdikit</string>
 </resources>

@@ -12,7 +12,7 @@ class PhysicsPersistenceTest {
     @Test fun saveOnlyRoundTripsAllSettingsAndKeepsOrdinaryLayersUnchanged() {
         val scene = scene()
         val setup = WorkspaceSetup(WorldSettings(width=320.0,height=200.0,gravity=4.0,walls=setOf(Boundary.Bottom)),
-            enabled=mapOf(3L to false), properties=mapOf(3L to BodySettings(bounce=0.83, mask=7, behavior=BodyBehavior.Driven, handoff=Handoff.Frame, handoffFrame=13, wait=DormantWait.GravityFree, tension=5.25, damping=0.55, anchorX=-7.5, anchorY=2.5)),
+            enabled=mapOf(3L to false), properties=mapOf(3L to BodySettings(bounce=0.83, mask=7, behavior=BodyBehavior.Driven, handoff=Handoff.Frame, handoffFrame=13, wait=DormantWait.GravityFree, tension=5.25, damping=0.55, anchorX=-7.5, anchorY=2.5, triggerSensor=4L, triggerPolicy=TriggerPolicy.Offset, exportContacts=true)),
             poses=mapOf(3L to Placement(1.25,-2.5,30.0)), hidden=setOf(3L), colours=mapOf(3L to 2))
         val saved = scene.withPhysicsRecord(PhysicsRecord(setup, 4, 24, mapOf(3L to capturePhysicsInput(box(3)))))
         val loaded = Scene.parse(saved.toXml())
@@ -23,6 +23,19 @@ class PhysicsPersistenceTest {
         assertEquals(scene.layers.map { it.node }, loaded.layers.map { it.node })
         assertFalse(saved.toXml().contains("cache"))
         assertEquals(1, loaded.node.children.count { it.name == "amPhysics" })
+    }
+    @Test fun contactOnlyExportRoundTripsBothPartnersAndWallsWithoutEditingTransforms() {
+        val initial=scene()
+        val events=listOf(PhysicsContact(2,ContactPair(1,3),true),PhysicsContact(5,ContactPair(1,3),false),
+            PhysicsContact(7,ContactPair(3,boundary=Boundary.Left),true))
+        val baked=initial.writeContactTracks(setOf(3),0..10,events) {}
+        val stored=Scene.parse(baked.toXml()).layer(3)!!
+        assertEquals(listOf(ContactMark(2,1,null,true),ContactMark(5,1,null,false),ContactMark(7,null,Boundary.Left,true)),stored.contactTrack())
+        assertEquals(initial.layer(3)!!.node.child("transform"),stored.node.child("transform"))
+        assertEquals(baked, baked.writeContactTracks(setOf(3),0..10,events) {})
+        val trimmed=baked.writeContactTracks(setOf(3),4..6,emptyList()) {}
+        assertEquals(listOf(2,7),trimmed.layer(3)!!.contactTrack().map { it.frame })
+        assertEquals(initial,initial.writeContactTracks(emptySet(),0..10,events) {})
     }
     @Test fun restoredSourceIsOriginalNotPreviousBakeAndKeepsUnrelatedAppearance() {
         val scene = scene()

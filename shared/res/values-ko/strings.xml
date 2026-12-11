@@ -3284,4 +3284,11 @@
     <string name="physics_no_gravity">무중력</string>
     <string name="physics_tension">추적 장력</string>
     <string name="physics_anchor">추적 앵커</string>
+    <string name="physics_triggered">센서로 작동</string>
+    <string name="physics_trigger_sensor">트리거 센서</string>
+    <string name="physics_sensor_missing">참여 중인 센서를 선택하세요</string>
+    <string name="physics_source_missing">위치 또는 회전 키프레임을 두 개 이상 추가하세요</string>
+    <string name="physics_export_contacts">접촉 트랙 내보내기</string>
+    <string name="physics_contact_begin">접촉 시작</string>
+    <string name="physics_contact_end">접촉 종료</string>
 </resources>

@@ -3413,4 +3413,11 @@
     <string name="physics_no_gravity">Без гравітації</string>
     <string name="physics_tension">Жорсткість стеження</string>
     <string name="physics_anchor">Якір стеження</string>
+    <string name="physics_triggered">За сигналом датчика</string>
+    <string name="physics_trigger_sensor">Датчик запуску</string>
+    <string name="physics_sensor_missing">Виберіть датчик, що бере участь</string>
+    <string name="physics_source_missing">Додайте принаймні два ключові кадри положення або обертання</string>
+    <string name="physics_export_contacts">Експорт доріжки контактів</string>
+    <string name="physics_contact_begin">Початок контакту</string>
+    <string name="physics_contact_end">Кінець контакту</string>
 </resources>

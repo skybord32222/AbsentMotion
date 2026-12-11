@@ -3327,4 +3327,11 @@
     <string name="physics_no_gravity">کشش ثقل کے بغیر</string>
     <string name="physics_tension">پیروی کا تناؤ</string>
     <string name="physics_anchor">پیروی کا لنگر</string>
+    <string name="physics_triggered">محرک سے فعال</string>
+    <string name="physics_trigger_sensor">محرک سینسر</string>
+    <string name="physics_sensor_missing">ایک شریک سینسر منتخب کریں</string>
+    <string name="physics_source_missing">مقام یا گردش کے کم از کم دو کلیدی فریم شامل کریں</string>
+    <string name="physics_export_contacts">رابطے کا ٹریک برآمد کریں</string>
+    <string name="physics_contact_begin">رابطہ شروع</string>
+    <string name="physics_contact_end">رابطہ ختم</string>
 </resources>

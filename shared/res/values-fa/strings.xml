@@ -3327,4 +3327,11 @@
     <string name="physics_no_gravity">بدون گرانش</string>
     <string name="physics_tension">کشش دنبال‌کردن</string>
     <string name="physics_anchor">لنگر دنبال‌کردن</string>
+    <string name="physics_triggered">تحریک‌شونده</string>
+    <string name="physics_trigger_sensor">حسگر محرک</string>
+    <string name="physics_sensor_missing">یک حسگر مشارکت‌کننده انتخاب کنید</string>
+    <string name="physics_source_missing">حداقل دو فریم کلیدی موقعیت یا چرخش اضافه کنید</string>
+    <string name="physics_export_contacts">صدور مسیر تماس</string>
+    <string name="physics_contact_begin">شروع تماس</string>
+    <string name="physics_contact_end">پایان تماس</string>
 </resources>

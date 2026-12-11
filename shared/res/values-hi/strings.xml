@@ -3327,4 +3327,11 @@
     <string name="physics_no_gravity">गुरुत्वहीन</string>
     <string name="physics_tension">अनुसरण तनाव</string>
     <string name="physics_anchor">अनुसरण एंकर</string>
+    <string name="physics_triggered">ट्रिगर आधारित</string>
+    <string name="physics_trigger_sensor">ट्रिगर सेंसर</string>
+    <string name="physics_sensor_missing">एक भाग लेने वाला सेंसर चुनें</string>
+    <string name="physics_source_missing">स्थिति या घुमाव के कम से कम दो कीफ़्रेम जोड़ें</string>
+    <string name="physics_export_contacts">संपर्क ट्रैक निर्यात करें</string>
+    <string name="physics_contact_begin">संपर्क शुरू</string>
+    <string name="physics_contact_end">संपर्क समाप्त</string>
 </resources>

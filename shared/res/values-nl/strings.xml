@@ -3327,4 +3327,11 @@
     <string name="physics_no_gravity">Zonder zwaartekracht</string>
     <string name="physics_tension">Volgspanning</string>
     <string name="physics_anchor">Volganker</string>
+    <string name="physics_triggered">Geactiveerd door sensor</string>
+    <string name="physics_trigger_sensor">Triggersensor</string>
+    <string name="physics_sensor_missing">Kies een deelnemende sensor</string>
+    <string name="physics_source_missing">Voeg minstens twee positie- of rotatiesleutelframes toe</string>
+    <string name="physics_export_contacts">Contactspoor exporteren</string>
+    <string name="physics_contact_begin">Contact begonnen</string>
+    <string name="physics_contact_end">Contact beëindigd</string>
 </resources>

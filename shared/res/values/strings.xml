@@ -3361,4 +3361,11 @@
     <string name="physics_no_gravity">Gravity-free</string>
     <string name="physics_tension">Following tension</string>
     <string name="physics_anchor">Following anchor</string>
+    <string name="physics_triggered">Triggered</string>
+    <string name="physics_trigger_sensor">Trigger sensor</string>
+    <string name="physics_sensor_missing">Choose a participating sensor body</string>
+    <string name="physics_source_missing">Add at least two authored position or rotation keys</string>
+    <string name="physics_export_contacts">Export contact track</string>
+    <string name="physics_contact_begin">Contact began</string>
+    <string name="physics_contact_end">Contact ended</string>
 </resources>

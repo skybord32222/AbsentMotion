@@ -3284,4 +3284,11 @@
     <string name="physics_no_gravity">無重力</string>
     <string name="physics_tension">追従の強さ</string>
     <string name="physics_anchor">追従アンカー</string>
+    <string name="physics_triggered">トリガー駆動</string>
+    <string name="physics_trigger_sensor">トリガーセンサー</string>
+    <string name="physics_sensor_missing">参加中のセンサーを選択してください</string>
+    <string name="physics_source_missing">位置または回転のキーフレームを2つ以上追加してください</string>
+    <string name="physics_export_contacts">接触トラックを書き出す</string>
+    <string name="physics_contact_begin">接触開始</string>
+    <string name="physics_contact_end">接触終了</string>
 </resources>

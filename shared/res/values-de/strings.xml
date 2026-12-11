@@ -3327,4 +3327,11 @@
     <string name="physics_no_gravity">Ohne Schwerkraft</string>
     <string name="physics_tension">Folgespannung</string>
     <string name="physics_anchor">Folgeanker</string>
+    <string name="physics_triggered">Ausgelöst</string>
+    <string name="physics_trigger_sensor">Auslösesensor</string>
+    <string name="physics_sensor_missing">Einen beteiligten Sensor auswählen</string>
+    <string name="physics_source_missing">Mindestens zwei Positions- oder Rotations-Keyframes hinzufügen</string>
+    <string name="physics_export_contacts">Kontaktspur exportieren</string>
+    <string name="physics_contact_begin">Kontakt begonnen</string>
+    <string name="physics_contact_end">Kontakt beendet</string>
 </resources>

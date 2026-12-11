@@ -3413,4 +3413,11 @@
     <string name="physics_no_gravity">Без гравитации</string>
     <string name="physics_tension">Жёсткость слежения</string>
     <string name="physics_anchor">Якорь слежения</string>
+    <string name="physics_triggered">По сигналу датчика</string>
+    <string name="physics_trigger_sensor">Датчик запуска</string>
+    <string name="physics_sensor_missing">Выберите участвующий датчик</string>
+    <string name="physics_source_missing">Добавьте хотя бы два ключевых кадра положения или вращения</string>
+    <string name="physics_export_contacts">Экспорт дорожки контактов</string>
+    <string name="physics_contact_begin">Начало контакта</string>
+    <string name="physics_contact_end">Конец контакта</string>
 </resources>

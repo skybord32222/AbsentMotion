@@ -27,7 +27,7 @@ private fun Check(label: String, checked: Boolean, set: (Boolean) -> Unit) {
 @Composable
 internal fun PhysicsSettingsSheet(
     title: String, body: BodySettings?, world: WorldSettings, fixed: Boolean,
-    onDismiss: () -> Unit, save: (BodySettings?, WorldSettings) -> Unit,
+    onDismiss: () -> Unit, sensors:Map<Long,String> = emptyMap(), save: (BodySettings?, WorldSettings) -> Unit,
 ) {
     var b by remember { mutableStateOf(body ?: BodySettings()) }
     var w by remember { mutableStateOf(world) }
@@ -78,8 +78,14 @@ internal fun PhysicsSettingsSheet(
                     if(isBody && !fixed && !advanced) {
                         Column {
                             for((mode,label) in listOf(BodyBehavior.Dynamic to R.string.physics_dynamic,BodyBehavior.Kinematic to R.string.physics_kinematic,
-                                BodyBehavior.Dormant to R.string.physics_dormant,BodyBehavior.Driven to R.string.physics_driven))
+                                BodyBehavior.Dormant to R.string.physics_dormant,BodyBehavior.Driven to R.string.physics_driven,BodyBehavior.Triggered to R.string.physics_triggered))
                                 FilterChip(b.behavior==mode,{ b=b.copy(behavior=mode) },{ Text(stringResource(label)) })
+                            if(b.behavior==BodyBehavior.Triggered) {
+                                Text(stringResource(R.string.physics_trigger_sensor))
+                                if(sensors.isEmpty()) Text(stringResource(R.string.physics_sensor_missing))
+                                for((id,name) in sensors) FilterChip(b.triggerSensor==id,{ b=b.copy(triggerSensor=id) },{ Text(name) })
+                                for(policy in TriggerPolicy.entries) FilterChip(b.triggerPolicy==policy,{ b=b.copy(triggerPolicy=policy) },{ Text(policy.name) })
+                            }
                             if(b.behavior==BodyBehavior.Kinematic) for((handoff,label) in listOf(Handoff.LastKey to R.string.physics_last_key,
                                 Handoff.Frame to R.string.layer_tool_frame,Handoff.Never to R.string.physics_never))
                                 FilterChip(b.handoff==handoff,{b=b.copy(handoff=handoff)},{ Text(stringResource(label)) })
@@ -103,6 +109,7 @@ internal fun PhysicsSettingsSheet(
                         supportingText = { if (parsed(i) == null) Text("${p.min} … ${p.max}") },
                     )
                     if (isBody && advanced) {
+                        Check(stringResource(R.string.physics_export_contacts),b.exportContacts) { b=b.copy(exportContacts=it) }
                         Text(stringResource(R.string.physics_collision))
                         Row {
                             for ((g,label) in listOf(ColliderMode.Bounds to R.string.physics_bounds,ColliderMode.Hull to R.string.physics_hull,ColliderMode.Detailed to R.string.physics_detailed))

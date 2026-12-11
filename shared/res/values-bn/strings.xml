@@ -3327,4 +3327,11 @@
     <string name="physics_no_gravity">মাধ্যাকর্ষণহীন</string>
     <string name="physics_tension">অনুসরণ টান</string>
     <string name="physics_anchor">অনুসরণ নোঙর</string>
+    <string name="physics_triggered">ট্রিগারচালিত</string>
+    <string name="physics_trigger_sensor">ট্রিগার সেন্সর</string>
+    <string name="physics_sensor_missing">অংশগ্রহণকারী একটি সেন্সর বেছে নিন</string>
+    <string name="physics_source_missing">অবস্থান বা ঘূর্ণনের অন্তত দুটি কীফ্রেম যোগ করুন</string>
+    <string name="physics_export_contacts">সংযোগ ট্র্যাক রপ্তানি</string>
+    <string name="physics_contact_begin">সংযোগ শুরু</string>
+    <string name="physics_contact_end">সংযোগ শেষ</string>
 </resources>

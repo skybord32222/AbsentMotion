@@ -3284,4 +3284,11 @@
     <string name="physics_no_gravity">ไร้แรงโน้มถ่วง</string>
     <string name="physics_tension">แรงตึงการติดตาม</string>
     <string name="physics_anchor">จุดยึดติดตาม</string>
+    <string name="physics_triggered">ขับเคลื่อนด้วยทริกเกอร์</string>
+    <string name="physics_trigger_sensor">เซ็นเซอร์ทริกเกอร์</string>
+    <string name="physics_sensor_missing">เลือกเซ็นเซอร์ที่เข้าร่วม</string>
+    <string name="physics_source_missing">เพิ่มคีย์เฟรมตำแหน่งหรือการหมุนอย่างน้อยสองเฟรม</string>
+    <string name="physics_export_contacts">ส่งออกแทร็กการสัมผัส</string>
+    <string name="physics_contact_begin">เริ่มสัมผัส</string>
+    <string name="physics_contact_end">สิ้นสุดการสัมผัส</string>
 </resources>

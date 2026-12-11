@@ -1,7 +1,7 @@
 package app.absentmotion.physics
 
 internal enum class CollisionMode { Solid, Sensor, Disabled }
-internal enum class BodyBehavior { Dynamic, Kinematic, Dormant, Driven }
+internal enum class BodyBehavior { Dynamic, Kinematic, Dormant, Driven, Triggered }
 internal enum class Handoff { LastKey, Frame, Never }
 internal enum class DormantWait { Fixed, GravityFree }
 internal enum class Boundary { Top, Bottom, Left, Right }
@@ -16,6 +16,7 @@ internal data class BodySettings(
     val behavior: BodyBehavior = BodyBehavior.Dynamic, val handoff: Handoff = Handoff.LastKey, val handoffFrame: Int = 0,
     val wait: DormantWait = DormantWait.Fixed, val tension: Double = 8.0, val damping: Double = 1.0,
     val anchorX: Double = 0.0,val anchorY: Double = 0.0,
+    val triggerSensor: Long? = null, val triggerPolicy: TriggerPolicy = TriggerPolicy.Cycle, val exportContacts: Boolean = false,
 ) {
     init {
         require(density.isFinite() && density > 0.0)

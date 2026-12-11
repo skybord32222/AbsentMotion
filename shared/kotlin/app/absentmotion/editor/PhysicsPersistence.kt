@@ -69,7 +69,7 @@ internal fun Scene.withPhysicsRecord(record: PhysicsRecord): Scene {
             "direction" to b.direction, "spin" to b.spin, "linear" to b.linearDrag, "angular" to b.angularDrag, "gravity" to b.gravityScale,
             "fixed" to b.fixedRotation, "mode" to b.mode.name, "group" to b.group, "mask" to b.mask, "geometry" to b.geometry.name, "precision" to b.precision,
             "behavior" to b.behavior.name,"handoff" to b.handoff.name,"handoffFrame" to b.handoffFrame,"wait" to b.wait.name,
-            "tension" to b.tension,"damping" to b.damping,"anchorX" to b.anchorX,"anchorY" to b.anchorY)) }
+            "tension" to b.tension,"damping" to b.damping,"anchorX" to b.anchorX,"anchorY" to b.anchorY,"triggerSensor" to (b.triggerSensor?.toString() ?: ""),"triggerPolicy" to b.triggerPolicy.name,"exportContacts" to b.exportContacts)) }
         val pose = s.poses[id]?.let { XmlNode("placement", attrs("x" to it.dx,"y" to it.dy,"turn" to it.turn)) }
         val observed = record.observed[id]?.let { XmlNode("observed", mapOf("sha256" to it)) }
         XmlNode("body", a, listOfNotNull(p, pose, record.inputs[id], observed))
@@ -107,7 +107,7 @@ internal fun Scene.physicsRecord(): PhysicsRecordRead {
                 b.d("gravity",-100.0,100.0),b.b("fixed"),CollisionMode.valueOf(b.v("mode")),b.i("group"),b.i("mask"),b["geometry"]?.let(ColliderMode::valueOf) ?: ColliderMode.Detailed,b["precision"]?.toInt() ?: 2,
                 b["behavior"]?.let(BodyBehavior::valueOf) ?: BodyBehavior.Dynamic,b["handoff"]?.let(Handoff::valueOf) ?: Handoff.LastKey,
                 b["handoffFrame"]?.toInt() ?: 0,b["wait"]?.let(DormantWait::valueOf) ?: DormantWait.Fixed,b["tension"]?.toDouble() ?: 8.0,
-                b["damping"]?.toDouble() ?: 1.0,b["anchorX"]?.toDouble() ?: 0.0,b["anchorY"]?.toDouble() ?: 0.0) }
+                b["damping"]?.toDouble() ?: 1.0,b["anchorX"]?.toDouble() ?: 0.0,b["anchorY"]?.toDouble() ?: 0.0,b["triggerSensor"]?.takeIf { it.isNotEmpty() }?.toLong(),b["triggerPolicy"]?.let(TriggerPolicy::valueOf) ?: TriggerPolicy.Cycle,b["exportContacts"]?.toBooleanStrict() ?: false) }
             row.child("placement")?.let { p -> poses[id] = Placement(p.d("x",-2e7,2e7),p.d("y",-2e7,2e7),p.d("turn",-72000.0,72000.0)) }
             row.child("input")?.let { item ->
                 require(item["kind"] in Scene.LAYER_TAGS)

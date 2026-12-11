@@ -3284,4 +3284,11 @@
     <string name="physics_no_gravity">Tanpa gravitasi</string>
     <string name="physics_tension">Tegangan pengikut</string>
     <string name="physics_anchor">Jangkar pengikut</string>
+    <string name="physics_triggered">Dipicu sensor</string>
+    <string name="physics_trigger_sensor">Sensor pemicu</string>
+    <string name="physics_sensor_missing">Pilih sensor yang berpartisipasi</string>
+    <string name="physics_source_missing">Tambahkan minimal dua bingkai kunci posisi atau rotasi</string>
+    <string name="physics_export_contacts">Ekspor trek kontak</string>
+    <string name="physics_contact_begin">Kontak dimulai</string>
+    <string name="physics_contact_end">Kontak berakhir</string>
 </resources>

@@ -3499,4 +3499,11 @@
     <string name="physics_no_gravity">دون جاذبية</string>
     <string name="physics_tension">شد التتبّع</string>
     <string name="physics_anchor">مرساة التتبّع</string>
+    <string name="physics_triggered">مُشغَّل</string>
+    <string name="physics_trigger_sensor">مستشعر التشغيل</string>
+    <string name="physics_sensor_missing">اختر مستشعرًا مشاركًا</string>
+    <string name="physics_source_missing">أضف إطارين مفتاحيين على الأقل للموضع أو الدوران</string>
+    <string name="physics_export_contacts">تصدير مسار التلامس</string>
+    <string name="physics_contact_begin">بداية التلامس</string>
+    <string name="physics_contact_end">نهاية التلامس</string>
 </resources>

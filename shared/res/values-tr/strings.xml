@@ -3327,4 +3327,11 @@
     <string name="physics_no_gravity">Yerçekimsiz</string>
     <string name="physics_tension">Takip gerilimi</string>
     <string name="physics_anchor">Takip çapası</string>
+    <string name="physics_triggered">Tetiklenen</string>
+    <string name="physics_trigger_sensor">Tetikleyici sensör</string>
+    <string name="physics_sensor_missing">Simülasyona katılan bir sensör seçin</string>
+    <string name="physics_source_missing">En az iki konum veya dönüş anahtar karesi ekleyin</string>
+    <string name="physics_export_contacts">Temas izini dışa aktar</string>
+    <string name="physics_contact_begin">Temas başladı</string>
+    <string name="physics_contact_end">Temas bitti</string>
 </resources>

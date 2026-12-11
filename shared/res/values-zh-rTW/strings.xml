@@ -3284,4 +3284,11 @@
     <string name="physics_no_gravity">無重力</string>
     <string name="physics_tension">跟隨強度</string>
     <string name="physics_anchor">跟隨錨點</string>
+    <string name="physics_triggered">觸發播放</string>
+    <string name="physics_trigger_sensor">觸發感應器</string>
+    <string name="physics_sensor_missing">請選擇參與模擬的感應器</string>
+    <string name="physics_source_missing">請新增至少兩個位置或旋轉關鍵影格</string>
+    <string name="physics_export_contacts">匯出接觸軌道</string>
+    <string name="physics_contact_begin">開始接觸</string>
+    <string name="physics_contact_end">結束接觸</string>
 </resources>

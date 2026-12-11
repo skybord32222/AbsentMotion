@@ -16,7 +16,7 @@ internal enum class PhysicsShape { Box, Circle, Mesh }
 
 internal data class PhysicsBody(
     val id: Long, val shape: PhysicsShape, val width: Double, val height: Double,
-    val x: Double, val y: Double, val angle: Double, val first: Int, val last: Int, val fixed: Boolean, val settings: BodySettings = BodySettings(), val mesh: PhysicsMesh? = null, val frozen: Boolean = false, val source: ((Double) -> PhysicsPose)? = null, val lastSourceKey: Int = first,
+    val x: Double, val y: Double, val angle: Double, val first: Int, val last: Int, val fixed: Boolean, val settings: BodySettings = BodySettings(), val mesh: PhysicsMesh? = null, val frozen: Boolean = false, val source: ((Double) -> PhysicsPose)? = null, val lastSourceKey: Int = first, val authoredFrames: List<Int> = emptyList(),
 )
 
 internal data class PhysicsPose(val x: Double, val y: Double, val angle: Double)
@@ -62,6 +62,17 @@ internal fun simulatePhysics(
     val sorted = bodies.sortedBy { it.id }
     val specs=sorted.associateBy { it.id }
     val sleeping=mutableSetOf<Long>()
+    val triggers=mutableMapOf<Long,TriggerPlayback>()
+    val pendingTriggers=linkedSetOf<Long>()
+    val followers=bodies.filter { !it.fixed && it.settings.behavior==BodyBehavior.Triggered }.groupBy { it.settings.triggerSensor }
+    for ((sensor,users) in followers) {
+        val trigger=bodies.find { it.id == sensor }
+        if(trigger == null || trigger.settings.mode!=CollisionMode.Sensor) throw PhysicsTriggerProblem(users.first().id,false)
+        users.forEach {
+            if(it.id==trigger.id || maxOf(first,it.first,trigger.first)>minOf(last,it.last,trigger.last)) throw PhysicsTriggerProblem(it.id,false)
+            if(it.authoredFrames.size<2 || it.source==null) throw PhysicsTriggerProblem(it.id,true)
+        }
+    }
     val kinematic=mutableSetOf<Long>()
     fun releaseAt(spec: PhysicsBody):Double = when(spec.settings.handoff) {
         Handoff.Never -> Double.POSITIVE_INFINITY
@@ -101,7 +112,7 @@ internal fun simulatePhysics(
     }
     val fixedPairs = mutableSetOf<ContactPair>()
     fun contacts(frame: Int, added: List<Body> = emptyList()) {
-        if (onContact == null && sleeping.isEmpty()) return
+        if (onContact == null && sleeping.isEmpty() && triggers.isEmpty()) return
         val now = linkedSetOf<ContactPair>()
         fun addPair(pair: ContactPair) {
             now += pair
@@ -158,7 +169,13 @@ internal fun simulatePhysics(
         }
         val order = compareBy<ContactPair>({ it.body }, { it.partner }, { it.boundary?.ordinal })
         for (pair in (touching - now).sortedWith(order)) onContact?.invoke(PhysicsContact(frame, pair, false))
-        for (pair in (now - touching).sortedWith(order)) onContact?.invoke(PhysicsContact(frame, pair, true))
+        for (pair in (now - touching).sortedWith(order)) {
+            onContact?.invoke(PhysicsContact(frame, pair, true))
+            for(sensor in listOfNotNull(pair.body,pair.partner)) followers[sensor]?.forEach { follower ->
+                checkedVisit()
+                if(follower.id in triggers) pendingTriggers+=follower.id
+            }
+        }
         touching = now
     }
     fun updateAngles() {
@@ -179,7 +196,11 @@ internal fun simulatePhysics(
             for((id,body) in active) {
                 checkedVisit()
                 val spec=specs.getValue(id);val opt=spec.settings
-                if(id in kinematic) {
+                val playback = triggers[id]
+                if(playback!=null) {
+                    val a=playback.pose(t);val b=playback.pose(after)
+                    speed(body,a,b,step);prescribed[id]=b
+                } else if(id in kinematic) {
                     if(t>=releaseAt(spec)-1e-9) {
                         kinematic.remove(id);dynamic(body,spec);inherit(body,spec,t)
                     } else {
@@ -216,7 +237,7 @@ internal fun simulatePhysics(
         for (spec in expired) {
             val removed = active.remove(spec.id)!!
             world.removeBody(removed)
-            ids.remove(removed);sleeping.remove(spec.id);kinematic.remove(spec.id)
+            triggers.remove(spec.id);ids.remove(removed);sleeping.remove(spec.id);kinematic.remove(spec.id)
 
             angles.remove(spec.id)
             previous.remove(spec.id)
@@ -263,6 +284,14 @@ internal fun simulatePhysics(
             }
             if(!spec.fixed) {
                 when(spec.settings.behavior) {
+                    BodyBehavior.Triggered -> {
+                        val keys=spec.authoredFrames
+                        val player=TriggerPlayback(spec.settings.triggerPolicy,keys.first().toDouble(),keys[keys.lastIndex-1].toDouble(),keys.last().toDouble(),checkNotNull(spec.source))
+                        triggers[spec.id]=player
+                        val initial=player.pose(frame.toDouble())
+                        body.transform.setRotation(Math.toRadians(initial.angle));body.transform.setTranslation(initial.x/metre,initial.y/metre)
+                        body.setMass(MassType.INFINITE);body.gravityScale=0.0;body.setLinearVelocity(0.0,0.0);body.angularVelocity=0.0
+                    }
                     BodyBehavior.Kinematic -> {
                         val start=target(spec,frame.toDouble())
                         body.transform.setRotation(Math.toRadians(start.angle));body.transform.setTranslation(start.x/metre,start.y/metre)
@@ -283,9 +312,18 @@ internal fun simulatePhysics(
             active[spec.id] = body
             added += body
             previous[spec.id] = body.transform.rotationAngle
-            angles[spec.id] = if(!spec.fixed && spec.settings.behavior==BodyBehavior.Kinematic) target(spec,frame.toDouble()).angle else spec.angle
+            angles[spec.id] = if(!spec.fixed && spec.settings.behavior==BodyBehavior.Kinematic) target(spec,frame.toDouble()).angle else triggers[spec.id]?.pose(frame.toDouble())?.angle ?: spec.angle
         }
         if (expired.isNotEmpty() || added.isNotEmpty()) contacts(frame, added)
+        for(id in pendingTriggers) {
+            checkedVisit()
+            val player=triggers[id] ?: continue
+            player.begin(frame.toDouble())
+            val body=active.getValue(id);val q=player.pose(frame.toDouble())
+            body.transform.setRotation(Math.toRadians(q.angle));body.transform.setTranslation(q.x/metre,q.y/metre)
+            previous[id]=body.transform.rotationAngle;angles[id]=q.angle
+        }
+        pendingTriggers.clear()
         onFrame(frame, active.mapValues { (id, body) ->
             val x = body.transform.translationX * metre
             val y = body.transform.translationY * metre

@@ -3284,4 +3284,11 @@
     <string name="physics_no_gravity">Không trọng lực</string>
     <string name="physics_tension">Độ căng bám theo</string>
     <string name="physics_anchor">Điểm neo bám theo</string>
+    <string name="physics_triggered">Kích hoạt bằng cảm biến</string>
+    <string name="physics_trigger_sensor">Cảm biến kích hoạt</string>
+    <string name="physics_sensor_missing">Chọn một cảm biến tham gia</string>
+    <string name="physics_source_missing">Thêm ít nhất hai khung hình chính cho vị trí hoặc góc xoay</string>
+    <string name="physics_export_contacts">Xuất rãnh tiếp xúc</string>
+    <string name="physics_contact_begin">Bắt đầu tiếp xúc</string>
+    <string name="physics_contact_end">Kết thúc tiếp xúc</string>
 </resources>
