@@ -75,7 +75,7 @@ fun main(args: Array<String>) {
     app.absentmotion.Tier.hashCode()
     app.absentmotion.desk.DeskWrap.install()
     application {
-        val prefs = remember { Preferences.userNodeForPackage(DesktopPlatform::class.java) }
+        val prefs = remember { app.absentmotion.desk.DeskOs.preferenceNode(DesktopPlatform::class.java) }
         val placed = remember {
             val saved = if (prefs.getInt("windowWidth", 0) > 0) java.awt.Rectangle(prefs.getInt("windowX", 0), prefs.getInt("windowY", 0), prefs.getInt("windowWidth", 0), prefs.getInt("windowHeight", 0)) else null
             val (screens, primary) = DeskWindow.screens()

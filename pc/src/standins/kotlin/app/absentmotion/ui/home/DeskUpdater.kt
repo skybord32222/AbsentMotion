@@ -74,6 +74,7 @@ internal object Updater {
     }
 
     fun start(context: Context, release: Release) {
+        if(app.absentmotion.desk.DeskOs.physicsCandidate) return
         val apk = release.apk ?: return
         hidden = false
         if (job?.isActive == true) return

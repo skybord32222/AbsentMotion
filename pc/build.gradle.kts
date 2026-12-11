@@ -129,6 +129,7 @@ compose.desktop {
             packageVersion = rootDir.resolve("../version.properties").readLines().first { it.startsWith("versionName=") }.substringAfter('=').trim()
             jvmArgs += gcFlags + "-Dapple.awt.application.name=AbsentMotion"
             if (isMac && macArch == null) jvmArgs += "-XX:SharedArchiveFile=\$APPDIR/app.jsa"
+            if (isWindows && project.findProperty("physicsCandidate")=="true") jvmArgs += "-Dam.physicsCandidate=true"
             if (isWindows) jvmArgs += listOf("-XX:SharedArchiveFile=$appArchive", "-XX:+AutoCreateSharedArchive", "-XX:+VerifySharedSpaces", "-Dam.cdsArchive=$appArchive")
             modules("jdk.localedata", "jdk.management")
             macOS {

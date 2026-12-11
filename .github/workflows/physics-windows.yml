@@ -1,0 +1,25 @@
+name: Physics Windows candidate
+on:
+  push:
+    tags: ['physics-candidate-*']
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 330
+    env:
+      DEPOT_TOOLS_WIN_TOOLCHAIN: '0'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          submodules: recursive
+      - name: Build and smoke-test isolated portable candidate
+        shell: pwsh
+        run: ./windows/physics-candidate.ps1
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: physics-windows-x64-unsigned
+          path: physics-windows-x64.zip
+          if-no-files-found: error

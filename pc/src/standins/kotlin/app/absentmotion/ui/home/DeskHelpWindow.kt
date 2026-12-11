@@ -35,7 +35,7 @@ fun HelpScreen(page: String = "index.html", onClose: () -> Unit) {
         HelpWindowOwner.close = onClose
         onDispose { if (HelpWindowOwner.token === token) { HelpWindowOwner.token = null; HelpWindowOwner.close = null } }
     }
-    val prefs = remember { Preferences.userNodeForPackage(HelpWindowOwner::class.java) }
+    val prefs = remember { app.absentmotion.desk.DeskOs.preferenceNode(HelpWindowOwner::class.java) }
     val width = remember { prefs.getInt("helpWidth", 720).coerceIn(420, 3000) }
     val height = remember { prefs.getInt("helpHeight", 820).coerceIn(320, 3000) }
     val x = remember { prefs.getInt("helpX", Int.MIN_VALUE) }

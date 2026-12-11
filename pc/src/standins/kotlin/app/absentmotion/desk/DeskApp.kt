@@ -543,7 +543,7 @@ private fun DeskContent(app: DeskAppState, scale: Float) {
             { picked()?.let { MediaPicks.addSounds(it) } },
         ) { app.editor?.projectId }
     }
-    LaunchedEffect(Unit) { if (app.settings.autoUpdateCheck) Updates.atStart(app.context, app.settings) }
+    LaunchedEffect(Unit) { if (!DeskOs.physicsCandidate && app.settings.autoUpdateCheck) Updates.atStart(app.context, app.settings) }
     PackUpdateAlert(app.settings) { app.engine }
     LaunchedEffect(Unit) { app.startup() }
     LaunchedEffect(Unit) {

@@ -36,9 +36,13 @@ object DeskOs {
         gnome = process.inputStream.bufferedReader().use { it.readText() }.contains("dark")
         return gnome
     }
+    val physicsCandidate: Boolean get() = windows && java.lang.Boolean.getBoolean("am.physicsCandidate")
+    fun preferenceNode(owner:Class<*>):java.util.prefs.Preferences =
+        if(physicsCandidate) java.util.prefs.Preferences.userRoot().node("app/absentmotion/physics-candidate/"+owner.simpleName)
+        else java.util.prefs.Preferences.userNodeForPackage(owner)
     val dataDir: File get() = when {
         mac -> home.resolve("Library/Application Support/AbsentMotion")
-        windows -> File(System.getenv("APPDATA") ?: home.path).resolve("AbsentMotion")
+        windows -> File(System.getenv("APPDATA") ?: home.path).resolve(if(physicsCandidate) "AbsentMotion-Physics-Test" else "AbsentMotion")
         else -> File(System.getenv("XDG_DATA_HOME")?.takeIf { it.isNotBlank() } ?: home.resolve(".local/share").path).resolve("absentmotion")
     }
     val nativeName = when { mac -> "libamdesktop.dylib"; windows -> "amdesktop.dll"; else -> "libamdesktop.so" }
