@@ -3408,4 +3408,7 @@
     <string name="physics_move_key">Mover chave para quadro</string>
     <string name="physics_seed">Semente aleatória</string>
     <string name="physics_preset_refs">As referências à cena foram removidas. Selecione um sensor ou destino válido antes de ativar.</string>
+    <string name="physics_bodies">Corpos</string>
+    <string name="physics_properties">Propriedades</string>
+    <string name="physics_randomize">Aleatorizar</string>
 </resources>

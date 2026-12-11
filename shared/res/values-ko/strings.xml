@@ -3322,4 +3322,7 @@
     <string name="physics_move_key">키를 프레임으로 이동</string>
     <string name="physics_seed">난수 시드</string>
     <string name="physics_preset_refs">장면 참조를 제거했습니다. 활성화하기 전에 센서나 목적지를 선택하세요.</string>
+    <string name="physics_bodies">바디</string>
+    <string name="physics_properties">속성</string>
+    <string name="physics_randomize">무작위 설정</string>
 </resources>

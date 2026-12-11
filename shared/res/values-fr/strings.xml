@@ -3408,4 +3408,7 @@
     <string name="physics_move_key">Déplacer la clé vers l’image</string>
     <string name="physics_seed">Graine aléatoire</string>
     <string name="physics_preset_refs">Les références à la scène ont été retirées. Choisissez un capteur ou une destination valide avant activation.</string>
+    <string name="physics_bodies">Corps</string>
+    <string name="physics_properties">Propriétés</string>
+    <string name="physics_randomize">Valeurs aléatoires</string>
 </resources>

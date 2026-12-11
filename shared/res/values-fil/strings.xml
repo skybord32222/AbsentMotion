@@ -3365,4 +3365,7 @@
     <string name="physics_move_key">Ilipat ang key sa frame</string>
     <string name="physics_seed">Random seed</string>
     <string name="physics_preset_refs">Inalis ang mga sanggunian ng eksena. Pumili ng sensor o destinasyon bago paganahin.</string>
+    <string name="physics_bodies">Mga bagay</string>
+    <string name="physics_properties">Mga katangian</string>
+    <string name="physics_randomize">Gawing random</string>
 </resources>

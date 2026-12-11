@@ -3322,4 +3322,7 @@
     <string name="physics_move_key">Pindah kunci ke bingkai</string>
     <string name="physics_seed">Benih acak</string>
     <string name="physics_preset_refs">Referensi adegan dihapus. Pilih sensor atau tujuan valid sebelum mengaktifkan.</string>
+    <string name="physics_bodies">Benda</string>
+    <string name="physics_properties">Properti</string>
+    <string name="physics_randomize">Acak</string>
 </resources>

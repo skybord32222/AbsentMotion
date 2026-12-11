@@ -28,6 +28,8 @@ internal enum class Overlay { Outline, Centre, Names, Velocity, World, Mesh, Por
 
 internal val bodyPalette = listOf(Color(0xff53d7ad), Color(0xffe4a44e), Color(0xff65ace8), Color(0xffe283a7), Color(0xffb49bed), Color(0xffa8b5c8))
 
+internal fun WorkspaceSetup.previewColour(id:Long,fixed:Boolean): Color = bodyPalette[colours[id] ?: if(fixed) bodyPalette.lastIndex else Math.floorMod(id,(bodyPalette.size-1).toLong()).toInt()]
+
 @Composable
 internal fun PhysicsPreviewCanvas(
     modifier: Modifier, setup: WorkspaceSetup, bodies: List<PhysicsBody>, poses: Map<Long, PhysicsPose>?,
@@ -134,8 +136,7 @@ internal fun PhysicsPreviewCanvas(
             val p = pose(body) ?: continue
             val centre = point(p.x,p.y)
             val w = body.width.toFloat()*scale; val h = body.height.toFloat()*scale
-            val ix = setup.colours[body.id] ?: if (body.fixed) bodyPalette.lastIndex else Math.floorMod(body.id, (bodyPalette.size-1).toLong()).toInt()
-            val color = bodyPalette[ix]
+            val color = setup.previewColour(body.id,body.fixed)
             val outline = Overlay.Outline in overlays || selected == body.id
             val line = if (selected == body.id) Color.White else Color.Black
             if(body.shape == PhysicsShape.Mesh && body.mesh!=null) rotate(p.angle.toFloat(),centre) {

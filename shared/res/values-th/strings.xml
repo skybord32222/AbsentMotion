@@ -3322,4 +3322,7 @@
     <string name="physics_move_key">ย้ายคีย์ไปยังเฟรม</string>
     <string name="physics_seed">ค่าเริ่มต้นการสุ่ม</string>
     <string name="physics_preset_refs">ลบการอ้างอิงฉากแล้ว โปรดเลือกเซ็นเซอร์หรือปลายทางก่อนเปิดใช้</string>
+    <string name="physics_bodies">วัตถุ</string>
+    <string name="physics_properties">คุณสมบัติ</string>
+    <string name="physics_randomize">สุ่มค่า</string>
 </resources>

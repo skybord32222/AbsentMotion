@@ -3365,4 +3365,7 @@
     <string name="physics_move_key">कीफ़्रेम को फ़्रेम पर ले जाएँ</string>
     <string name="physics_seed">यादृच्छिक सीड</string>
     <string name="physics_preset_refs">दृश्य संदर्भ हटाए गए। सक्रिय करने से पहले मान्य सेंसर या गंतव्य चुनें।</string>
+    <string name="physics_bodies">पिंड</string>
+    <string name="physics_properties">गुण</string>
+    <string name="physics_randomize">यादृच्छिक करें</string>
 </resources>

@@ -3537,4 +3537,7 @@
     <string name="physics_move_key">نقل المفتاح إلى الإطار</string>
     <string name="physics_seed">بذرة العشوائية</string>
     <string name="physics_preset_refs">أزيلت مراجع المشهد. اختر مستشعرًا أو وجهة صالحة قبل التفعيل.</string>
+    <string name="physics_bodies">الأجسام</string>
+    <string name="physics_properties">الخصائص</string>
+    <string name="physics_randomize">توزيع عشوائي</string>
 </resources>

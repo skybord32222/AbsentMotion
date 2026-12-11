@@ -3399,4 +3399,7 @@
     <string name="physics_move_key">Move key to frame</string>
     <string name="physics_seed">Random seed</string>
     <string name="physics_preset_refs">Scene-specific references were removed. Select a valid sensor or destination before enabling the behavior.</string>
+    <string name="physics_bodies">Bodies</string>
+    <string name="physics_properties">Properties</string>
+    <string name="physics_randomize">Randomize</string>
 </resources>

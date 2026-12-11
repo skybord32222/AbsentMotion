@@ -3322,4 +3322,7 @@
     <string name="physics_move_key">キーの移動先フレーム</string>
     <string name="physics_seed">乱数シード</string>
     <string name="physics_preset_refs">シーン固有の参照を削除しました。有効にする前にセンサーまたは移動先を選んでください。</string>
+    <string name="physics_bodies">ボディ</string>
+    <string name="physics_properties">プロパティ</string>
+    <string name="physics_randomize">ランダム化</string>
 </resources>

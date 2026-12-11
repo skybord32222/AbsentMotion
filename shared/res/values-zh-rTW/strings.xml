@@ -3322,4 +3322,7 @@
     <string name="physics_move_key">將關鍵影格移至</string>
     <string name="physics_seed">隨機種子</string>
     <string name="physics_preset_refs">已移除場景專屬參照。啟用前請重新選擇有效的感應器或目標。</string>
+    <string name="physics_bodies">物體</string>
+    <string name="physics_properties">屬性</string>
+    <string name="physics_randomize">隨機化</string>
 </resources>

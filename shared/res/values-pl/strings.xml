@@ -3451,4 +3451,7 @@
     <string name="physics_move_key">Przenieś klucz do klatki</string>
     <string name="physics_seed">Ziarno losowe</string>
     <string name="physics_preset_refs">Usunięto odwołania do sceny. Przed włączeniem wybierz czujnik lub cel.</string>
+    <string name="physics_bodies">Ciała</string>
+    <string name="physics_properties">Właściwości</string>
+    <string name="physics_randomize">Losuj</string>
 </resources>

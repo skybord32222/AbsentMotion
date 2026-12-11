@@ -3365,4 +3365,7 @@
     <string name="physics_move_key">Sleutel naar frame verplaatsen</string>
     <string name="physics_seed">Startwaarde voor toeval</string>
     <string name="physics_preset_refs">Sceneverwijzingen verwijderd. Kies een geldige sensor of bestemming voordat je activeert.</string>
+    <string name="physics_bodies">Objecten</string>
+    <string name="physics_properties">Eigenschappen</string>
+    <string name="physics_randomize">Willekeurige waarden</string>
 </resources>

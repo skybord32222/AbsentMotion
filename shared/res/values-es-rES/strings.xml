@@ -3408,4 +3408,7 @@
     <string name="physics_move_key">Mover clave al fotograma</string>
     <string name="physics_seed">Semilla aleatoria</string>
     <string name="physics_preset_refs">Se quitaron las referencias de escena. Elige un sensor o destino válido antes de activar la función.</string>
+    <string name="physics_bodies">Cuerpos</string>
+    <string name="physics_properties">Propiedades</string>
+    <string name="physics_randomize">Aleatorizar</string>
 </resources>

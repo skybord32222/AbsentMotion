@@ -3322,4 +3322,7 @@
     <string name="physics_move_key">Pindah kunci ke bingkai</string>
     <string name="physics_seed">Benih rawak</string>
     <string name="physics_preset_refs">Rujukan adegan dibuang. Pilih penderia atau destinasi sebelum mengaktifkan.</string>
+    <string name="physics_bodies">Jasad</string>
+    <string name="physics_properties">Sifat</string>
+    <string name="physics_randomize">Rawakkan</string>
 </resources>

@@ -3365,4 +3365,7 @@
     <string name="physics_move_key">ফ্রেমে কী সরান</string>
     <string name="physics_seed">র‍্যান্ডম সিড</string>
     <string name="physics_preset_refs">দৃশ্যনির্ভর সংযোগ সরানো হয়েছে। সক্রিয় করার আগে সেন্সর বা গন্তব্য বেছে নিন।</string>
+    <string name="physics_bodies">বস্তু</string>
+    <string name="physics_properties">বৈশিষ্ট্য</string>
+    <string name="physics_randomize">এলোমেলো করুন</string>
 </resources>

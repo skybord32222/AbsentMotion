@@ -3365,4 +3365,7 @@
     <string name="physics_move_key">Anahtarı kareye taşı</string>
     <string name="physics_seed">Rastgelelik tohumu</string>
     <string name="physics_preset_refs">Sahne başvuruları kaldırıldı. Etkinleştirmeden önce sensör veya hedef seçin.</string>
+    <string name="physics_bodies">Cisimler</string>
+    <string name="physics_properties">Özellikler</string>
+    <string name="physics_randomize">Rastgele değerler</string>
 </resources>

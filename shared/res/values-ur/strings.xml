@@ -3365,4 +3365,7 @@
     <string name="physics_move_key">کلید کو فریم پر منتقل کریں</string>
     <string name="physics_seed">بے ترتیب بیج</string>
     <string name="physics_preset_refs">منظر کے حوالے ہٹا دیے گئے۔ فعال کرنے سے پہلے سینسر یا منزل منتخب کریں۔</string>
+    <string name="physics_bodies">اجسام</string>
+    <string name="physics_properties">خصوصیات</string>
+    <string name="physics_randomize">بے ترتیب کریں</string>
 </resources>

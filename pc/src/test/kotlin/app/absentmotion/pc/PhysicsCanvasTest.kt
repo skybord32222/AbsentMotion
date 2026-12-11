@@ -17,6 +17,20 @@ import org.junit.Test
 
 @OptIn(ExperimentalTestApi::class)
 class PhysicsCanvasTest {
+    @Test fun compactTabsKeepPreviewSizeAndDoNotRemountSessionState() = runComposeUiTest {
+        var pane by mutableStateOf(PhysicsPane.Bodies)
+        setContent {
+            PhysicsPanes(Modifier.size(320.dp,420.dp),pane,{pane=it},
+                { Box(it.testTag("preview")) },{ Box(it.testTag("list")) },{ m,w -> Box(m.testTag(if(w) "world" else "props")) })
+        }
+        val original=onNodeWithTag("preview").fetchSemanticsNode().boundsInRoot
+        onNodeWithTag("list").assertExists()
+        onNodeWithTag("physics-tab-Properties").performClick();onNodeWithTag("props").assertExists()
+        onNodeWithTag("physics-tab-World").performClick();onNodeWithTag("world").assertExists()
+        onNodeWithTag("physics-tab-Bodies").performClick();onNodeWithTag("list").assertExists()
+        assertEquals(original,onNodeWithTag("preview").fetchSemanticsNode().boundsInRoot)
+    }
+
     @Test fun progressAndContactChangesKeepThePreviewBoundsFixed() = runComposeUiTest {
         mainClock.autoAdvance=false
         var phase by mutableIntStateOf(0)

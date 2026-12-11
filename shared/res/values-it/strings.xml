@@ -3408,4 +3408,7 @@
     <string name="physics_move_key">Sposta chiave al fotogramma</string>
     <string name="physics_seed">Seme casuale</string>
     <string name="physics_preset_refs">Riferimenti di scena rimossi. Scegli un sensore o una destinazione valida prima di attivare.</string>
+    <string name="physics_bodies">Corpi</string>
+    <string name="physics_properties">Proprietà</string>
+    <string name="physics_randomize">Valori casuali</string>
 </resources>

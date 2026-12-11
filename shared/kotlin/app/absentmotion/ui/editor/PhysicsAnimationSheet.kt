@@ -17,7 +17,7 @@ import app.absentmotion.physics.*
 import app.absentmotion.platform.sheetDialogProperties
 import kotlinx.coroutines.*
 
-private fun PhysicsProperty.label()=when(this) {
+internal fun PhysicsProperty.label()=when(this) {
     PhysicsProperty.Density->R.string.physics_density;PhysicsProperty.Friction->R.string.physics_friction;PhysicsProperty.Bounce->R.string.motion_bounce
     PhysicsProperty.LinearDrag->R.string.physics_linear_damping;PhysicsProperty.AngularDrag->R.string.physics_angular_damping;PhysicsProperty.BodyGravity->R.string.physics_gravity_scale
     PhysicsProperty.Tension->R.string.physics_tension;PhysicsProperty.Damping->R.string.bone_damping;PhysicsProperty.MagneticStrength->R.string.physics_field_strength
@@ -31,11 +31,11 @@ private fun PhysicsProperty.label()=when(this) {
 @Composable
 internal fun PhysicsAnimationSheet(
     setup:WorkspaceSetup,names:Map<Long,String>,focus:Long?,initial:Int,range:IntRange,store:PhysicsPresetStore,
-    configure:(WorkspaceSetup)->Unit,close:(Int)->Unit,
+    configure:(WorkspaceSetup)->Unit,variationOnly:Boolean=false,close:(Int)->Unit,
 ) {
     val ids=setup.enabled.keys.intersect(names.keys)
     var selection by remember { mutableStateOf(focus?.takeIf { it in ids }?.let(::setOf) ?: emptySet()) }
-    var world by remember { mutableStateOf(selection.isEmpty()) }
+    var world by remember { mutableStateOf(!variationOnly && selection.isEmpty()) }
     var property by remember(world) { mutableStateOf(if(world) PhysicsProperty.Gravity else PhysicsProperty.Density) }
     var frameText by remember { mutableStateOf(initial.toString()) }
     val f=frameText.toIntOrNull()?.takeIf { it in range }
@@ -90,9 +90,9 @@ internal fun PhysicsAnimationSheet(
     fun pasteWorld(w:WorldSettings)=configure(setup.copy(world=w.copy(width=setup.world.width,height=setup.world.height)))
     Dialog(onDismissRequest={close(now)},properties=sheetDialogProperties()) {
         Surface(Modifier.fillMaxSize()) { Column(Modifier.systemBarsPadding().padding(12.dp)) {
-            Text(stringResource(R.string.physics_keys_batch),style=MaterialTheme.typography.titleLarge)
+            Text(stringResource(if(variationOnly) R.string.physics_randomize else R.string.physics_keys_batch),style=MaterialTheme.typography.titleLarge)
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
-                Row {
+                if(!variationOnly) Row {
                     FilterChip(world,{world=true},{Text(stringResource(R.string.physics_world))})
                     FilterChip(!world,{world=false},{Text(stringResource(R.string.physics_tool))})
                 }
@@ -109,9 +109,10 @@ internal fun PhysicsAnimationSheet(
                     }
                 }
                 Row(Modifier.horizontalScroll(rememberScrollState())) {
-                    for(p in PhysicsProperty.entries.filter { it.world==world }) FilterChip(p==property,{property=p},{Text(stringResource(p.label()))})
+                    for(p in PhysicsProperty.entries.filter { it.world==world && (!variationOnly || !it.discrete) }) FilterChip(p==property,{property=p},{Text(stringResource(p.label()))})
                 }
                 OutlinedTextField(frameText,{frameText=it},label={Text(stringResource(R.string.layer_tool_frame)+" ${range.first}–${range.last}")},singleLine=true,isError=f==null,modifier=Modifier.testTag("physics-key-frame"))
+                if(!variationOnly) {
                 if(common==null && values.isNotEmpty()) Text(stringResource(R.string.physics_mixed))
                 if(anyKeys) Text("◆ "+tracks.flatMap { it[property].orEmpty() }.map { it.frame }.distinct().sorted().joinToString(", ").take(240))
                 OutlinedTextField(valueText,{valueText=it},label={Text(stringResource(property.label())+" [${property.low}, ${property.high}]")},modifier=Modifier.testTag("physics-key-value"),singleLine=true,isError=valueText.isNotEmpty() && numeric==null)
@@ -139,10 +140,11 @@ internal fun PhysicsAnimationSheet(
                     OutlinedTextField(moving,{moving=it},label={Text(stringResource(R.string.physics_move_key))},singleLine=true)
                     TextButton(enabled=destination!=null && destination!=now && tracks.none { it[property].orEmpty().any { k->k.frame==destination } },onClick={editTracks { it.moveKey(property,now,destination!!) };frameText=destination.toString()}){Text(stringResource(R.string.physics_move_key))}
                 }
+                }
                 if(!world && !property.discrete) {
                     Row {
-                        OutlinedTextField(low,{low=it},label={Text("Min")},modifier=Modifier.weight(1f),singleLine=true)
-                        OutlinedTextField(high,{high=it},label={Text("Max")},modifier=Modifier.weight(1f),singleLine=true)
+                        OutlinedTextField(low,{low=it},label={Text("Min")},modifier=Modifier.weight(1f).testTag("physics-random-low"),singleLine=true)
+                        OutlinedTextField(high,{high=it},label={Text("Max")},modifier=Modifier.weight(1f).testTag("physics-random-high"),singleLine=true)
                     }
                     OutlinedTextField(seed,{seed=it},label={Text(stringResource(R.string.physics_seed))},singleLine=true)
                     val min=low.toDoubleOrNull();val max=high.toDoubleOrNull();val n=seed.toLongOrNull()
@@ -151,9 +153,10 @@ internal fun PhysicsAnimationSheet(
                     for((queued,bounds) in ranges.entries.sortedBy { it.key.ordinal }) TextButton(onClick={ranges=ranges-queued}) {
                         Text("− "+stringResource(queued.label())+": "+bounds.first+" … "+bounds.second)
                     }
-                    TextButton(enabled=selected.isNotEmpty() && f!=null && n!=null && (ranges.isNotEmpty() || valid && targets.isNotEmpty()),
+                    TextButton(modifier=Modifier.testTag("physics-random-apply"),enabled=selected.isNotEmpty() && f!=null && n!=null && (ranges.isNotEmpty() || valid && targets.isNotEmpty()),
                         onClick={val chosen=ranges.ifEmpty { mapOf(property to (min!! to max!!)) };configure(setup.varyMany(selected,chosen,n!!,now))}){Text(stringResource(R.string.preset_shuffle))}
                 }
+                if(!variationOnly) {
                 Text(stringResource(R.string.presets),style=MaterialTheme.typography.titleMedium)
                 Row {
                     TextButton(enabled=world || selected.size==1,onClick={if(world)worldClip=setup.world else clip=setup.properties[selected.single()] ?: BodySettings()}){Text(stringResource(R.string.desk_export_copy))}
@@ -169,6 +172,7 @@ internal fun PhysicsAnimationSheet(
                 for(p in presets.filter { (it.world!=null)==world }) Row {
                     TextButton(enabled=world || selected.isNotEmpty(),onClick={if(world)pasteWorld(p.world!!) else paste(p.body!!)}){Text(p.name)}
                     TextButton(enabled=!loading,onClick={persist {store.delete(p)}}){Text(stringResource(R.string.delete))}
+                }
                 }
                 if(notice!=0)Text(stringResource(notice))
             }

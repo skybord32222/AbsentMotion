@@ -11,12 +11,32 @@ import java.nio.file.Files
 
 @OptIn(ExperimentalTestApi::class)
 class PhysicsKeysUiTest {
+    @Test fun randomizerOpensDirectlyAndOnlyChangesSelectedBodies() = runComposeUiTest {
+        val dir=Files.createTempDirectory("physics-variation").toFile()
+        try {
+            val original=WorkspaceSetup(WorldSettings(),enabled=mapOf(5L to false,8L to false))
+            var setup by mutableStateOf(original)
+            val store=PhysicsPresetStore(dir.resolve("presets.xml"))
+            setContent { PhysicsAnimationSheet(setup,mapOf(5L to "Disk",8L to "Wall"),5L,0,0..20,store,{setup=it},variationOnly=true,close={}) }
+            onNodeWithTag("physics-key-value").assertDoesNotExist()
+            onNodeWithTag("physics-random-low").performScrollTo().performTextReplacement("4")
+            onNodeWithTag("physics-random-high").performScrollTo().performTextReplacement("2")
+            onNodeWithTag("physics-random-apply").assertIsNotEnabled()
+            onNodeWithTag("physics-random-high").performScrollTo().performTextReplacement("6")
+            onNodeWithTag("physics-random-apply").performScrollTo().performClick()
+            val result=setup
+            runOnIdle { assertTrue(5L in result.properties);assertFalse(8L in result.properties);setup=original }
+            onNodeWithTag("physics-random-apply").performScrollTo().performClick()
+            runOnIdle { assertEquals(result,setup) }
+        } finally { dir.deleteRecursively() }
+    }
+
     @Test fun editableKeyCreatesAnActualPropertyTrackFromTheSheet() = runComposeUiTest {
         val dir=Files.createTempDirectory("physics-sheet").toFile()
         try {
             var setup by mutableStateOf(WorkspaceSetup(WorldSettings(),enabled=mapOf(5L to false)))
             val store=PhysicsPresetStore(dir.resolve("presets.xml"))
-            setContent { PhysicsAnimationSheet(setup,mapOf(5L to "Disk"),5L,0,0..20,store,{setup=it},{}) }
+            setContent { PhysicsAnimationSheet(setup,mapOf(5L to "Disk"),5L,0,0..20,store,{setup=it},close={}) }
             onNodeWithTag("physics-key-frame").performScrollTo().performTextReplacement("6")
             onNodeWithTag("physics-key-value").performScrollTo().performTextReplacement("2.5")
             onNodeWithTag("physics-add-key").performScrollTo().performClick()

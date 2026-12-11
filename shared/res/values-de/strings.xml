@@ -3365,4 +3365,7 @@
     <string name="physics_move_key">Key auf Frame verschieben</string>
     <string name="physics_seed">Zufallsstartwert</string>
     <string name="physics_preset_refs">Szenenverweise entfernt. Vor dem Aktivieren einen gültigen Sensor oder ein Ziel wählen.</string>
+    <string name="physics_bodies">Körper</string>
+    <string name="physics_properties">Eigenschaften</string>
+    <string name="physics_randomize">Zufallswerte</string>
 </resources>

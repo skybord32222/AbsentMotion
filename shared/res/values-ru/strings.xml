@@ -3451,4 +3451,7 @@
     <string name="physics_move_key">Перенести ключ на кадр</string>
     <string name="physics_seed">Начальное число генератора</string>
     <string name="physics_preset_refs">Ссылки на сцену удалены. Перед включением выберите датчик или цель.</string>
+    <string name="physics_bodies">Тела</string>
+    <string name="physics_properties">Свойства</string>
+    <string name="physics_randomize">Случайные значения</string>
 </resources>

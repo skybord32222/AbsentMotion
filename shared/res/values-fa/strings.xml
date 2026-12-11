@@ -3365,4 +3365,7 @@
     <string name="physics_move_key">انتقال کلید به فریم</string>
     <string name="physics_seed">بذر تصادفی</string>
     <string name="physics_preset_refs">ارجاع‌های صحنه حذف شدند. پیش از فعال‌سازی، حسگر یا مقصد معتبر انتخاب کنید.</string>
+    <string name="physics_bodies">اجسام</string>
+    <string name="physics_properties">ویژگی‌ها</string>
+    <string name="physics_randomize">تصادفی‌سازی</string>
 </resources>
