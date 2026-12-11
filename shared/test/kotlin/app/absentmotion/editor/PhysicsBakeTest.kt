@@ -10,6 +10,23 @@ class PhysicsBakeTest {
         Layer(XmlNode("shape", mapOf("id" to "$id", "s" to shape, "startTime" to "0", "endTime" to "2999")))
             .withTransform("location", x, y, 17f).withProp("size", "vec2", w/2, h/2)
 
+    @Test fun nativeKinematicTrackKeepsItsOriginalEditableKeysWhenNeverReleased() {
+        val base = primitive(7, ".circle", 50f, 50f, 20f, 20f)
+        val keys = listOf(Keyframe(0f,"50,50,17"), Keyframe(1f,"110,75,17"))
+        val layer = base.withElement(PropRef.Location, base.element(PropRef.Location)!!.withKeyframes(keys))
+        val scene = Scene(Scene.create("Authored",400,400,30,0).node.with("totalTime","2999").copy(children=listOf(layer.node)))
+        val body = physicsBody(scene,layer,0,50,false,BodySettings(behavior=BodyBehavior.Kinematic,handoff=Handoff.Never))!!
+        assertTrue(body.lastSourceKey >= 80)
+        val samples = buildMap { simulatePhysics(listOf(body),0,50,scene.fps) { f,p -> put(f,p) } }
+        for ((f,p) in samples) {
+            val xy = layer.at(scene.frameTime(f),scene.fps).location
+            assertEquals(xy[0].toDouble(),p.getValue(7).x,0.001)
+            assertEquals(xy[1].toDouble(),p.getValue(7).y,0.001)
+        }
+        val changed = transferPhysicsBake(scene,bakePhysics(scene,samples,setOf(7)),setOf(7),0..50) {}
+        assertEquals(layer.element(PropRef.Location),changed.layer(7)!!.element(PropRef.Location))
+    }
+
     @Test fun ordinaryEditorTracksMatchCollisionPreviewAndUndoAsOneChange() {
         val originalBall = primitive(1, ".circle", 100f, 20f, 40f, 40f).withTransform("opacity", 0.3f)
         val ball = originalBall.withElement(PropRef.Location, originalBall.element(PropRef.Location)!!.with("loop", "repeat").with("loopPause", "0"))

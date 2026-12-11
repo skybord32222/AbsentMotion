@@ -3362,4 +3362,12 @@
     <string name="physics_detailed">Détaillé</string>
     <string name="physics_shape_fallback">Collision approximative</string>
     <string name="physics_shape_frozen">Forme figée à l’entrée</string>
+    <string name="physics_kinematic">Cinématique</string>
+    <string name="physics_dormant">Dormant</string>
+    <string name="physics_driven">Piloté par l’animation</string>
+    <string name="physics_last_key">Dernière image clé</string>
+    <string name="physics_never">Jamais</string>
+    <string name="physics_no_gravity">Sans gravité</string>
+    <string name="physics_tension">Tension du suivi</string>
+    <string name="physics_anchor">Ancrage du suivi</string>
 </resources>

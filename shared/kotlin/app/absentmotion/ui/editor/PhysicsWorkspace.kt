@@ -244,7 +244,7 @@ internal fun PhysicsWorkspace(state: EditorState, close: () -> Unit) {
             Row(Modifier.horizontalScroll(rememberScrollState())) {
                 for ((t, label) in listOf(PreviewTool.Pick to R.string.a11y_select_layer, PreviewTool.Pan to R.string.camera_move_pan,
                     PreviewTool.Move to R.string.a11y_tab_move, PreviewTool.Rotate to R.string.a11y_tab_rotate,
-                    PreviewTool.Launch to R.string.draw_pressure_speed, PreviewTool.Gravity to R.string.physics_gravity)) {
+                    PreviewTool.Launch to R.string.draw_pressure_speed, PreviewTool.Gravity to R.string.physics_gravity, PreviewTool.Anchor to R.string.physics_anchor)) {
                     FilterChip(selected = tool == t, enabled = !baking, onClick = { tool = t }, label = { Text(stringResource(label)) })
                 }
                 TextButton(onClick = { zoom = 1.0; pan = Offset.Zero }) { Text(stringResource(R.string.media_fill_fit)) }
@@ -297,7 +297,10 @@ internal fun PhysicsWorkspace(state: EditorState, close: () -> Unit) {
                                 false -> setup.copy(enabled = selected + (layer.id to true))
                                 true -> setup.copy(dead = dead + layer.id, enabled = selected - layer.id)
                             })
-                        }) { Text(stringResource(if (layer.id in dead) R.string.physics_dead else when(mode) { null -> R.string.audio_choice_off; false -> R.string.physics_dynamic; true -> R.string.physics_static })) }
+                        }) { Text(stringResource(if (layer.id in dead) R.string.physics_dead else when(mode) { null -> R.string.audio_choice_off; false -> when (bodySettings[layer.id]?.behavior) {
+                            BodyBehavior.Kinematic -> R.string.physics_kinematic; BodyBehavior.Dormant -> R.string.physics_dormant
+                            BodyBehavior.Driven -> R.string.physics_driven; else -> R.string.physics_dynamic
+                        }; true -> R.string.physics_static })) }
                     }
                 }
             }

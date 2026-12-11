@@ -41,7 +41,9 @@ internal fun PhysicsBody.hit(pose: PhysicsPose, x: Double, y: Double): Boolean {
     }
 }
 
-internal fun PhysicsBody.placed(p: Placement?) = if (p == null) this else copy(x = x + p.dx, y = y + p.dy, angle = angle + p.turn)
+internal fun PhysicsBody.placed(p: Placement?) = if (p == null) this else copy(x = x + p.dx, y = y + p.dy, angle = angle + p.turn, source=source?.let { original ->
+    { t -> original(t).let { it.copy(x=it.x+p.dx,y=it.y+p.dy,angle=it.angle+p.turn) } }
+})
 
 internal data class ViewTransform(val scale: Double, val left: Double, val top: Double) {
     fun toX(pixel: Double) = (pixel - left) / scale

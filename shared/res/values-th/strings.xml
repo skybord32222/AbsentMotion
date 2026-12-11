@@ -3276,4 +3276,12 @@
     <string name="physics_detailed">ละเอียด</string>
     <string name="physics_shape_fallback">รูปการชนโดยประมาณ</string>
     <string name="physics_shape_frozen">ตรึงรูปร่างเมื่อเริ่ม</string>
+    <string name="physics_kinematic">คิเนมาติก</string>
+    <string name="physics_dormant">หลับ</string>
+    <string name="physics_driven">ขับด้วยแอนิเมชัน</string>
+    <string name="physics_last_key">คีย์เฟรมสุดท้าย</string>
+    <string name="physics_never">ไม่เปลี่ยน</string>
+    <string name="physics_no_gravity">ไร้แรงโน้มถ่วง</string>
+    <string name="physics_tension">แรงตึงการติดตาม</string>
+    <string name="physics_anchor">จุดยึดติดตาม</string>
 </resources>

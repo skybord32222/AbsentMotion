@@ -3276,4 +3276,12 @@
     <string name="physics_detailed">詳細形狀</string>
     <string name="physics_shape_fallback">近似碰撞形狀</string>
     <string name="physics_shape_frozen">使用進場時的形狀</string>
+    <string name="physics_kinematic">運動學剛體</string>
+    <string name="physics_dormant">休眠剛體</string>
+    <string name="physics_driven">動畫驅動</string>
+    <string name="physics_last_key">最後一個關鍵影格</string>
+    <string name="physics_never">永不</string>
+    <string name="physics_no_gravity">無重力</string>
+    <string name="physics_tension">跟隨強度</string>
+    <string name="physics_anchor">跟隨錨點</string>
 </resources>

@@ -3319,4 +3319,12 @@
     <string name="physics_detailed">با جزئیات</string>
     <string name="physics_shape_fallback">برخوردگر تقریبی</string>
     <string name="physics_shape_frozen">شکل در زمان ورود ثابت است</string>
+    <string name="physics_kinematic">حرکتی</string>
+    <string name="physics_dormant">خفته</string>
+    <string name="physics_driven">هدایت با پویانمایی</string>
+    <string name="physics_last_key">آخرین فریم کلیدی</string>
+    <string name="physics_never">هرگز</string>
+    <string name="physics_no_gravity">بدون گرانش</string>
+    <string name="physics_tension">کشش دنبال‌کردن</string>
+    <string name="physics_anchor">لنگر دنبال‌کردن</string>
 </resources>

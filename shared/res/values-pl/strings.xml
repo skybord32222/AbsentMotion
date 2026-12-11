@@ -3405,4 +3405,12 @@
     <string name="physics_detailed">Szczegółowa</string>
     <string name="physics_shape_fallback">Przybliżona bryła kolizji</string>
     <string name="physics_shape_frozen">Kształt ustalony przy wejściu</string>
+    <string name="physics_kinematic">Kinematyczne</string>
+    <string name="physics_dormant">Uśpione</string>
+    <string name="physics_driven">Sterowane animacją</string>
+    <string name="physics_last_key">Ostatnia klatka kluczowa</string>
+    <string name="physics_never">Nigdy</string>
+    <string name="physics_no_gravity">Bez grawitacji</string>
+    <string name="physics_tension">Napięcie śledzenia</string>
+    <string name="physics_anchor">Kotwica śledzenia</string>
 </resources>

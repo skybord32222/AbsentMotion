@@ -3319,4 +3319,12 @@
     <string name="physics_detailed">Gedetailleerd</string>
     <string name="physics_shape_fallback">Benaderde botsingsvorm</string>
     <string name="physics_shape_frozen">Vorm bij aanvang vastgezet</string>
+    <string name="physics_kinematic">Kinematisch</string>
+    <string name="physics_dormant">Slapend</string>
+    <string name="physics_driven">Animatiegestuurd</string>
+    <string name="physics_last_key">Laatste sleutelframe</string>
+    <string name="physics_never">Nooit</string>
+    <string name="physics_no_gravity">Zonder zwaartekracht</string>
+    <string name="physics_tension">Volgspanning</string>
+    <string name="physics_anchor">Volganker</string>
 </resources>

@@ -3319,4 +3319,12 @@
     <string name="physics_detailed">বিস্তারিত</string>
     <string name="physics_shape_fallback">আনুমানিক সংঘর্ষ আকৃতি</string>
     <string name="physics_shape_frozen">প্রবেশের আকৃতি স্থির</string>
+    <string name="physics_kinematic">কাইনেম্যাটিক</string>
+    <string name="physics_dormant">সুপ্ত</string>
+    <string name="physics_driven">অ্যানিমেশন চালিত</string>
+    <string name="physics_last_key">শেষ কীফ্রেম</string>
+    <string name="physics_never">কখনো নয়</string>
+    <string name="physics_no_gravity">মাধ্যাকর্ষণহীন</string>
+    <string name="physics_tension">অনুসরণ টান</string>
+    <string name="physics_anchor">অনুসরণ নোঙর</string>
 </resources>

@@ -43,6 +43,11 @@ internal fun PhysicsSettingsSheet(
         NumberField(R.string.physics_linear_damping, "s⁻¹", b.linearDrag, 0.0, 100.0),
         NumberField(R.string.physics_angular_damping, "s⁻¹", b.angularDrag, 0.0, 100.0),
         NumberField(R.string.physics_gravity_scale, "×", b.gravityScale, -100.0, 100.0),
+        NumberField(R.string.layer_tool_frame, "", b.handoffFrame.toDouble(), 0.0, Int.MAX_VALUE.toDouble(), true),
+        NumberField(R.string.physics_tension, "s⁻¹", b.tension, 0.0, 60.0),
+        NumberField(R.string.bone_damping, "ζ", b.damping, 0.0, 4.0),
+        NumberField(R.string.physics_anchor, "X px", b.anchorX, -1e7, 1e7),
+        NumberField(R.string.physics_anchor, "Y px", b.anchorY, -1e7, 1e7),
     ) else listOf(
         NumberField(R.string.physics_gravity, "m/s²", w.gravity, 0.0, 1000.0),
         NumberField(R.string.track_direction, "°", w.direction, -36000.0, 36000.0),
@@ -57,6 +62,10 @@ internal fun PhysicsSettingsSheet(
     fun parsed(i: Int) = values[i].toDoubleOrNull()?.takeIf { d ->
         d.isFinite() && d in params[i].min..params[i].max && (!params[i].integer || d == d.toInt().toDouble())
     }
+    fun active(i: Int) = !isBody || i < 9 || (!fixed && when (i) {
+        9 -> b.behavior == BodyBehavior.Kinematic && b.handoff == Handoff.Frame
+        else -> b.behavior == BodyBehavior.Driven
+    })
     Dialog(onDismiss, sheetDialogProperties()) {
         Surface(Modifier.fillMaxSize()) {
             Column(Modifier.systemBarsPadding().padding(12.dp)) {
@@ -66,7 +75,22 @@ internal fun PhysicsSettingsSheet(
                     FilterChip(advanced, { advanced = true }, { Text(stringResource(R.string.settings_section_advanced)) })
                 }
                 Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
-                    for ((i,p) in params.withIndex()) if (advanced == (if (isBody) i >= 6 else i >= 3)) OutlinedTextField(
+                    if(isBody && !fixed && !advanced) {
+                        Column {
+                            for((mode,label) in listOf(BodyBehavior.Dynamic to R.string.physics_dynamic,BodyBehavior.Kinematic to R.string.physics_kinematic,
+                                BodyBehavior.Dormant to R.string.physics_dormant,BodyBehavior.Driven to R.string.physics_driven))
+                                FilterChip(b.behavior==mode,{ b=b.copy(behavior=mode) },{ Text(stringResource(label)) })
+                            if(b.behavior==BodyBehavior.Kinematic) for((handoff,label) in listOf(Handoff.LastKey to R.string.physics_last_key,
+                                Handoff.Frame to R.string.layer_tool_frame,Handoff.Never to R.string.physics_never))
+                                FilterChip(b.handoff==handoff,{b=b.copy(handoff=handoff)},{ Text(stringResource(label)) })
+                            if(b.behavior==BodyBehavior.Dormant) for((wait,label) in listOf(DormantWait.Fixed to R.string.physics_static,
+                                DormantWait.GravityFree to R.string.physics_no_gravity))
+                                FilterChip(b.wait==wait,{ b=b.copy(wait=wait) },{ Text(stringResource(label)) })
+                        }
+                    }
+                    for ((i,p) in params.withIndex()) if ((if (isBody && i>=9) !advanced && !fixed &&
+                        (if (i==9) b.behavior==BodyBehavior.Kinematic && b.handoff==Handoff.Frame else b.behavior==BodyBehavior.Driven)
+                        else advanced == (if (isBody) i >= 6 else i >= 3))) OutlinedTextField(
                         value = values[i], onValueChange = { raw -> values = values.toMutableList().also { it[i] = raw } },
                         label = { Text(listOf(stringResource(p.label), p.units).filter { it.isNotEmpty() }.joinToString(" · ")) },
                         singleLine = true, isError = parsed(i) == null, enabled = !isBody || !fixed || i in 1..2,
@@ -114,10 +138,10 @@ internal fun PhysicsSettingsSheet(
                         b = BodySettings(); w = WorldSettings(width = world.width, height = world.height)
                         values = defaults.map { it.value.toString() }
                     }) { Text(stringResource(R.string.desk_shortcuts_reset_all)) }
-                    TextButton(enabled = params.indices.all { parsed(it) != null }, onClick = {
-                        val n = params.indices.map { parsed(it) ?: return@TextButton }
+                    TextButton(enabled = params.indices.all { !active(it) || parsed(it) != null }, onClick = {
+                        val n = params.indices.map { if (active(it)) parsed(it) ?: return@TextButton else params[it].value }
                         if (isBody) save(b.copy(density=n[0], friction=n[1], bounce=n[2], speed=n[3], direction=n[4], spin=n[5],
-                            linearDrag=n[6], angularDrag=n[7], gravityScale=n[8]), world)
+                            linearDrag=n[6], angularDrag=n[7], gravityScale=n[8],handoffFrame=n[9].toInt(),tension=n[10],damping=n[11],anchorX=n[12],anchorY=n[13]), world)
                         else save(null, w.copy(gravity=n[0], direction=n[1], pixelsPerMetre=n[2], substeps=n[3].toInt(), divider=n[4], iterations=n[5].toInt()))
                     }) { Text(stringResource(R.string.apply)) }
                 }

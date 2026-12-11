@@ -1,6 +1,9 @@
 package app.absentmotion.physics
 
 internal enum class CollisionMode { Solid, Sensor, Disabled }
+internal enum class BodyBehavior { Dynamic, Kinematic, Dormant, Driven }
+internal enum class Handoff { LastKey, Frame, Never }
+internal enum class DormantWait { Fixed, GravityFree }
 internal enum class Boundary { Top, Bottom, Left, Right }
 
 internal data class BodySettings(
@@ -10,11 +13,15 @@ internal data class BodySettings(
     val gravityScale: Double = 1.0, val fixedRotation: Boolean = false,
     val mode: CollisionMode = CollisionMode.Solid, val group: Int = 0, val mask: Int = 31,
     val geometry: ColliderMode = ColliderMode.Detailed, val precision: Int = 2,
+    val behavior: BodyBehavior = BodyBehavior.Dynamic, val handoff: Handoff = Handoff.LastKey, val handoffFrame: Int = 0,
+    val wait: DormantWait = DormantWait.Fixed, val tension: Double = 8.0, val damping: Double = 1.0,
+    val anchorX: Double = 0.0,val anchorY: Double = 0.0,
 ) {
     init {
         require(density.isFinite() && density > 0.0)
         require(listOf(friction, bounce, speed, linearDrag, angularDrag).all { it.isFinite() && it >= 0.0 })
         require(listOf(direction, spin, gravityScale).all(Double::isFinite))
+        require(handoffFrame>=0 && tension.isFinite() && tension in 0.0..60.0 && damping.isFinite() && damping in 0.0..4.0 && validPhysicsPose(anchorX,false) && validPhysicsPose(anchorY,false))
         require(group in 0..4 && mask in 0..31 && precision in 1..4)
     }
 }

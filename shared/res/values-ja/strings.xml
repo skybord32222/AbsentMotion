@@ -3276,4 +3276,12 @@
     <string name="physics_detailed">詳細</string>
     <string name="physics_shape_fallback">近似コライダー</string>
     <string name="physics_shape_frozen">開始時の形状を固定</string>
+    <string name="physics_kinematic">キネマティック</string>
+    <string name="physics_dormant">休眠</string>
+    <string name="physics_driven">アニメーション追従</string>
+    <string name="physics_last_key">最後のキーフレーム</string>
+    <string name="physics_never">切り替えない</string>
+    <string name="physics_no_gravity">無重力</string>
+    <string name="physics_tension">追従の強さ</string>
+    <string name="physics_anchor">追従アンカー</string>
 </resources>

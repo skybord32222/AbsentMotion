@@ -3276,4 +3276,12 @@
     <string name="physics_detailed">Terperinci</string>
     <string name="physics_shape_fallback">Pelanggar anggaran</string>
     <string name="physics_shape_frozen">Bentuk tetap ketika masuk</string>
+    <string name="physics_kinematic">Kinematik</string>
+    <string name="physics_dormant">Dorman</string>
+    <string name="physics_driven">Dipandu animasi</string>
+    <string name="physics_last_key">Bingkai utama terakhir</string>
+    <string name="physics_never">Tidak sekali-kali</string>
+    <string name="physics_no_gravity">Tanpa graviti</string>
+    <string name="physics_tension">Ketegangan ikutan</string>
+    <string name="physics_anchor">Sauh ikutan</string>
 </resources>

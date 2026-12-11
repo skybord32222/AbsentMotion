@@ -3405,4 +3405,12 @@
     <string name="physics_detailed">Подробная</string>
     <string name="physics_shape_fallback">Приближённая форма</string>
     <string name="physics_shape_frozen">Форма зафиксирована при входе</string>
+    <string name="physics_kinematic">Кинематический</string>
+    <string name="physics_dormant">Спящий</string>
+    <string name="physics_driven">Следует анимации</string>
+    <string name="physics_last_key">Последний ключ</string>
+    <string name="physics_never">Никогда</string>
+    <string name="physics_no_gravity">Без гравитации</string>
+    <string name="physics_tension">Жёсткость слежения</string>
+    <string name="physics_anchor">Якорь слежения</string>
 </resources>

@@ -3491,4 +3491,12 @@
     <string name="physics_detailed">مفصّل</string>
     <string name="physics_shape_fallback">مصادم تقريبي</string>
     <string name="physics_shape_frozen">الشكل ثابت عند الدخول</string>
+    <string name="physics_kinematic">حركي</string>
+    <string name="physics_dormant">خامل</string>
+    <string name="physics_driven">تقوده الحركة</string>
+    <string name="physics_last_key">آخر إطار رئيسي</string>
+    <string name="physics_never">أبدًا</string>
+    <string name="physics_no_gravity">دون جاذبية</string>
+    <string name="physics_tension">شد التتبّع</string>
+    <string name="physics_anchor">مرساة التتبّع</string>
 </resources>

@@ -3353,4 +3353,12 @@
     <string name="physics_detailed">Detailed</string>
     <string name="physics_shape_fallback">Approximate collider</string>
     <string name="physics_shape_frozen">Shape frozen at entry</string>
+    <string name="physics_kinematic">Kinematic</string>
+    <string name="physics_dormant">Dormant</string>
+    <string name="physics_driven">Animation driven</string>
+    <string name="physics_last_key">Last keyframe</string>
+    <string name="physics_never">Never</string>
+    <string name="physics_no_gravity">Gravity-free</string>
+    <string name="physics_tension">Following tension</string>
+    <string name="physics_anchor">Following anchor</string>
 </resources>

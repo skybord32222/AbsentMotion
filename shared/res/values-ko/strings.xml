@@ -3276,4 +3276,12 @@
     <string name="physics_detailed">상세</string>
     <string name="physics_shape_fallback">근사 충돌체</string>
     <string name="physics_shape_frozen">진입 시 모양 고정</string>
+    <string name="physics_kinematic">운동학적</string>
+    <string name="physics_dormant">휴면</string>
+    <string name="physics_driven">애니메이션 추적</string>
+    <string name="physics_last_key">마지막 키프레임</string>
+    <string name="physics_never">안 함</string>
+    <string name="physics_no_gravity">무중력</string>
+    <string name="physics_tension">추적 장력</string>
+    <string name="physics_anchor">추적 앵커</string>
 </resources>

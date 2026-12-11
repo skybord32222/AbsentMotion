@@ -3319,4 +3319,12 @@
     <string name="physics_detailed">Detalyado</string>
     <string name="physics_shape_fallback">Tinatayang collider</string>
     <string name="physics_shape_frozen">Hugis sa pagpasok</string>
+    <string name="physics_kinematic">Kinematiko</string>
+    <string name="physics_dormant">Natutulog</string>
+    <string name="physics_driven">Ginagabayan ng animation</string>
+    <string name="physics_last_key">Huling keyframe</string>
+    <string name="physics_never">Hindi kailanman</string>
+    <string name="physics_no_gravity">Walang gravity</string>
+    <string name="physics_tension">Tensiyon ng pagsunod</string>
+    <string name="physics_anchor">Angkla ng pagsunod</string>
 </resources>

@@ -3319,4 +3319,12 @@
     <string name="physics_detailed">Detailliert</string>
     <string name="physics_shape_fallback">Näherungsform</string>
     <string name="physics_shape_frozen">Form beim Eintritt fixiert</string>
+    <string name="physics_kinematic">Kinematisch</string>
+    <string name="physics_dormant">Ruhend</string>
+    <string name="physics_driven">Animationsgeführt</string>
+    <string name="physics_last_key">Letztes Schlüsselbild</string>
+    <string name="physics_never">Nie</string>
+    <string name="physics_no_gravity">Ohne Schwerkraft</string>
+    <string name="physics_tension">Folgespannung</string>
+    <string name="physics_anchor">Folgeanker</string>
 </resources>

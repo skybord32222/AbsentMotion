@@ -3319,4 +3319,12 @@
     <string name="physics_detailed">Ayrıntılı</string>
     <string name="physics_shape_fallback">Yaklaşık çarpışma şekli</string>
     <string name="physics_shape_frozen">Girişteki şekil sabit</string>
+    <string name="physics_kinematic">Kinematik</string>
+    <string name="physics_dormant">Uykuda</string>
+    <string name="physics_driven">Animasyon güdümlü</string>
+    <string name="physics_last_key">Son anahtar kare</string>
+    <string name="physics_never">Hiçbir zaman</string>
+    <string name="physics_no_gravity">Yerçekimsiz</string>
+    <string name="physics_tension">Takip gerilimi</string>
+    <string name="physics_anchor">Takip çapası</string>
 </resources>

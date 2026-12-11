@@ -3319,4 +3319,12 @@
     <string name="physics_detailed">تفصیلی</string>
     <string name="physics_shape_fallback">تخمینی ٹکراؤ شکل</string>
     <string name="physics_shape_frozen">داخلے کی شکل مقرر ہے</string>
+    <string name="physics_kinematic">حرکیاتی</string>
+    <string name="physics_dormant">غیرفعال</string>
+    <string name="physics_driven">اینیمیشن سے چلنے والا</string>
+    <string name="physics_last_key">آخری کلیدی فریم</string>
+    <string name="physics_never">کبھی نہیں</string>
+    <string name="physics_no_gravity">کشش ثقل کے بغیر</string>
+    <string name="physics_tension">پیروی کا تناؤ</string>
+    <string name="physics_anchor">پیروی کا لنگر</string>
 </resources>

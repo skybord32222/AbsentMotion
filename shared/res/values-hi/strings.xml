@@ -3319,4 +3319,12 @@
     <string name="physics_detailed">विस्तृत</string>
     <string name="physics_shape_fallback">अनुमानित टक्कर आकार</string>
     <string name="physics_shape_frozen">प्रवेश के समय आकार स्थिर</string>
+    <string name="physics_kinematic">गतिक निर्देशित</string>
+    <string name="physics_dormant">सुप्त</string>
+    <string name="physics_driven">ऐनिमेशन निर्देशित</string>
+    <string name="physics_last_key">अंतिम कीफ़्रेम</string>
+    <string name="physics_never">कभी नहीं</string>
+    <string name="physics_no_gravity">गुरुत्वहीन</string>
+    <string name="physics_tension">अनुसरण तनाव</string>
+    <string name="physics_anchor">अनुसरण एंकर</string>
 </resources>

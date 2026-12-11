@@ -3405,4 +3405,12 @@
     <string name="physics_detailed">Докладна</string>
     <string name="physics_shape_fallback">Наближений колайдер</string>
     <string name="physics_shape_frozen">Форму зафіксовано на вході</string>
+    <string name="physics_kinematic">Кінематичне</string>
+    <string name="physics_dormant">Спляче</string>
+    <string name="physics_driven">Кероване анімацією</string>
+    <string name="physics_last_key">Останній ключ</string>
+    <string name="physics_never">Ніколи</string>
+    <string name="physics_no_gravity">Без гравітації</string>
+    <string name="physics_tension">Жорсткість стеження</string>
+    <string name="physics_anchor">Якір стеження</string>
 </resources>

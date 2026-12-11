@@ -23,7 +23,7 @@ import androidx.compose.ui.unit.sp
 import app.absentmotion.physics.*
 import kotlin.math.*
 
-internal enum class PreviewTool { Pick, Pan, Move, Rotate, Launch, Gravity }
+internal enum class PreviewTool { Pick, Pan, Move, Rotate, Launch, Gravity, Anchor }
 internal enum class Overlay { Outline, Centre, Names, Velocity, World, Mesh }
 
 internal val bodyPalette = listOf(Color(0xff53d7ad), Color(0xffe4a44e), Color(0xff65ace8), Color(0xffe283a7), Color(0xffb49bed), Color(0xffa8b5c8))
@@ -81,6 +81,11 @@ internal fun PhysicsPreviewCanvas(
                             body != null && tool == PreviewTool.Rotate -> {
                                 val fromAngle = Math.toDegrees(atan2(v.toY(a.y.toDouble())-body.y, v.toX(a.x.toDouble())-body.x))
                                 change(setup.copy(poses = setup.poses + (body.id to start.copy(turn = start.turn + Math.IEEEremainder(deg-fromAngle, 360.0)))))
+                            }
+                            body != null && tool == PreviewTool.Anchor && body.settings.behavior==BodyBehavior.Driven -> {
+                                val a=Math.toRadians(body.angle)
+                                change(setup.copy(properties=setup.properties+(body.id to body.settings.copy(
+                                    anchorX=(dx*cos(a)+dy*sin(a)).coerceIn(-1e7,1e7),anchorY=(-dx*sin(a)+dy*cos(a)).coerceIn(-1e7,1e7)))))
                             }
                             body != null && tool == PreviewTool.Launch && !body.fixed -> change(setup.copy(properties = setup.properties + (body.id to body.settings.copy(
                                 speed = (hypot(dx,dy)/(setup.world.pixelsPerMetre*0.25)).coerceAtMost(1000.0), direction = deg))))
@@ -144,6 +149,10 @@ internal fun PhysicsPreviewCanvas(
                 drawCircle(Color.White,2.5f,centre+Offset(com.x.toFloat()*scale,com.y.toFloat()*scale))
             }
             if (Overlay.Names in overlays) drawText(measurer.measure(labels[body.id].orEmpty(), TextStyle(color = Color.White, fontSize = 12.sp)), topLeft = centre + Offset(4f,4f))
+            if(tool==PreviewTool.Anchor && selected==body.id && body.settings.behavior==BodyBehavior.Driven) rotate(p.angle.toFloat(),centre) {
+                val handle=centre+Offset(body.settings.anchorX.toFloat()*scale,body.settings.anchorY.toFloat()*scale)
+                drawLine(Color.Magenta,centre,handle,2f);drawCircle(Color.Magenta,5f,handle)
+            }
             if (Overlay.Velocity in overlays && !body.fixed) {
                 val last = previous?.get(body.id)
                 val angle = Math.toRadians(body.settings.direction)
