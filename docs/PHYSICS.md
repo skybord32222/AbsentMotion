@@ -1,4 +1,8 @@
-# Physics: first drop and bake
+# Physics
+
+Start with the [current Android and desktop walkthrough, measurements and verification limits](physics-release-check.md). These notes below describe the original milestones; the current default is to **apply to a copy**.
+
+## First drop and bake (original milestone)
 
 Open a composition, put the playhead where simulation should start and open **Tools → Physics**. For a ready-made test scene, import [drop-and-bake.xml](../testdata/physics/drop-and-bake.xml), which has a ball, a tilted box and a floor. Each row starts Off. Tap a row’s setting to cycle through Dynamic, Static and Off: use Static for the floor. Play or scrub to see the collision shapes. Apply writes standard editable position and rotation keys into the current composition; Cancel writes nothing. One editor Undo restores the previous animation. Physics never runs during ordinary timeline playback or export.
 

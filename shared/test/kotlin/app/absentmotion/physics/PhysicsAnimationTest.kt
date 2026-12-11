@@ -4,6 +4,17 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class PhysicsAnimationTest {
+    @Test fun fullTrackCanReplaceAndMoveButCannotInsert() {
+        val p=PhysicsProperty.Friction
+        val full=mapOf(p to List(16000) { PhysicsKey(it,0.5) })
+        assertSame(full,full.putKey(p,PhysicsKey(16000,0.7)))
+        assertEquals(0.7,full.putKey(p,PhysicsKey(100,0.7)).getValue(p)[100].value,0.0)
+        val moved=BodySettings(keys=full.moveKey(p,9,16000)).keys.getValue(p)
+        assertEquals(16000,moved.size)
+        assertEquals(16000,moved.last().frame)
+        assertFalse(moved.any { it.frame==9 })
+    }
+
     @Test fun multipleRangesAreReproducibleAndRespectApplicableBodies() {
         val base=WorkspaceSetup(WorldSettings(),enabled=mapOf(1L to false,2L to true),properties=mapOf(1L to BodySettings(fields=FieldSettings(magnet=Magnet.Attract))))
         val ranges=linkedMapOf(PhysicsProperty.Friction to (0.2 to 0.8),PhysicsProperty.MagneticStrength to (2.0 to 3.0))

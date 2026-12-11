@@ -1,0 +1,11 @@
+allprojects {
+    plugins.withId('org.jetbrains.kotlin.jvm') {
+        tasks.register('runPhysicsProfile', JavaExec) {
+            dependsOn tasks.named('testClasses')
+            classpath = sourceSets.test.runtimeClasspath
+            mainClass.set('org.junit.runner.JUnitCore')
+            args 'app.absentmotion.pc.PhysicsReleaseProbeTest'
+            jvmArgs "-javaagent:${System.getenv('AM_PHYSICS_AGENT')}", '--add-opens=java.base/java.util=ALL-UNNAMED'
+        }
+    }
+}

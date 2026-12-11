@@ -30,13 +30,16 @@ internal enum class PhysicsProperty(val low:Double,val high:Double,val world:Boo
     ;
     fun valid(value:Double)=value.isFinite() && value in low..high && (!discrete || floor(value)==value)
 }
+private const val MAX_TRACK_KEYS=16000
 internal fun validTracks(tracks:PhysicsTracks,world:Boolean)=tracks.all { (p,keys) ->
-    p.world==world && keys.isNotEmpty() && keys.size<=16000 && keys.all { it.frame>=0 && p.valid(it.value) } &&
+    p.world==world && keys.isNotEmpty() && keys.size<=MAX_TRACK_KEYS && keys.all { it.frame>=0 && p.valid(it.value) } &&
         keys.indices.drop(1).all { keys[it].frame>keys[it-1].frame }
 }
 internal fun PhysicsTracks.putKey(p:PhysicsProperty,k:PhysicsKey):PhysicsTracks {
     require(k.frame>=0 && p.valid(k.value))
-    return this + (p to (this[p].orEmpty().filterNot { it.frame==k.frame }+k).sortedBy { it.frame })
+    val existing=this[p].orEmpty()
+    if(existing.size>=MAX_TRACK_KEYS && existing.binarySearchBy(k.frame) { it.frame }<0) return this
+    return this + (p to (existing.filterNot { it.frame==k.frame }+k).sortedBy { it.frame })
 }
 internal fun PhysicsTracks.deleteKey(p:PhysicsProperty,f:Int):PhysicsTracks {
     val remaining=this[p].orEmpty().filterNot { it.frame==f }
