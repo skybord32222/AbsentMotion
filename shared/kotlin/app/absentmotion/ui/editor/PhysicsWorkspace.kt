@@ -21,6 +21,8 @@ import androidx.compose.ui.window.Dialog
 import app.absentmotion.R
 import app.absentmotion.editor.*
 import app.absentmotion.model.shownName
+import app.absentmotion.model.parseSvgPath
+import app.absentmotion.model.withHoles
 import app.absentmotion.physics.*
 import app.absentmotion.platform.sheetDialogProperties
 import kotlinx.coroutines.*
@@ -54,11 +56,31 @@ internal fun PhysicsWorkspace(state: EditorState, close: () -> Unit) {
     val draft = history.current
     val setup = draft.setup
     val input = remember(scene, draft.inputs, first) { physicsSimulationSource(scene, draft.inputs, first) }
-    val available = remember(input, first, last) { input.layers.mapNotNull { layer ->
-        val live = scene.layer(layer.id)
-        if (live == null || live.kind != layer.kind || live.node["parent"] != layer.node["parent"] || live.startTime != layer.startTime || live.endTime != layer.endTime) null
-        else physicsBody(input, layer, first, last, false)?.let { layer.id to it }
-    }.toMap() }
+    val geometryOptions = setup.properties.mapValues { it.value.geometry to it.value.precision }
+    var available by remember(input, geometryOptions, first, last) { mutableStateOf(emptyMap<Long,PhysicsBody>()) }
+    var geometryReady by remember(input, geometryOptions, first, last) { mutableStateOf(false) }
+    LaunchedEffect(input, geometryOptions, first, last) {
+        available = withContext(Dispatchers.Default) {
+            buildMap {
+                for (layer in input.layers) {
+                    currentCoroutineContext().ensureActive()
+                    val live = scene.layer(layer.id)
+                    if (live == null || live.kind != layer.kind || live.node["parent"] != layer.node["parent"] || live.startTime != layer.startTime || live.endTime != layer.endTime) continue
+                    val option = geometryOptions[layer.id]
+                    val native = if (layer.kind=="text" && option?.first!=ColliderMode.Bounds && layer.node.child("content")==live.node.child("content") &&
+                        listOf("font","size","wrapWidth","align").all { layer.node[it]==live.node[it] }) {
+                        val at=input.frameTime(maxOf(first,input.firstShownFrame(layer.startTime)))
+                        try { state.engine.layerOutline(layer.id,at)?.takeIf { it.length <= 200_000 }?.let { parseSvgPath(it).withHoles() } }
+                        catch(e: CancellationException) { throw e } catch (_: Exception) { null }
+                    } else null
+                    try {
+                        physicsBody(input,layer,first,last,false,BodySettings(geometry=option?.first ?: ColliderMode.Detailed,precision=option?.second ?: 2),native)?.let { put(layer.id,it) }
+                    } catch (e: CancellationException) { throw e } catch (_: IllegalArgumentException) { }
+                }
+            }
+        }
+        geometryReady = true
+    }
     val selected = setup.enabled
     val dead = setup.dead
     val bodySettings = setup.properties
@@ -82,7 +104,8 @@ internal fun PhysicsWorkspace(state: EditorState, close: () -> Unit) {
             available[id]?.placed(placement)?.let { !validPhysicsPose(it.x, false) || !validPhysicsPose(it.y, false) || !validPhysicsPose(it.angle, true) } == true
         }) return@edit
         playing = false
-        val additions = next.enabled.keys.filter { it !in draft.inputs }.mapNotNull { id -> scene.layer(id)?.let { id to capturePhysicsInput(it) } }.toMap()
+        val additions = next.enabled.keys.flatMap { id -> scene.chain(scene.layer(id)) }.distinctBy { it.id }.filter { it.id !in draft.inputs }
+            .associate { it.id to capturePhysicsInput(it) }
         dirty = true
         history = history.edit(PhysicsDraft(next, draft.inputs + additions))
     }
@@ -228,7 +251,7 @@ internal fun PhysicsWorkspace(state: EditorState, close: () -> Unit) {
             }
             Row(Modifier.horizontalScroll(rememberScrollState())) {
                 for ((overlay, label) in listOf(Overlay.Outline to R.string.caption_outline, Overlay.Centre to R.string.border_center,
-                    Overlay.Names to R.string.desk_name, Overlay.Velocity to R.string.draw_pressure_speed, Overlay.World to R.string.physics_world)) {
+                    Overlay.Mesh to R.string.physics_mesh, Overlay.Names to R.string.desk_name, Overlay.Velocity to R.string.draw_pressure_speed, Overlay.World to R.string.physics_world)) {
                     FilterChip(selected = overlay in overlays, onClick = { overlays = if (overlay in overlays) overlays - overlay else overlays + overlay }, label = { Text(stringResource(label)) })
                 }
                 focus?.takeIf { it in selected }?.let { id ->
@@ -256,12 +279,15 @@ internal fun PhysicsWorkspace(state: EditorState, close: () -> Unit) {
                 items(layers, key = { it.id }) { layer ->
                     Row(Modifier.fillMaxWidth(), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                         Text((if (focus == layer.id) "● " else "") + layer.shownName(), Modifier.weight(1f).clickable { focus = layer.id })
+                        val geo = available[layer.id]
+                        if (geo?.mesh?.fallback == true || geo?.frozen == true) Text(stringResource(if (geo.mesh?.fallback == true) R.string.physics_shape_fallback else R.string.physics_shape_frozen))
                         val mode = selected[layer.id]
                         if (mode != null) TextButton(enabled = !baking, onClick = {
                             playing = false
                             bodySheet = layer.id
                         }) { Text(stringResource(R.string.settings)) }
-                        if (layer.id !in available) Text(stringResource(R.string.physics_unavailable))
+                        if (!geometryReady) Text("…")
+                        else if (layer.id !in available) Text(stringResource(R.string.physics_unavailable))
                         else TextButton(enabled = !baking, onClick = {
                             playing = false
                             focus = layer.id
@@ -287,7 +313,8 @@ internal fun PhysicsWorkspace(state: EditorState, close: () -> Unit) {
             if (stale || failed) Text(stringResource(if (stale) R.string.physics_stale else R.string.physics_failed))
             else if (baking) LinearProgressIndicator(Modifier.fillMaxWidth())
             else if (bodies.isNotEmpty() && cache == null) LinearProgressIndicator(progress = { progress }, Modifier.fillMaxWidth())
-            if (saved.warning || selected.keys.any { it !in available }) Text(stringResource(R.string.physics_source_warning))
+            if (!geometryReady) LinearProgressIndicator(Modifier.fillMaxWidth())
+            if (saved.warning || geometryReady && selected.keys.any { it !in available }) Text(stringResource(R.string.physics_source_warning))
             TextButton(enabled = !baking, onClick = { playing = false; outputSheet = true }) {
                 Text(stringResource(R.string.physics_bake_options) + " · " + stringResource(if (toCopy) R.string.palette_copy else R.string.apply) + " · $from…$until")
             }

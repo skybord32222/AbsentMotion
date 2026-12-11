@@ -3356,4 +3356,10 @@
     <string name="physics_save_setup">Salvar ajustes de física</string>
     <string name="physics_recapture">Capturar novamente a animação original</string>
     <string name="physics_source_warning">Os ajustes ou as camadas de origem mudaram ou não podem ser lidos. Verifique antes de aplicar.</string>
+    <string name="physics_mesh">Malha de colisão</string>
+    <string name="physics_bounds">Limites</string>
+    <string name="physics_hull">Envoltória convexa</string>
+    <string name="physics_detailed">Detalhada</string>
+    <string name="physics_shape_fallback">Colisor aproximado</string>
+    <string name="physics_shape_frozen">Forma fixada na entrada</string>
 </resources>

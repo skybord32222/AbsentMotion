@@ -3270,4 +3270,10 @@
     <string name="physics_save_setup">물리 설정 저장</string>
     <string name="physics_recapture">원본 애니메이션 다시 캡처</string>
     <string name="physics_source_warning">설정 또는 원본 레이어가 변경되었거나 읽을 수 없습니다. 적용 전에 확인하세요.</string>
+    <string name="physics_mesh">충돌 메시</string>
+    <string name="physics_bounds">경계</string>
+    <string name="physics_hull">볼록 껍질</string>
+    <string name="physics_detailed">상세</string>
+    <string name="physics_shape_fallback">근사 충돌체</string>
+    <string name="physics_shape_frozen">진입 시 모양 고정</string>
 </resources>

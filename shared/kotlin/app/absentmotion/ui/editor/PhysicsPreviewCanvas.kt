@@ -23,7 +23,7 @@ import app.absentmotion.physics.*
 import kotlin.math.*
 
 internal enum class PreviewTool { Pick, Pan, Move, Rotate, Launch, Gravity }
-internal enum class Overlay { Outline, Centre, Names, Velocity, World }
+internal enum class Overlay { Outline, Centre, Names, Velocity, World, Mesh }
 
 internal val bodyPalette = listOf(Color(0xff53d7ad), Color(0xffe4a44e), Color(0xff65ace8), Color(0xffe283a7), Color(0xffb49bed), Color(0xffa8b5c8))
 
@@ -119,7 +119,18 @@ internal fun PhysicsPreviewCanvas(
             val color = bodyPalette[ix]
             val outline = Overlay.Outline in overlays || selected == body.id
             val line = if (selected == body.id) Color.White else Color.Black
-            if (body.shape == PhysicsShape.Circle) {
+            if(body.shape == PhysicsShape.Mesh && body.mesh!=null) rotate(p.angle.toFloat(),centre) {
+                for(part in body.mesh.parts) {
+                    val path=androidx.compose.ui.graphics.Path()
+                    part.forEachIndexed { i,v ->
+                        val x=centre.x+v.x.toFloat()*scale;val y=centre.y+v.y.toFloat()*scale
+                        if(i==0) path.moveTo(x,y) else path.lineTo(x,y)
+                    }
+                    path.close();drawPath(path,color)
+                    if(Overlay.Mesh in overlays) drawPath(path,line,style=Stroke(1f))
+                }
+                if(outline) for((a,b) in body.mesh.edges) drawLine(line,centre+Offset(a.x.toFloat()*scale,a.y.toFloat()*scale),centre+Offset(b.x.toFloat()*scale,b.y.toFloat()*scale),2f)
+            } else if (body.shape == PhysicsShape.Circle) {
                 drawCircle(color,w/2,centre)
                 if (outline) drawCircle(line,w/2,centre,style=Stroke(2f))
             } else rotate(p.angle.toFloat(),centre) {
@@ -127,7 +138,10 @@ internal fun PhysicsPreviewCanvas(
                 drawRect(color,o,Size(w,h))
                 if (outline) drawRect(line,o,Size(w,h),style=Stroke(2f))
             }
-            if (Overlay.Centre in overlays) drawCircle(Color.White, 2.5f, centre)
+            if (Overlay.Centre in overlays) rotate(p.angle.toFloat(),centre) {
+                val com=body.mesh?.centre ?: PVertex(0.0,0.0)
+                drawCircle(Color.White,2.5f,centre+Offset(com.x.toFloat()*scale,com.y.toFloat()*scale))
+            }
             if (Overlay.Names in overlays) drawText(measurer.measure(labels[body.id].orEmpty(), TextStyle(color = Color.White, fontSize = 12.sp)), topLeft = centre + Offset(4f,4f))
             if (Overlay.Velocity in overlays && !body.fixed) {
                 val last = previous?.get(body.id)

@@ -3347,4 +3347,10 @@
     <string name="physics_save_setup">Save physics settings</string>
     <string name="physics_recapture">Recapture source animation</string>
     <string name="physics_source_warning">Physics settings or source layers changed or cannot be read. Check the setup before applying.</string>
+    <string name="physics_mesh">Collision mesh</string>
+    <string name="physics_bounds">Bounds</string>
+    <string name="physics_hull">Convex hull</string>
+    <string name="physics_detailed">Detailed</string>
+    <string name="physics_shape_fallback">Approximate collider</string>
+    <string name="physics_shape_frozen">Shape frozen at entry</string>
 </resources>

@@ -35,6 +35,7 @@ internal fun PhysicsBody.hit(pose: PhysicsPose, x: Double, y: Double): Boolean {
     val dx = x - pose.x
     val dy = y - pose.y
     return when (shape) {
+        PhysicsShape.Mesh -> mesh?.contains(dx*cos(rad)+dy*sin(rad),-dx*sin(rad)+dy*cos(rad)) == true
         PhysicsShape.Circle -> hypot(dx, dy) <= width / 2
         PhysicsShape.Box -> abs(dx * cos(rad) + dy * sin(rad)) <= width / 2 && abs(-dx * sin(rad) + dy * cos(rad)) <= height / 2
     }

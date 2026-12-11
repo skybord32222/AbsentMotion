@@ -3485,4 +3485,10 @@
     <string name="physics_save_setup">حفظ إعدادات الفيزياء</string>
     <string name="physics_recapture">إعادة التقاط الحركة الأصلية</string>
     <string name="physics_source_warning">تغيّرت الإعدادات أو طبقات المصدر أو تعذرت قراءتها. تحقق قبل التطبيق.</string>
+    <string name="physics_mesh">شبكة التصادم</string>
+    <string name="physics_bounds">الحدود</string>
+    <string name="physics_hull">الغلاف المحدب</string>
+    <string name="physics_detailed">مفصّل</string>
+    <string name="physics_shape_fallback">مصادم تقريبي</string>
+    <string name="physics_shape_frozen">الشكل ثابت عند الدخول</string>
 </resources>

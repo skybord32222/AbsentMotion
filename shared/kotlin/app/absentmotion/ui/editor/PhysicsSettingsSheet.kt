@@ -79,6 +79,13 @@ internal fun PhysicsSettingsSheet(
                         supportingText = { if (parsed(i) == null) Text("${p.min} … ${p.max}") },
                     )
                     if (isBody && advanced) {
+                        Text(stringResource(R.string.physics_collision))
+                        Row {
+                            for ((g,label) in listOf(ColliderMode.Bounds to R.string.physics_bounds,ColliderMode.Hull to R.string.physics_hull,ColliderMode.Detailed to R.string.physics_detailed))
+                                FilterChip(b.geometry == g, { b = b.copy(geometry = g) }, { Text(stringResource(label)) })
+                        }
+                        Text(stringResource(R.string.physics_mesh))
+                        Row { for (level in 1..4) FilterChip(b.precision == level,{ b = b.copy(precision=level) },{ Text(level.toString()) }) }
                         if (!fixed) Check(stringResource(R.string.physics_fixed_rotation), b.fixedRotation) { b = b.copy(fixedRotation = it) }
                         Text(stringResource(R.string.physics_collision))
                         Row {

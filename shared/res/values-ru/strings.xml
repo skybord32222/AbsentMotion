@@ -3399,4 +3399,10 @@
     <string name="physics_save_setup">Сохранить настройки физики</string>
     <string name="physics_recapture">Заново записать исходную анимацию</string>
     <string name="physics_source_warning">Настройки или исходные слои изменились либо не читаются. Проверьте перед применением.</string>
+    <string name="physics_mesh">Сетка столкновений</string>
+    <string name="physics_bounds">Границы</string>
+    <string name="physics_hull">Выпуклая оболочка</string>
+    <string name="physics_detailed">Подробная</string>
+    <string name="physics_shape_fallback">Приближённая форма</string>
+    <string name="physics_shape_frozen">Форма зафиксирована при входе</string>
 </resources>

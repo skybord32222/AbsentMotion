@@ -3313,4 +3313,10 @@
     <string name="physics_save_setup">Physikeinstellungen speichern</string>
     <string name="physics_recapture">Quellanimation neu erfassen</string>
     <string name="physics_source_warning">Einstellungen oder Quellebenen wurden geändert oder sind nicht lesbar. Vor dem Anwenden prüfen.</string>
+    <string name="physics_mesh">Kollisionsnetz</string>
+    <string name="physics_bounds">Begrenzung</string>
+    <string name="physics_hull">Konvexe Hülle</string>
+    <string name="physics_detailed">Detailliert</string>
+    <string name="physics_shape_fallback">Näherungsform</string>
+    <string name="physics_shape_frozen">Form beim Eintritt fixiert</string>
 </resources>

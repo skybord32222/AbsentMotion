@@ -3270,4 +3270,10 @@
     <string name="physics_save_setup">物理設定を保存</string>
     <string name="physics_recapture">元のアニメーションを再取得</string>
     <string name="physics_source_warning">設定または元のレイヤーが変更されたか、読み取れません。適用前に確認してください。</string>
+    <string name="physics_mesh">衝突メッシュ</string>
+    <string name="physics_bounds">境界ボックス</string>
+    <string name="physics_hull">凸包</string>
+    <string name="physics_detailed">詳細</string>
+    <string name="physics_shape_fallback">近似コライダー</string>
+    <string name="physics_shape_frozen">開始時の形状を固定</string>
 </resources>

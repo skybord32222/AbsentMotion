@@ -3313,4 +3313,10 @@
     <string name="physics_save_setup">I-save ang mga setting ng physics</string>
     <string name="physics_recapture">Kunin muli ang orihinal na animation</string>
     <string name="physics_source_warning">Nagbago o hindi mabasa ang mga setting o source layer. Suriin bago ilapat.</string>
+    <string name="physics_mesh">Collision mesh</string>
+    <string name="physics_bounds">Hangganan</string>
+    <string name="physics_hull">Convex hull</string>
+    <string name="physics_detailed">Detalyado</string>
+    <string name="physics_shape_fallback">Tinatayang collider</string>
+    <string name="physics_shape_frozen">Hugis sa pagpasok</string>
 </resources>

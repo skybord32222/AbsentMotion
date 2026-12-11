@@ -3313,4 +3313,10 @@
     <string name="physics_save_setup">भौतिकी सेटिंग सहेजें</string>
     <string name="physics_recapture">मूल ऐनिमेशन फिर कैप्चर करें</string>
     <string name="physics_source_warning">सेटिंग या स्रोत परतें बदल गई हैं या पढ़ी नहीं जा सकतीं। लागू करने से पहले जाँचें।</string>
+    <string name="physics_mesh">टक्कर मेश</string>
+    <string name="physics_bounds">सीमाएँ</string>
+    <string name="physics_hull">उत्तल आवरण</string>
+    <string name="physics_detailed">विस्तृत</string>
+    <string name="physics_shape_fallback">अनुमानित टक्कर आकार</string>
+    <string name="physics_shape_frozen">प्रवेश के समय आकार स्थिर</string>
 </resources>

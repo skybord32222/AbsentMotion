@@ -10,11 +10,11 @@ import org.dyn4j.world.World
 import org.dyn4j.world.DetectFilter
 import org.dyn4j.dynamics.BodyFixture
 
-internal enum class PhysicsShape { Box, Circle }
+internal enum class PhysicsShape { Box, Circle, Mesh }
 
 internal data class PhysicsBody(
     val id: Long, val shape: PhysicsShape, val width: Double, val height: Double,
-    val x: Double, val y: Double, val angle: Double, val first: Int, val last: Int, val fixed: Boolean, val settings: BodySettings = BodySettings(),
+    val x: Double, val y: Double, val angle: Double, val first: Int, val last: Int, val fixed: Boolean, val settings: BodySettings = BodySettings(), val mesh: PhysicsMesh? = null, val frozen: Boolean = false,
 )
 
 internal data class PhysicsPose(val x: Double, val y: Double, val angle: Double)
@@ -90,13 +90,17 @@ internal fun simulatePhysics(
             val candidates = world.detectIterator(body.createAABB(), DetectFilter<Body, BodyFixture>(false, true, a.filter))
             while (candidates.hasNext()) {
                 checkedVisit()
-                val other = candidates.next().body
+                val candidate = candidates.next()
+                val other = candidate.body
                 if (body === other || (other in entering && id > ids.getValue(other))) continue
                 val key = pair(id, other) ?: continue
                 if (key in now) continue
-                val b = other.getFixture(0)
-                if (a.filter.isAllowed(b.filter) && b.filter.isAllowed(a.filter) &&
-                    overlap.detect(a.shape, body.transform, b.shape, other.transform)) {
+                val b = candidate.fixture
+                if (body.fixtures.any { fixture ->
+                    checkedVisit()
+                    fixture.filter.isAllowed(b.filter) && b.filter.isAllowed(fixture.filter) &&
+                        overlap.detect(fixture.shape, body.transform, b.shape, other.transform)
+                }) {
                     addPair(key)
                     if (body.isStatic && other.isStatic) fixedPairs += key
                 }
@@ -142,20 +146,25 @@ internal fun simulatePhysics(
         val added = mutableListOf<Body>()
         for (spec in sorted) if (frame == maxOf(first, spec.first) && frame <= spec.last) {
             checkedVisit()
-            val shape = when (spec.shape) {
-                PhysicsShape.Circle -> Geometry.createCircle(spec.width / (2.0 * metre))
-                PhysicsShape.Box -> Geometry.createRectangle(spec.width / metre, spec.height / metre)
+            val shapes = when (spec.shape) {
+                PhysicsShape.Circle -> listOf(Geometry.createCircle(spec.width / (2.0 * metre)))
+                PhysicsShape.Box -> listOf(Geometry.createRectangle(spec.width / metre, spec.height / metre))
+                PhysicsShape.Mesh -> requireNotNull(spec.mesh).parts.map { part ->
+                    org.dyn4j.geometry.Polygon(*part.map { org.dyn4j.geometry.Vector2(it.x / metre, it.y / metre) }.toTypedArray())
+                }
             }
             val body = Body().apply {
                 val opt = spec.settings
-                val fixture = addFixture(shape, opt.density, opt.friction, opt.bounce)
-                fixture.isSensor = opt.mode == CollisionMode.Sensor
-                val groupBit = 1L shl opt.group
-                val allowed = opt.mask.toLong()
-                fixture.filter = when (opt.mode) {
-                    CollisionMode.Disabled -> CategoryFilter(0, 0)
-                    CollisionMode.Sensor -> CategoryFilter(groupBit shl 5, allowed or (allowed shl 5))
-                    CollisionMode.Solid -> CategoryFilter(groupBit, wallBit or (allowed shl 5) or (if (config.response) allowed else 0L))
+                for (shape in shapes) {
+                    val fixture = addFixture(shape, opt.density, opt.friction, opt.bounce)
+                    fixture.isSensor = opt.mode == CollisionMode.Sensor
+                    val groupBit = 1L shl opt.group
+                    val allowed = opt.mask.toLong()
+                    fixture.filter = when (opt.mode) {
+                        CollisionMode.Disabled -> CategoryFilter(0, 0)
+                        CollisionMode.Sensor -> CategoryFilter(groupBit shl 5, allowed or (allowed shl 5))
+                        CollisionMode.Solid -> CategoryFilter(groupBit, wallBit or (allowed shl 5) or (if (config.response) allowed else 0L))
+                    }
                 }
                 setMass(when { spec.fixed -> MassType.INFINITE; opt.fixedRotation -> MassType.FIXED_ANGULAR_VELOCITY; else -> MassType.NORMAL })
                 angularDamping = opt.angularDrag

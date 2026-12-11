@@ -3313,4 +3313,10 @@
     <string name="physics_save_setup">Fysica-instellingen opslaan</string>
     <string name="physics_recapture">Bronanimatie opnieuw vastleggen</string>
     <string name="physics_source_warning">Instellingen of bronlagen zijn gewijzigd of onleesbaar. Controleer ze voor het toepassen.</string>
+    <string name="physics_mesh">Botsingsnet</string>
+    <string name="physics_bounds">Grenzen</string>
+    <string name="physics_hull">Convex omhulsel</string>
+    <string name="physics_detailed">Gedetailleerd</string>
+    <string name="physics_shape_fallback">Benaderde botsingsvorm</string>
+    <string name="physics_shape_frozen">Vorm bij aanvang vastgezet</string>
 </resources>

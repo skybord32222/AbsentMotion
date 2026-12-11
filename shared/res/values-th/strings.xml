@@ -3270,4 +3270,10 @@
     <string name="physics_save_setup">บันทึกการตั้งค่าฟิสิกส์</string>
     <string name="physics_recapture">บันทึกแอนิเมชันต้นฉบับใหม่</string>
     <string name="physics_source_warning">การตั้งค่าหรือเลเยอร์ต้นฉบับมีการเปลี่ยนแปลงหรืออ่านไม่ได้ โปรดตรวจสอบก่อนนำไปใช้</string>
+    <string name="physics_mesh">ตาข่ายการชน</string>
+    <string name="physics_bounds">ขอบเขต</string>
+    <string name="physics_hull">เปลือกนูน</string>
+    <string name="physics_detailed">ละเอียด</string>
+    <string name="physics_shape_fallback">รูปการชนโดยประมาณ</string>
+    <string name="physics_shape_frozen">ตรึงรูปร่างเมื่อเริ่ม</string>
 </resources>

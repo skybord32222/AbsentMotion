@@ -9,12 +9,13 @@ internal data class BodySettings(
     val linearDrag: Double = 0.0, val angularDrag: Double = 0.0,
     val gravityScale: Double = 1.0, val fixedRotation: Boolean = false,
     val mode: CollisionMode = CollisionMode.Solid, val group: Int = 0, val mask: Int = 31,
+    val geometry: ColliderMode = ColliderMode.Detailed, val precision: Int = 2,
 ) {
     init {
         require(density.isFinite() && density > 0.0)
         require(listOf(friction, bounce, speed, linearDrag, angularDrag).all { it.isFinite() && it >= 0.0 })
         require(listOf(direction, spin, gravityScale).all(Double::isFinite))
-        require(group in 0..4 && mask in 0..31)
+        require(group in 0..4 && mask in 0..31 && precision in 1..4)
     }
 }
 

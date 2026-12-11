@@ -3356,4 +3356,10 @@
     <string name="physics_save_setup">Salva impostazioni fisiche</string>
     <string name="physics_recapture">Acquisisci di nuovo l’animazione sorgente</string>
     <string name="physics_source_warning">Le impostazioni o i livelli sorgente sono cambiati o illeggibili. Controlla prima di applicare.</string>
+    <string name="physics_mesh">Mesh di collisione</string>
+    <string name="physics_bounds">Limiti</string>
+    <string name="physics_hull">Inviluppo convesso</string>
+    <string name="physics_detailed">Dettagliato</string>
+    <string name="physics_shape_fallback">Collisione approssimata</string>
+    <string name="physics_shape_frozen">Forma fissata all’ingresso</string>
 </resources>

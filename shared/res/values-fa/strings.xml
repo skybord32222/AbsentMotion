@@ -3313,4 +3313,10 @@
     <string name="physics_save_setup">ذخیرهٔ تنظیمات فیزیک</string>
     <string name="physics_recapture">ثبت دوبارهٔ پویانمایی منبع</string>
     <string name="physics_source_warning">تنظیمات یا لایه‌های منبع تغییر کرده‌اند یا خوانده نمی‌شوند. پیش از اعمال بررسی کنید.</string>
+    <string name="physics_mesh">شبکهٔ برخورد</string>
+    <string name="physics_bounds">حدود</string>
+    <string name="physics_hull">پوستهٔ محدب</string>
+    <string name="physics_detailed">با جزئیات</string>
+    <string name="physics_shape_fallback">برخوردگر تقریبی</string>
+    <string name="physics_shape_frozen">شکل در زمان ورود ثابت است</string>
 </resources>

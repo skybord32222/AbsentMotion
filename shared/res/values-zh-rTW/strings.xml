@@ -3270,4 +3270,10 @@
     <string name="physics_save_setup">儲存物理設定</string>
     <string name="physics_recapture">重新擷取來源動畫</string>
     <string name="physics_source_warning">物理設定或來源圖層已變更或無法讀取。請在套用前檢查。</string>
+    <string name="physics_mesh">碰撞網格</string>
+    <string name="physics_bounds">邊界框</string>
+    <string name="physics_hull">凸包</string>
+    <string name="physics_detailed">詳細形狀</string>
+    <string name="physics_shape_fallback">近似碰撞形狀</string>
+    <string name="physics_shape_frozen">使用進場時的形狀</string>
 </resources>

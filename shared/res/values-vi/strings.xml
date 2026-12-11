@@ -3270,4 +3270,10 @@
     <string name="physics_save_setup">Lưu cài đặt vật lý</string>
     <string name="physics_recapture">Ghi lại hoạt ảnh nguồn</string>
     <string name="physics_source_warning">Cài đặt hoặc lớp nguồn đã thay đổi hoặc không đọc được. Hãy kiểm tra trước khi áp dụng.</string>
+    <string name="physics_mesh">Lưới va chạm</string>
+    <string name="physics_bounds">Khung giới hạn</string>
+    <string name="physics_hull">Bao lồi</string>
+    <string name="physics_detailed">Chi tiết</string>
+    <string name="physics_shape_fallback">Vùng va chạm xấp xỉ</string>
+    <string name="physics_shape_frozen">Cố định hình dạng lúc bắt đầu</string>
 </resources>

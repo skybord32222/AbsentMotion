@@ -3313,4 +3313,10 @@
     <string name="physics_save_setup">পদার্থবিদ্যার সেটিংস সংরক্ষণ</string>
     <string name="physics_recapture">মূল অ্যানিমেশন আবার নিন</string>
     <string name="physics_source_warning">সেটিংস বা উৎস স্তর বদলেছে অথবা পড়া যাচ্ছে না। প্রয়োগের আগে যাচাই করুন।</string>
+    <string name="physics_mesh">সংঘর্ষ মেশ</string>
+    <string name="physics_bounds">সীমানা</string>
+    <string name="physics_hull">উত্তল আবরণ</string>
+    <string name="physics_detailed">বিস্তারিত</string>
+    <string name="physics_shape_fallback">আনুমানিক সংঘর্ষ আকৃতি</string>
+    <string name="physics_shape_frozen">প্রবেশের আকৃতি স্থির</string>
 </resources>

@@ -13,10 +13,22 @@ internal data class PhysicsRecordRead(val record: PhysicsRecord?, val warning: B
 
 private val sourceTracks = setOf("location","rotation","pivot","scale","tilt","skew")
 private val sourceAttrs = setOf("parent","s","startTime","endTime","speed","startOffset","timeOffset")
+private val physicsGeometryTags = setOf("property","path","stroke","content","path-stroke")
+
+private fun geometrySnapshot(scene: Scene): String {
+    fun reduce(node: XmlNode): XmlNode = node.copy(
+        attrs = node.attrs.filterKeys { it !in setOf("fillImage","fillVideo","uri","thumbnail") },
+        children = node.children.filter { child -> child.name !in setOf("amPhysics","media") }.map(::reduce),
+    )
+    return Scene(reduce(scene.node)).toXml()
+}
 
 internal fun capturePhysicsInput(layer: Layer): XmlNode = XmlNode("input", layer.node.attrs.filterKeys { it in sourceAttrs } + ("kind" to layer.kind),
     listOfNotNull(layer.node.child("transform")?.let { it.copy(children = it.children.filter { child -> child.name in sourceTracks }) },
-        layer.element(PropRef.shape("size"))))
+        layer.element(PropRef.shape("size")),
+        XmlNode("geometry", layer.node.attrs.filterKeys { it in setOf("font","size","wrapWidth","align") },
+            layer.node.children.filter { it.name in physicsGeometryTags } +
+                listOfNotNull(layer.nested?.let { XmlNode("groupInput",text=geometrySnapshot(it)) }))))
 
 internal fun physicsInputStamp(layer: Layer): String {
     val bytes = java.security.MessageDigest.getInstance("SHA-256").digest(capturePhysicsInput(layer).toXml().toByteArray(Charsets.UTF_8))
@@ -31,7 +43,13 @@ internal fun physicsInputScene(live: Scene, sources: Map<Long, XmlNode>): Scene 
             old.copy(children = old.children.filterNot { it.name in sourceTracks } + input.child("transform")?.children.orEmpty())
         }
         val result = node.copy(attrs = node.attrs.filterKeys { it !in sourceAttrs } + input.attrs.filterKeys { it in sourceAttrs }).withChild("transform", transforms)
-        result.copy(children = result.children.filterNot { it.name == "property" && it["name"] == "size" } + input.children.filter { it.name == "property" })
+        val geometry=input.child("geometry")
+        if(geometry==null) result.copy(children=result.children.filterNot { it.name=="property" && it["name"]=="size" }+input.children.filter { it.name=="property" })
+        else {
+            val nested=geometry.child("groupInput")?.let { Scene.parse(it.text).node }
+            result.copy(attrs=result.attrs+geometry.attrs,children=result.children.filterNot { it.name in physicsGeometryTags || (nested!=null && it.name=="scene") }
+                + geometry.children.filter { it.name in physicsGeometryTags } + listOfNotNull(nested))
+        }
     }
 }))
 
@@ -49,7 +67,7 @@ internal fun Scene.withPhysicsRecord(record: PhysicsRecord): Scene {
             "hidden" to (id in s.hidden)) + s.colours[id]?.let { mapOf("colour" to it.toString()) }.orEmpty()
         val p = s.properties[id]?.let { b -> XmlNode("material", attrs("density" to b.density, "friction" to b.friction, "bounce" to b.bounce, "speed" to b.speed,
             "direction" to b.direction, "spin" to b.spin, "linear" to b.linearDrag, "angular" to b.angularDrag, "gravity" to b.gravityScale,
-            "fixed" to b.fixedRotation, "mode" to b.mode.name, "group" to b.group, "mask" to b.mask)) }
+            "fixed" to b.fixedRotation, "mode" to b.mode.name, "group" to b.group, "mask" to b.mask, "geometry" to b.geometry.name, "precision" to b.precision)) }
         val pose = s.poses[id]?.let { XmlNode("placement", attrs("x" to it.dx,"y" to it.dy,"turn" to it.turn)) }
         val observed = record.observed[id]?.let { XmlNode("observed", mapOf("sha256" to it)) }
         XmlNode("body", a, listOfNotNull(p, pose, record.inputs[id], observed))
@@ -84,9 +102,16 @@ internal fun Scene.physicsRecord(): PhysicsRecordRead {
             row["colour"]?.let { colours[id] = it.toInt().also { c -> require(c in 0..5) } }
             row.child("material")?.let { b -> properties[id] = BodySettings(b.d("density",0.001,10000.0),b.d("friction",0.0,10.0),b.d("bounce",0.0,1.0),
                 b.d("speed",0.0,1000.0),b.d("direction",-36000.0,36000.0),b.d("spin",-36000.0,36000.0),b.d("linear",0.0,100.0),b.d("angular",0.0,100.0),
-                b.d("gravity",-100.0,100.0),b.b("fixed"),CollisionMode.valueOf(b.v("mode")),b.i("group"),b.i("mask")) }
+                b.d("gravity",-100.0,100.0),b.b("fixed"),CollisionMode.valueOf(b.v("mode")),b.i("group"),b.i("mask"),b["geometry"]?.let(ColliderMode::valueOf) ?: ColliderMode.Detailed,b["precision"]?.toInt() ?: 2) }
             row.child("placement")?.let { p -> poses[id] = Placement(p.d("x",-2e7,2e7),p.d("y",-2e7,2e7),p.d("turn",-72000.0,72000.0)) }
-            row.child("input")?.let { require(it["kind"] in Scene.LAYER_TAGS); inputs[id] = it }
+            row.child("input")?.let { item ->
+                require(item["kind"] in Scene.LAYER_TAGS)
+                item.child("geometry")?.child("groupInput")?.let {
+                    require(item["kind"]=="embedScene")
+                    Scene.parse(it.text)
+                }
+                inputs[id]=item
+            }
             row.child("observed")?.let { observed[id] = it.v("sha256").also { h -> require(h.length == 64 && h.all { c -> c in '0'..'9' || c in 'a'..'f' }) } }
             require(id !in enabled || id in inputs)
         }
@@ -102,21 +127,7 @@ internal fun Scene.physicsRecord(): PhysicsRecordRead {
 internal data class PhysicsDraft(val setup: WorkspaceSetup, val inputs: Map<Long, XmlNode>)
 
 internal fun physicsSimulationSource(live: Scene, inputs: Map<Long, XmlNode>, first: Int): Scene {
-    val captured = physicsInputScene(live, inputs)
-    return Scene(captured.node.copy(children = captured.node.children.map { n ->
-        if (n.name !in Scene.LAYER_TAGS) n else {
-            var layer = Layer(n)
-            val entry = captured.frameTime(maxOf(first, captured.firstShownFrame(layer.startTime)))
-            for (ref in listOf(PropRef.Location, PropRef.Rotation)) {
-                val e = layer.element(ref) ?: continue
-                if (e.keyframes.isEmpty() || e.child("valueLink") != null) continue
-                val at = layer.at(entry, captured.fps)
-                val v = if (ref == PropRef.Location) at.location else at.transform("rotation", 0f)
-                layer = layer.withElement(ref, XmlNode(ref.name, mapOf("value" to formatFloats(v))))
-            }
-            layer.node
-        }
-    }))
+    return physicsInputScene(live, inputs)
 }
 
 internal fun transferPhysicsBake(live: Scene, baked: Scene, ids: Set<Long>, interval: IntRange, checkpoint: () -> Unit): Scene {

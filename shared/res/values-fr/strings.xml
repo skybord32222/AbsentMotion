@@ -3356,4 +3356,10 @@
     <string name="physics_save_setup">Enregistrer les réglages physiques</string>
     <string name="physics_recapture">Recapturer l’animation source</string>
     <string name="physics_source_warning">Les réglages ou les calques sources ont changé ou sont illisibles. Vérifiez avant d’appliquer.</string>
+    <string name="physics_mesh">Maillage de collision</string>
+    <string name="physics_bounds">Limites</string>
+    <string name="physics_hull">Enveloppe convexe</string>
+    <string name="physics_detailed">Détaillé</string>
+    <string name="physics_shape_fallback">Collision approximative</string>
+    <string name="physics_shape_frozen">Forme figée à l’entrée</string>
 </resources>
