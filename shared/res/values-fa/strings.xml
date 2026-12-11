@@ -3286,4 +3286,26 @@
     <string name="physics_unavailable">در این پیش‌نمایش در دسترس نیست</string>
     <string name="physics_stale">صحنه تغییر کرده است. فیزیک را ببندید و دوباره باز کنید.</string>
     <string name="physics_failed">شبیه‌سازی ناموفق بود. پویانمایی تغییر نکرد.</string>
+    <string name="physics_world">جهان</string>
+    <string name="physics_density">چگالی</string>
+    <string name="physics_friction">اصطکاک</string>
+    <string name="physics_linear_damping">میرایی خطی</string>
+    <string name="physics_angular_damping">میرایی زاویه‌ای</string>
+    <string name="physics_gravity_scale">ضریب گرانش</string>
+    <string name="physics_gravity">گرانش</string>
+    <string name="physics_substeps">زیرگام در هر فریم</string>
+    <string name="physics_divider">مقسوم‌علیه زمان</string>
+    <string name="physics_fixed_rotation">چرخش ثابت</string>
+    <string name="physics_collision">حالت برخورد</string>
+    <string name="physics_solid">جامد</string>
+    <string name="physics_sensor">حسگر</string>
+    <string name="physics_collide_with">برخورد با</string>
+    <string name="physics_response">واکنش برخورد بین اجسام</string>
+    <string name="physics_ccd">تشخیص پیوستهٔ برخورد</string>
+    <string name="physics_walls">دیوارها</string>
+    <string name="physics_left">چپ</string>
+    <string name="physics_right">راست</string>
+    <string name="physics_contacts">رویدادهای تماس</string>
+    <string name="physics_dead">غیرفعال</string>
+    <string name="physics_complex">پیش‌نمایش فیزیک بزرگ است. اگر کند یا متوقف شد، تعداد جسم‌ها یا طول بازه را کاهش دهید.</string>
 </resources>

@@ -3286,4 +3286,26 @@
     <string name="physics_unavailable">इस पूर्वावलोकन में उपलब्ध नहीं</string>
     <string name="physics_stale">दृश्य बदल गया है। भौतिकी बंद करके फिर खोलें।</string>
     <string name="physics_failed">सिमुलेशन विफल रहा। एनीमेशन नहीं बदला है।</string>
+    <string name="physics_world">विश्व</string>
+    <string name="physics_density">घनत्व</string>
+    <string name="physics_friction">घर्षण</string>
+    <string name="physics_linear_damping">रैखिक अवमंदन</string>
+    <string name="physics_angular_damping">कोणीय अवमंदन</string>
+    <string name="physics_gravity_scale">गुरुत्व गुणक</string>
+    <string name="physics_gravity">गुरुत्व</string>
+    <string name="physics_substeps">प्रति फ़्रेम उपचरण</string>
+    <string name="physics_divider">समय भाजक</string>
+    <string name="physics_fixed_rotation">घूर्णन लॉक करें</string>
+    <string name="physics_collision">टक्कर मोड</string>
+    <string name="physics_solid">ठोस</string>
+    <string name="physics_sensor">सेंसर</string>
+    <string name="physics_collide_with">इनसे टकराएँ</string>
+    <string name="physics_response">पिंडों के बीच टक्कर की प्रतिक्रिया</string>
+    <string name="physics_ccd">सतत टक्कर पहचान</string>
+    <string name="physics_walls">दीवारें</string>
+    <string name="physics_left">बायाँ</string>
+    <string name="physics_right">दायाँ</string>
+    <string name="physics_contacts">संपर्क घटनाएँ</string>
+    <string name="physics_dead">निष्क्रिय</string>
+    <string name="physics_complex">यह बड़ा भौतिकी पूर्वावलोकन है। धीमा होने या रुकने पर पिंडों की संख्या या अवधि घटाएँ।</string>
 </resources>

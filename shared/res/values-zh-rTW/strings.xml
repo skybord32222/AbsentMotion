@@ -3243,4 +3243,26 @@
     <string name="physics_unavailable">無法在此預覽中使用</string>
     <string name="physics_stale">場景已變更。請關閉並重新開啟物理模擬。</string>
     <string name="physics_failed">模擬失敗，動畫未變更。</string>
+    <string name="physics_world">世界</string>
+    <string name="physics_density">密度</string>
+    <string name="physics_friction">摩擦係數</string>
+    <string name="physics_linear_damping">線性阻尼</string>
+    <string name="physics_angular_damping">角阻尼</string>
+    <string name="physics_gravity_scale">重力倍率</string>
+    <string name="physics_gravity">重力</string>
+    <string name="physics_substeps">每幀子步數</string>
+    <string name="physics_divider">時間除數</string>
+    <string name="physics_fixed_rotation">鎖定旋轉</string>
+    <string name="physics_collision">碰撞模式</string>
+    <string name="physics_solid">實體</string>
+    <string name="physics_sensor">感測器</string>
+    <string name="physics_collide_with">碰撞對象</string>
+    <string name="physics_response">物體間碰撞反應</string>
+    <string name="physics_ccd">連續碰撞偵測</string>
+    <string name="physics_walls">邊界牆</string>
+    <string name="physics_left">左</string>
+    <string name="physics_right">右</string>
+    <string name="physics_contacts">接觸事件</string>
+    <string name="physics_dead">不參與模擬</string>
+    <string name="physics_complex">物理預覽規模較大。如果變慢或停止，請減少物體數量或縮短範圍。</string>
 </resources>

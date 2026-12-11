@@ -3286,4 +3286,26 @@
     <string name="physics_unavailable">এই প্রাকদর্শনে উপলভ্য নয়</string>
     <string name="physics_stale">দৃশ্যটি বদলেছে। পদার্থবিদ্যা বন্ধ করে আবার খুলুন।</string>
     <string name="physics_failed">সিমুলেশন ব্যর্থ হয়েছে। অ্যানিমেশন বদলায়নি।</string>
+    <string name="physics_world">জগৎ</string>
+    <string name="physics_density">ঘনত্ব</string>
+    <string name="physics_friction">ঘর্ষণ</string>
+    <string name="physics_linear_damping">রৈখিক প্রশমন</string>
+    <string name="physics_angular_damping">কৌণিক প্রশমন</string>
+    <string name="physics_gravity_scale">মাধ্যাকর্ষণ গুণক</string>
+    <string name="physics_gravity">মাধ্যাকর্ষণ</string>
+    <string name="physics_substeps">প্রতি ফ্রেমে উপধাপ</string>
+    <string name="physics_divider">সময় ভাজক</string>
+    <string name="physics_fixed_rotation">ঘূর্ণন স্থির</string>
+    <string name="physics_collision">সংঘর্ষের ধরন</string>
+    <string name="physics_solid">কঠিন</string>
+    <string name="physics_sensor">সেন্সর</string>
+    <string name="physics_collide_with">যাদের সঙ্গে সংঘর্ষ হবে</string>
+    <string name="physics_response">বস্তুর মধ্যে সংঘর্ষের প্রতিক্রিয়া</string>
+    <string name="physics_ccd">অবিরাম সংঘর্ষ শনাক্তকরণ</string>
+    <string name="physics_walls">দেয়াল</string>
+    <string name="physics_left">বাম</string>
+    <string name="physics_right">ডান</string>
+    <string name="physics_contacts">সংস্পর্শের ঘটনা</string>
+    <string name="physics_dead">নিষ্ক্রিয়</string>
+    <string name="physics_complex">বড় পদার্থবিদ্যা প্রাকদর্শন। ধীর হয়ে গেলে বা থামলে বস্তু কমান বা সময়সীমা ছোট করুন।</string>
 </resources>

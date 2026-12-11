@@ -3243,4 +3243,26 @@
     <string name="physics_unavailable">此预览不支持</string>
     <string name="physics_stale">场景已更改。请关闭并重新打开物理模拟。</string>
     <string name="physics_failed">模拟失败，动画未更改。</string>
+    <string name="physics_world">世界</string>
+    <string name="physics_density">密度</string>
+    <string name="physics_friction">摩擦系数</string>
+    <string name="physics_linear_damping">线性阻尼</string>
+    <string name="physics_angular_damping">角阻尼</string>
+    <string name="physics_gravity_scale">重力倍率</string>
+    <string name="physics_gravity">重力</string>
+    <string name="physics_substeps">每帧子步数</string>
+    <string name="physics_divider">时间除数</string>
+    <string name="physics_fixed_rotation">锁定旋转</string>
+    <string name="physics_collision">碰撞模式</string>
+    <string name="physics_solid">实体</string>
+    <string name="physics_sensor">传感器</string>
+    <string name="physics_collide_with">碰撞对象</string>
+    <string name="physics_response">物体间碰撞响应</string>
+    <string name="physics_ccd">连续碰撞检测</string>
+    <string name="physics_walls">边界墙</string>
+    <string name="physics_left">左</string>
+    <string name="physics_right">右</string>
+    <string name="physics_contacts">接触事件</string>
+    <string name="physics_dead">不参与模拟</string>
+    <string name="physics_complex">物理预览规模较大。如果变慢或停止，请减少物体数量或缩短范围。</string>
 </resources>

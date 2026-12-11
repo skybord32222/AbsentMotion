@@ -35,33 +35,42 @@ internal fun PhysicsWorkspace(state: EditorState, close: () -> Unit) {
         layers.mapNotNull { layer -> physicsBody(scene, layer, first, last, false)?.let { layer.id to it } }.toMap()
     }
     var selected by remember { mutableStateOf(emptyMap<Long, Boolean>()) }
+    var dead by remember { mutableStateOf(emptySet<Long>()) }
+    var bodySettings by remember { mutableStateOf(emptyMap<Long, BodySettings>()) }
+    var world by remember { mutableStateOf(WorldSettings(width = scene.width.toDouble(), height = scene.height.toDouble())) }
+    var worldSheet by remember { mutableStateOf(false) }
+    var bodySheet by remember { mutableStateOf<Long?>(null) }
     var frame by remember { mutableIntStateOf(first) }
     var playing by remember { mutableStateOf(false) }
     var baking by remember { mutableStateOf(false) }
+    var limited by remember { mutableStateOf(false) }
     var failed by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
-    val bodies = remember(selected) { selected.map { (id, fixed) -> available.getValue(id).copy(fixed = fixed) } }
-    var cache by remember(bodies) { mutableStateOf<Map<Int, Map<Long, PhysicsPose>>?>(null) }
+    val bodies = remember(selected, bodySettings) { selected.map { (id, fixed) -> available.getValue(id).copy(fixed = fixed, settings = bodySettings[id] ?: BodySettings()) } }
+    var cache by remember(bodies, world) { mutableStateOf<Pair<Map<Int, Map<Long, PhysicsPose>>, Map<Int, Int>>?>(null) }
     val stale = state.scene.node !== scene.node
-    LaunchedEffect(bodies) {
+    LaunchedEffect(bodies, world) {
         frame = first
         playing = false
         failed = false
+        limited = false
         if (bodies.isEmpty()) return@LaunchedEffect
         try {
             cache = withContext(Dispatchers.Default) {
                 val job = currentCoroutineContext()
                 val frames = last.toLong() - first + 1
                 val entries = bodies.sumOf { it.last.toLong() - it.first + 1 }
-                require(frames + entries <= 500_000L)
-                buildMap {
-                    simulatePhysics(bodies, first, last, scene.fps) { index, poses ->
+                if (frames + entries > 500_000L) throw PhysicsPreviewLimit()
+                val events = mutableMapOf<Int, Int>()
+                buildMap<Int, Map<Long, PhysicsPose>> {
+                    simulatePhysics(bodies, first, last, scene.fps, world, { e -> events[e.frame] = (events[e.frame] ?: 0) + 1 }, { job.ensureActive() }) { index, poses ->
                         job.ensureActive()
                         put(index, poses)
                     }
-                }
+                } to events.toMap()
             }
         } catch (e: CancellationException) { throw e }
+        catch (_: PhysicsPreviewLimit) { limited = true; failed = true }
         catch (_: Exception) { failed = true }
     }
     LaunchedEffect(playing) {
@@ -71,8 +80,11 @@ internal fun PhysicsWorkspace(state: EditorState, close: () -> Unit) {
     }
     Dialog(onDismissRequest = ::dismiss, properties = sheetDialogProperties()) {
         Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface).systemBarsPadding().padding(12.dp)) {
-            Text(stringResource(R.string.physics_tool), style = MaterialTheme.typography.titleLarge)
-            val poses = cache?.get(frame)
+            Row(Modifier.fillMaxWidth(), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                Text(stringResource(R.string.physics_tool), Modifier.weight(1f), style = MaterialTheme.typography.titleLarge)
+                TextButton(enabled = !baking, onClick = { playing = false; worldSheet = true }) { Text(stringResource(R.string.physics_world)) }
+            }
+            val poses = cache?.first?.get(frame)
             Canvas(Modifier.fillMaxWidth().weight(1f).background(Color(0xff202327))) {
                 val scale = minOf(size.width / scene.width.coerceAtLeast(1), size.height / scene.height.coerceAtLeast(1))
                 val left = (size.width - scene.width * scale) / 2
@@ -89,6 +101,7 @@ internal fun PhysicsWorkspace(state: EditorState, close: () -> Unit) {
                 }
             }
             Text(stringResource(R.string.layer_tool_frame) + " $frame / $last")
+            if ((cache?.second?.get(frame) ?: 0) > 0) Text(stringResource(R.string.physics_contacts) + ": " + cache?.second?.get(frame))
             if (last > first) Slider(value = frame.toFloat(), onValueChange = { playing = false; frame = it.toInt() },
                 valueRange = first.toFloat()..last.toFloat(), enabled = cache != null && !baking)
             LazyColumn(Modifier.fillMaxWidth().weight(1f)) {
@@ -96,18 +109,24 @@ internal fun PhysicsWorkspace(state: EditorState, close: () -> Unit) {
                     Row(Modifier.fillMaxWidth(), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                         Text(layer.shownName(), Modifier.weight(1f))
                         val mode = selected[layer.id]
+                        if (mode != null) TextButton(enabled = !baking, onClick = {
+                            playing = false
+                            bodySheet = layer.id
+                        }) { Text(stringResource(R.string.settings)) }
                         if (layer.id !in available) Text(stringResource(R.string.physics_unavailable))
                         else TextButton(enabled = !baking, onClick = {
                             playing = false
-                            selected = when (mode) {
+                            if (layer.id in dead) dead = dead - layer.id
+                            else selected = when (mode) {
                                 null -> selected + (layer.id to false)
                                 false -> selected + (layer.id to true)
-                                true -> selected - layer.id
+                                true -> { dead = dead + layer.id; selected - layer.id }
                             }
-                        }) { Text(stringResource(when(mode) { null -> R.string.audio_choice_off; false -> R.string.physics_dynamic; true -> R.string.physics_static })) }
+                        }) { Text(stringResource(if (layer.id in dead) R.string.physics_dead else when(mode) { null -> R.string.audio_choice_off; false -> R.string.physics_dynamic; true -> R.string.physics_static })) }
                     }
                 }
             }
+            if (limited || bodies.size > 500) Text(stringResource(R.string.physics_complex))
             if (stale || failed) Text(stringResource(if (stale) R.string.physics_stale else R.string.physics_failed))
             else if ((bodies.isNotEmpty() && cache == null) || baking) LinearProgressIndicator(Modifier.fillMaxWidth())
             Row {
@@ -116,7 +135,7 @@ internal fun PhysicsWorkspace(state: EditorState, close: () -> Unit) {
                 }
                 TextButton(onClick = ::dismiss) { Text(stringResource(R.string.cancel)) }
                 TextButton(enabled = cache != null && !stale && !baking && bodies.any { !it.fixed }, onClick = {
-                    val samples = cache ?: return@TextButton
+                    val samples = cache?.first ?: return@TextButton
                     val dynamic = selected.filterValues { !it }.keys
                     playing = false
                     baking = true
@@ -135,4 +154,17 @@ internal fun PhysicsWorkspace(state: EditorState, close: () -> Unit) {
             }
         }
     }
+    val editId = bodySheet
+    if (worldSheet || editId != null) {
+        fun dismissSettings() { worldSheet = false; bodySheet = null }
+        PhysicsSettingsSheet(
+            if (editId == null) stringResource(R.string.physics_world) else layers.first { it.id == editId }.shownName(),
+            if (editId == null) null else bodySettings[editId] ?: BodySettings(), world, selected[editId] == true, ::dismissSettings,
+        ) { body, changedWorld ->
+            if (editId != null && body != null) bodySettings = bodySettings + (editId to body)
+            else world = changedWorld
+            dismissSettings()
+        }
+    }
+
 }

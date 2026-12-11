@@ -3372,4 +3372,26 @@
     <string name="physics_unavailable">Недоступно в этом предпросмотре</string>
     <string name="physics_stale">Сцена изменилась. Закройте и снова откройте инструмент «Физика».</string>
     <string name="physics_failed">Не удалось выполнить симуляцию. Анимация не изменена.</string>
+    <string name="physics_world">Мир</string>
+    <string name="physics_density">Плотность</string>
+    <string name="physics_friction">Трение</string>
+    <string name="physics_linear_damping">Линейное затухание</string>
+    <string name="physics_angular_damping">Угловое затухание</string>
+    <string name="physics_gravity_scale">Множитель гравитации</string>
+    <string name="physics_gravity">Гравитация</string>
+    <string name="physics_substeps">Подшагов на кадр</string>
+    <string name="physics_divider">Делитель времени</string>
+    <string name="physics_fixed_rotation">Фиксация вращения</string>
+    <string name="physics_collision">Режим столкновений</string>
+    <string name="physics_solid">Твёрдое тело</string>
+    <string name="physics_sensor">Датчик</string>
+    <string name="physics_collide_with">Столкновения с</string>
+    <string name="physics_response">Реакция между телами</string>
+    <string name="physics_ccd">Непрерывное обнаружение столкновений</string>
+    <string name="physics_walls">Стены</string>
+    <string name="physics_left">Слева</string>
+    <string name="physics_right">Справа</string>
+    <string name="physics_contacts">События контакта</string>
+    <string name="physics_dead">Инертное</string>
+    <string name="physics_complex">Большой предпросмотр физики. Если он замедлится или остановится, уменьшите число тел или сократите интервал.</string>
 </resources>

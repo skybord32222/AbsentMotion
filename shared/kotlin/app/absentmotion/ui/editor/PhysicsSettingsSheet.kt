@@ -1,0 +1,112 @@
+package app.absentmotion.ui.editor
+
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import app.absentmotion.R
+import app.absentmotion.physics.*
+import app.absentmotion.platform.sheetDialogProperties
+
+private data class NumberField(val label: Int, val units: String, val value: Double, val min: Double, val max: Double, val integer: Boolean = false)
+
+@Composable
+private fun Check(label: String, checked: Boolean, set: (Boolean) -> Unit) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Text(label, Modifier.weight(1f))
+        Switch(checked, set)
+    }
+}
+
+@Composable
+internal fun PhysicsSettingsSheet(
+    title: String, body: BodySettings?, world: WorldSettings, fixed: Boolean,
+    onDismiss: () -> Unit, save: (BodySettings?, WorldSettings) -> Unit,
+) {
+    var b by remember { mutableStateOf(body ?: BodySettings()) }
+    var w by remember { mutableStateOf(world) }
+    val isBody = body != null
+    fun fields(b: BodySettings, w: WorldSettings) = if (isBody) listOf(
+        NumberField(R.string.physics_density, "kg/m²", b.density, 0.001, 10000.0),
+        NumberField(R.string.physics_friction, "", b.friction, 0.0, 10.0),
+        NumberField(R.string.motion_bounce, "", b.bounce, 0.0, 1.0),
+        NumberField(R.string.draw_pressure_speed, "m/s", b.speed, 0.0, 1000.0),
+        NumberField(R.string.track_direction, "°", b.direction, -36000.0, 36000.0),
+        NumberField(R.string.motion_spin, "°/s", b.spin, -36000.0, 36000.0),
+        NumberField(R.string.physics_linear_damping, "s⁻¹", b.linearDrag, 0.0, 100.0),
+        NumberField(R.string.physics_angular_damping, "s⁻¹", b.angularDrag, 0.0, 100.0),
+        NumberField(R.string.physics_gravity_scale, "×", b.gravityScale, -100.0, 100.0),
+    ) else listOf(
+        NumberField(R.string.physics_gravity, "m/s²", w.gravity, 0.0, 1000.0),
+        NumberField(R.string.track_direction, "°", w.direction, -36000.0, 36000.0),
+        NumberField(R.string.puppet_scale, "px/m", w.pixelsPerMetre, 1.0, 10000.0),
+        NumberField(R.string.physics_substeps, "", w.substeps.toDouble(), 1.0, 16.0, true),
+        NumberField(R.string.physics_divider, "×", w.divider, 0.01, 100.0),
+        NumberField(R.string.compress_quality, "", w.iterations.toDouble(), 1.0, 32.0, true),
+    )
+    val params = fields(b, w)
+    val defaults = fields(BodySettings(), WorldSettings())
+    var values by remember { mutableStateOf(params.map { it.value.toString() }) }
+    fun parsed(i: Int) = values[i].toDoubleOrNull()?.takeIf { d ->
+        d.isFinite() && d in params[i].min..params[i].max && (!params[i].integer || d == d.toInt().toDouble())
+    }
+    Dialog(onDismiss, sheetDialogProperties()) {
+        Surface(Modifier.fillMaxSize()) {
+            Column(Modifier.systemBarsPadding().padding(12.dp)) {
+                Text(title, style = MaterialTheme.typography.titleLarge)
+                Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
+                    for ((i,p) in params.withIndex()) OutlinedTextField(
+                        value = values[i], onValueChange = { raw -> values = values.toMutableList().also { it[i] = raw } },
+                        label = { Text(listOf(stringResource(p.label), p.units).filter { it.isNotEmpty() }.joinToString(" · ")) },
+                        singleLine = true, isError = parsed(i) == null, enabled = !isBody || !fixed || i in 1..2,
+                        modifier = Modifier.fillMaxWidth(),
+                        trailingIcon = {
+                            if (parsed(i) != defaults[i].value) TextButton(onClick = {
+                                values = values.toMutableList().also { it[i] = defaults[i].value.toString() }
+                            }) { Text(stringResource(R.string.audiofx_reset)) }
+                        },
+                        supportingText = { if (parsed(i) == null) Text("${p.min} … ${p.max}") },
+                    )
+                    if (isBody) {
+                        if (!fixed) Check(stringResource(R.string.physics_fixed_rotation), b.fixedRotation) { b = b.copy(fixedRotation = it) }
+                        Text(stringResource(R.string.physics_collision))
+                        Row {
+                            for ((mode, name) in listOf(CollisionMode.Solid to R.string.physics_solid, CollisionMode.Sensor to R.string.physics_sensor, CollisionMode.Disabled to R.string.audio_choice_off))
+                                FilterChip(b.mode == mode, { b = b.copy(mode = mode) }, { Text(stringResource(name)) })
+                        }
+                        Text(stringResource(R.string.structure_group))
+                        Row { for (i in 0..4) FilterChip(b.group == i, { b = b.copy(group = i) }, { Text(('A' + i).toString()) }) }
+                        Text(stringResource(R.string.physics_collide_with))
+                        Row { for (i in 0..4) FilterChip(b.mask and (1 shl i) != 0, { b = b.copy(mask = b.mask xor (1 shl i)) }, { Text(('A' + i).toString()) }) }
+                    } else {
+                        Check(stringResource(R.string.physics_response), w.response) { w = w.copy(response = it) }
+                        Check(stringResource(R.string.physics_ccd), w.continuous) { w = w.copy(continuous = it) }
+                        Text(stringResource(R.string.physics_walls))
+                        for ((side,label) in listOf(Boundary.Top to R.string.caption_position_top, Boundary.Bottom to R.string.caption_position_bottom,
+                            Boundary.Left to R.string.physics_left, Boundary.Right to R.string.physics_right))
+                            Check(stringResource(label), side in w.walls) { on -> w = w.copy(walls = if (on) w.walls + side else w.walls - side) }
+                    }
+                }
+                Row {
+                    TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
+                    TextButton(onClick = {
+                        b = BodySettings(); w = WorldSettings(width = world.width, height = world.height)
+                        values = defaults.map { it.value.toString() }
+                    }) { Text(stringResource(R.string.desk_shortcuts_reset_all)) }
+                    TextButton(enabled = params.indices.all { parsed(it) != null }, onClick = {
+                        val n = params.indices.map { parsed(it) ?: return@TextButton }
+                        if (isBody) save(b.copy(density=n[0], friction=n[1], bounce=n[2], speed=n[3], direction=n[4], spin=n[5],
+                            linearDrag=n[6], angularDrag=n[7], gravityScale=n[8]), world)
+                        else save(null, w.copy(gravity=n[0], direction=n[1], pixelsPerMetre=n[2], substeps=n[3].toInt(), divider=n[4], iterations=n[5].toInt()))
+                    }) { Text(stringResource(R.string.apply)) }
+                }
+            }
+        }
+    }
+}

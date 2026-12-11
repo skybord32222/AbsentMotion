@@ -3243,4 +3243,26 @@
     <string name="physics_unavailable">Tidak tersedia dalam pratonton ini</string>
     <string name="physics_stale">Adegan telah berubah. Tutup dan buka semula Fizik.</string>
     <string name="physics_failed">Simulasi gagal. Animasi tidak berubah.</string>
+    <string name="physics_world">Dunia</string>
+    <string name="physics_density">Ketumpatan</string>
+    <string name="physics_friction">Geseran</string>
+    <string name="physics_linear_damping">Redaman linear</string>
+    <string name="physics_angular_damping">Redaman sudut</string>
+    <string name="physics_gravity_scale">Skala graviti</string>
+    <string name="physics_gravity">Graviti</string>
+    <string name="physics_substeps">Sublangkah setiap bingkai</string>
+    <string name="physics_divider">Pembahagi masa</string>
+    <string name="physics_fixed_rotation">Putaran tetap</string>
+    <string name="physics_collision">Mod perlanggaran</string>
+    <string name="physics_solid">Pepejal</string>
+    <string name="physics_sensor">Penderia</string>
+    <string name="physics_collide_with">Berlanggar dengan</string>
+    <string name="physics_response">Tindak balas antara jasad</string>
+    <string name="physics_ccd">Pengesanan perlanggaran berterusan</string>
+    <string name="physics_walls">Dinding</string>
+    <string name="physics_left">Kiri</string>
+    <string name="physics_right">Kanan</string>
+    <string name="physics_contacts">Peristiwa sentuhan</string>
+    <string name="physics_dead">Lengai</string>
+    <string name="physics_complex">Pratonton fizik besar. Jika menjadi perlahan atau terhenti, kurangkan bilangan jasad atau pendekkan julat.</string>
 </resources>

@@ -14,3 +14,11 @@ The focused tests are shared by Android and desktop. They verify motion, contact
     ./gradlew :app:testFossDebugUnitTest --tests '*PhysicsSimulationTest' --tests '*PhysicsBakeTest'
 
 A passing host-only solver test is not a substitute for checking the real editors on Android and desktop.
+
+## Body and World controls
+
+Use **Settings** next to an enabled layer to edit its physical material, initial motion, drag, signed gravity multiplier, collision group and mask. Positive launch direction and spin are clockwise on screen; speed is metres per physical second. Solid bodies respond to each other only if both masks permit the pair. A sensor reports contact without blocking, and Disabled removes that body's contact and collision response without disabling its gravity or velocity. Dead, unlike a Disabled moving body, leaves both simulation and baking entirely. Cycling participation Off and back on retains the settings for this session. Configuration is session-local until the persistence milestone.
+
+**World** changes gravity, physical scale, the substeps per composition frame (1–16), the physical time divisor (0.01–100), solver quality (1–32 velocity iterations), continuous detection and each boundary wall independently. A divisor of 2 gives half-speed physical motion. Walls apply only to solid bodies, even when body-to-body response or all group bits are off; sensors do not become floor tiles. Contact begin/end transitions are deduplicated per pair, including substeps; the frame readout displays how many contact transitions occurred on the selected frame. This is preview information, not persisted contact output. The inspector rejects invalid values before Apply. Cancel discards its draft; Apply recomputes the preview but does not write the main timeline.
+
+Activation contacts query the solver broadphase before exact overlap testing. Expensive scans check cancellation periodically. Above 500 bodies there is an explicit workload warning; a single contact set over 100,000 logical pairs stops the preview without discarding the settings. These are preview resource limits, not claims of measured device performance.

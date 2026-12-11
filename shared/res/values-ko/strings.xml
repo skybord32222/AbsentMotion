@@ -3243,4 +3243,26 @@
     <string name="physics_unavailable">이 미리보기에서는 사용할 수 없음</string>
     <string name="physics_stale">장면이 변경되었습니다. 물리 도구를 닫고 다시 여세요.</string>
     <string name="physics_failed">시뮬레이션에 실패했습니다. 애니메이션은 변경되지 않았습니다.</string>
+    <string name="physics_world">월드</string>
+    <string name="physics_density">밀도</string>
+    <string name="physics_friction">마찰</string>
+    <string name="physics_linear_damping">선형 감쇠</string>
+    <string name="physics_angular_damping">각 감쇠</string>
+    <string name="physics_gravity_scale">중력 배율</string>
+    <string name="physics_gravity">중력</string>
+    <string name="physics_substeps">프레임당 하위 단계</string>
+    <string name="physics_divider">시간 나눗값</string>
+    <string name="physics_fixed_rotation">회전 고정</string>
+    <string name="physics_collision">충돌 모드</string>
+    <string name="physics_solid">고체</string>
+    <string name="physics_sensor">센서</string>
+    <string name="physics_collide_with">충돌 대상</string>
+    <string name="physics_response">물체 간 충돌 반응</string>
+    <string name="physics_ccd">연속 충돌 감지</string>
+    <string name="physics_walls">벽</string>
+    <string name="physics_left">왼쪽</string>
+    <string name="physics_right">오른쪽</string>
+    <string name="physics_contacts">접촉 이벤트</string>
+    <string name="physics_dead">비활성</string>
+    <string name="physics_complex">규모가 큰 물리 미리보기입니다. 느려지거나 멈추면 물체 수를 줄이거나 구간을 줄이세요.</string>
 </resources>

@@ -3243,4 +3243,26 @@
     <string name="physics_unavailable">Tidak tersedia untuk pratinjau ini</string>
     <string name="physics_stale">Adegan berubah. Tutup dan buka kembali Fisika.</string>
     <string name="physics_failed">Simulasi gagal. Animasi tidak berubah.</string>
+    <string name="physics_world">Dunia</string>
+    <string name="physics_density">Massa jenis</string>
+    <string name="physics_friction">Gesekan</string>
+    <string name="physics_linear_damping">Redaman linear</string>
+    <string name="physics_angular_damping">Redaman sudut</string>
+    <string name="physics_gravity_scale">Skala gravitasi</string>
+    <string name="physics_gravity">Gravitasi</string>
+    <string name="physics_substeps">Sublangkah per bingkai</string>
+    <string name="physics_divider">Pembagi waktu</string>
+    <string name="physics_fixed_rotation">Rotasi tetap</string>
+    <string name="physics_collision">Mode tabrakan</string>
+    <string name="physics_solid">Padat</string>
+    <string name="physics_sensor">Sensor</string>
+    <string name="physics_collide_with">Bertabrakan dengan</string>
+    <string name="physics_response">Respons antarobjek</string>
+    <string name="physics_ccd">Deteksi tabrakan kontinu</string>
+    <string name="physics_walls">Dinding</string>
+    <string name="physics_left">Kiri</string>
+    <string name="physics_right">Kanan</string>
+    <string name="physics_contacts">Peristiwa kontak</string>
+    <string name="physics_dead">Nonaktif</string>
+    <string name="physics_complex">Pratinjau fisika besar. Kurangi jumlah objek atau pendekkan rentang jika melambat atau berhenti.</string>
 </resources>

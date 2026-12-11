@@ -3329,4 +3329,26 @@
     <string name="physics_unavailable">No disponible en esta vista previa</string>
     <string name="physics_stale">La escena cambió. Cierra y vuelve a abrir Física.</string>
     <string name="physics_failed">La simulación falló. No se modificó la animación.</string>
+    <string name="physics_world">Mundo</string>
+    <string name="physics_density">Densidad</string>
+    <string name="physics_friction">Fricción</string>
+    <string name="physics_linear_damping">Amortiguación lineal</string>
+    <string name="physics_angular_damping">Amortiguación angular</string>
+    <string name="physics_gravity_scale">Factor de gravedad</string>
+    <string name="physics_gravity">Gravedad</string>
+    <string name="physics_substeps">Subpasos por fotograma</string>
+    <string name="physics_divider">Divisor de tiempo</string>
+    <string name="physics_fixed_rotation">Rotación fija</string>
+    <string name="physics_collision">Modo de colisión</string>
+    <string name="physics_solid">Sólido</string>
+    <string name="physics_sensor">Sensor</string>
+    <string name="physics_collide_with">Colisionar con</string>
+    <string name="physics_response">Respuesta entre cuerpos</string>
+    <string name="physics_ccd">Detección continua de colisiones</string>
+    <string name="physics_walls">Paredes</string>
+    <string name="physics_left">Izquierda</string>
+    <string name="physics_right">Derecha</string>
+    <string name="physics_contacts">Eventos de contacto</string>
+    <string name="physics_dead">Inerte</string>
+    <string name="physics_complex">Vista previa de física grande. Si se ralentiza o se detiene, usa menos cuerpos o un intervalo más corto.</string>
 </resources>

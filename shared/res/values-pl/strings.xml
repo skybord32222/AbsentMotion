@@ -3372,4 +3372,26 @@
     <string name="physics_unavailable">Niedostępne w tym podglądzie</string>
     <string name="physics_stale">Scena uległa zmianie. Zamknij i ponownie otwórz narzędzie Fizyka.</string>
     <string name="physics_failed">Symulacja nie powiodła się. Animacja nie została zmieniona.</string>
+    <string name="physics_world">Świat</string>
+    <string name="physics_density">Gęstość</string>
+    <string name="physics_friction">Tarcie</string>
+    <string name="physics_linear_damping">Tłumienie liniowe</string>
+    <string name="physics_angular_damping">Tłumienie kątowe</string>
+    <string name="physics_gravity_scale">Skala grawitacji</string>
+    <string name="physics_gravity">Grawitacja</string>
+    <string name="physics_substeps">Podkroki na klatkę</string>
+    <string name="physics_divider">Dzielnik czasu</string>
+    <string name="physics_fixed_rotation">Zablokowany obrót</string>
+    <string name="physics_collision">Tryb kolizji</string>
+    <string name="physics_solid">Bryła</string>
+    <string name="physics_sensor">Czujnik</string>
+    <string name="physics_collide_with">Kolizje z</string>
+    <string name="physics_response">Reakcja między ciałami</string>
+    <string name="physics_ccd">Ciągłe wykrywanie kolizji</string>
+    <string name="physics_walls">Ściany</string>
+    <string name="physics_left">Lewa</string>
+    <string name="physics_right">Prawa</string>
+    <string name="physics_contacts">Zdarzenia kontaktu</string>
+    <string name="physics_dead">Nieaktywne</string>
+    <string name="physics_complex">Duży podgląd fizyki. Jeśli zwolni lub się zatrzyma, zmniejsz liczbę ciał lub skróć zakres.</string>
 </resources>

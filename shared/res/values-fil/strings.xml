@@ -3286,4 +3286,26 @@
     <string name="physics_unavailable">Hindi available sa preview na ito</string>
     <string name="physics_stale">Nagbago ang eksena. Isara at buksan muli ang Pisika.</string>
     <string name="physics_failed">Hindi nagtagumpay ang simulation. Hindi nabago ang animation.</string>
+    <string name="physics_world">Mundo</string>
+    <string name="physics_density">Densidad</string>
+    <string name="physics_friction">Alitan</string>
+    <string name="physics_linear_damping">Linear na damping</string>
+    <string name="physics_angular_damping">Angular na damping</string>
+    <string name="physics_gravity_scale">Salik ng grabidad</string>
+    <string name="physics_gravity">Grabidad</string>
+    <string name="physics_substeps">Mga substep bawat frame</string>
+    <string name="physics_divider">Pambati ng oras</string>
+    <string name="physics_fixed_rotation">Nakapirming pag-ikot</string>
+    <string name="physics_collision">Mode ng banggaan</string>
+    <string name="physics_solid">Solido</string>
+    <string name="physics_sensor">Sensor</string>
+    <string name="physics_collide_with">Bumangga sa</string>
+    <string name="physics_response">Tugon sa banggaan ng mga katawan</string>
+    <string name="physics_ccd">Tuloy-tuloy na pagtukoy ng banggaan</string>
+    <string name="physics_walls">Mga pader</string>
+    <string name="physics_left">Kaliwa</string>
+    <string name="physics_right">Kanan</string>
+    <string name="physics_contacts">Mga kaganapan sa kontak</string>
+    <string name="physics_dead">Hindi aktibo</string>
+    <string name="physics_complex">Malaki ang physics preview. Kung bumagal o huminto ito, bawasan ang mga katawan o paikliin ang saklaw.</string>
 </resources>

@@ -3329,4 +3329,26 @@
     <string name="physics_unavailable">Indisponible dans cet aperçu</string>
     <string name="physics_stale">La scène a changé. Fermez puis rouvrez l’outil Physique.</string>
     <string name="physics_failed">La simulation a échoué. L’animation n’a pas été modifiée.</string>
+    <string name="physics_world">Monde</string>
+    <string name="physics_density">Masse volumique</string>
+    <string name="physics_friction">Frottement</string>
+    <string name="physics_linear_damping">Amortissement linéaire</string>
+    <string name="physics_angular_damping">Amortissement angulaire</string>
+    <string name="physics_gravity_scale">Facteur de gravité</string>
+    <string name="physics_gravity">Gravité</string>
+    <string name="physics_substeps">Sous-pas par image</string>
+    <string name="physics_divider">Diviseur de temps</string>
+    <string name="physics_fixed_rotation">Rotation fixe</string>
+    <string name="physics_collision">Mode de collision</string>
+    <string name="physics_solid">Solide</string>
+    <string name="physics_sensor">Capteur</string>
+    <string name="physics_collide_with">Entrer en collision avec</string>
+    <string name="physics_response">Réponse entre les corps</string>
+    <string name="physics_ccd">Détection continue des collisions</string>
+    <string name="physics_walls">Parois</string>
+    <string name="physics_left">Gauche</string>
+    <string name="physics_right">Droite</string>
+    <string name="physics_contacts">Événements de contact</string>
+    <string name="physics_dead">Inerte</string>
+    <string name="physics_complex">Aperçu physique volumineux. En cas de ralentissement ou d’arrêt, réduisez le nombre de corps ou raccourcissez la plage.</string>
 </resources>

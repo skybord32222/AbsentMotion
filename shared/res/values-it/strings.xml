@@ -3329,4 +3329,26 @@
     <string name="physics_unavailable">Non disponibile in questa anteprima</string>
     <string name="physics_stale">La scena è cambiata. Chiudi e riapri lo strumento Fisica.</string>
     <string name="physics_failed">Simulazione non riuscita. L’animazione non è stata modificata.</string>
+    <string name="physics_world">Mondo</string>
+    <string name="physics_density">Densità</string>
+    <string name="physics_friction">Attrito</string>
+    <string name="physics_linear_damping">Smorzamento lineare</string>
+    <string name="physics_angular_damping">Smorzamento angolare</string>
+    <string name="physics_gravity_scale">Fattore di gravità</string>
+    <string name="physics_gravity">Gravità</string>
+    <string name="physics_substeps">Sottopassi per fotogramma</string>
+    <string name="physics_divider">Divisore temporale</string>
+    <string name="physics_fixed_rotation">Rotazione fissa</string>
+    <string name="physics_collision">Modalità collisione</string>
+    <string name="physics_solid">Solido</string>
+    <string name="physics_sensor">Sensore</string>
+    <string name="physics_collide_with">Collisioni con</string>
+    <string name="physics_response">Risposta tra corpi</string>
+    <string name="physics_ccd">Rilevamento continuo delle collisioni</string>
+    <string name="physics_walls">Pareti</string>
+    <string name="physics_left">Sinistra</string>
+    <string name="physics_right">Destra</string>
+    <string name="physics_contacts">Eventi di contatto</string>
+    <string name="physics_dead">Inerte</string>
+    <string name="physics_complex">Anteprima fisica di grandi dimensioni. Se rallenta o si arresta, riduci il numero di corpi o accorcia l’intervallo.</string>
 </resources>

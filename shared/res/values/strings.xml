@@ -3320,4 +3320,26 @@
     <string name="physics_static">Static</string>
     <string name="physics_stale">The scene changed. Close and reopen Physics.</string>
     <string name="physics_failed">Physics could not compute this scene. Your animation is unchanged.</string>
+    <string name="physics_world">World</string>
+    <string name="physics_density">Density</string>
+    <string name="physics_friction">Friction</string>
+    <string name="physics_linear_damping">Linear damping</string>
+    <string name="physics_angular_damping">Angular damping</string>
+    <string name="physics_gravity_scale">Gravity scale</string>
+    <string name="physics_gravity">Gravity</string>
+    <string name="physics_substeps">Substeps per frame</string>
+    <string name="physics_divider">Time divider</string>
+    <string name="physics_fixed_rotation">Fixed rotation</string>
+    <string name="physics_collision">Collision mode</string>
+    <string name="physics_solid">Solid</string>
+    <string name="physics_sensor">Sensor</string>
+    <string name="physics_collide_with">Collide with</string>
+    <string name="physics_response">Body-to-body response</string>
+    <string name="physics_ccd">Continuous collision detection</string>
+    <string name="physics_walls">Walls</string>
+    <string name="physics_left">Left</string>
+    <string name="physics_right">Right</string>
+    <string name="physics_contacts">Contact events</string>
+    <string name="physics_dead">Dead</string>
+    <string name="physics_complex">Large physics preview. Use fewer bodies or a shorter range if it slows down or stops.</string>
 </resources>

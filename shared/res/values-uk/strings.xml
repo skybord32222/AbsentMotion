@@ -3372,4 +3372,26 @@
     <string name="physics_unavailable">Недоступно в цьому попередньому перегляді</string>
     <string name="physics_stale">Сцену змінено. Закрийте й знову відкрийте інструмент «Фізика».</string>
     <string name="physics_failed">Не вдалося виконати симуляцію. Анімацію не змінено.</string>
+    <string name="physics_world">Світ</string>
+    <string name="physics_density">Густина</string>
+    <string name="physics_friction">Тертя</string>
+    <string name="physics_linear_damping">Лінійне загасання</string>
+    <string name="physics_angular_damping">Кутове загасання</string>
+    <string name="physics_gravity_scale">Множник гравітації</string>
+    <string name="physics_gravity">Гравітація</string>
+    <string name="physics_substeps">Підкроки на кадр</string>
+    <string name="physics_divider">Дільник часу</string>
+    <string name="physics_fixed_rotation">Фіксоване обертання</string>
+    <string name="physics_collision">Режим зіткнення</string>
+    <string name="physics_solid">Тверде тіло</string>
+    <string name="physics_sensor">Датчик</string>
+    <string name="physics_collide_with">Зіткнення з</string>
+    <string name="physics_response">Реакція між тілами</string>
+    <string name="physics_ccd">Безперервне виявлення зіткнень</string>
+    <string name="physics_walls">Стіни</string>
+    <string name="physics_left">Ліворуч</string>
+    <string name="physics_right">Праворуч</string>
+    <string name="physics_contacts">Події контакту</string>
+    <string name="physics_dead">Інертне</string>
+    <string name="physics_complex">Великий попередній перегляд фізики. Якщо він сповільниться або зупиниться, зменште кількість тіл або скоротіть діапазон.</string>
 </resources>

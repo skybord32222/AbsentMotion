@@ -3286,4 +3286,26 @@
     <string name="physics_unavailable">In dieser Vorschau nicht verfügbar</string>
     <string name="physics_stale">Die Szene wurde geändert. Schließe das Physikwerkzeug und öffne es erneut.</string>
     <string name="physics_failed">Die Simulation ist fehlgeschlagen. Die Animation wurde nicht geändert.</string>
+    <string name="physics_world">Welt</string>
+    <string name="physics_density">Dichte</string>
+    <string name="physics_friction">Reibung</string>
+    <string name="physics_linear_damping">Lineare Dämpfung</string>
+    <string name="physics_angular_damping">Winkeldämpfung</string>
+    <string name="physics_gravity_scale">Schwerkraftfaktor</string>
+    <string name="physics_gravity">Schwerkraft</string>
+    <string name="physics_substeps">Teilschritte pro Bild</string>
+    <string name="physics_divider">Zeitdivisor</string>
+    <string name="physics_fixed_rotation">Rotation sperren</string>
+    <string name="physics_collision">Kollisionsmodus</string>
+    <string name="physics_solid">Festkörper</string>
+    <string name="physics_sensor">Sensor</string>
+    <string name="physics_collide_with">Kollision mit</string>
+    <string name="physics_response">Kollisionsreaktion zwischen Körpern</string>
+    <string name="physics_ccd">Kontinuierliche Kollisionserkennung</string>
+    <string name="physics_walls">Wände</string>
+    <string name="physics_left">Links</string>
+    <string name="physics_right">Rechts</string>
+    <string name="physics_contacts">Kontaktereignisse</string>
+    <string name="physics_dead">Inaktiv</string>
+    <string name="physics_complex">Große Physikvorschau. Wird sie langsam oder hält sie an, verwende weniger Körper oder einen kürzeren Bereich.</string>
 </resources>

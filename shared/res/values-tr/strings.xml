@@ -3286,4 +3286,26 @@
     <string name="physics_unavailable">Bu önizlemede kullanılamaz</string>
     <string name="physics_stale">Sahne değişti. Fizik aracını kapatıp yeniden açın.</string>
     <string name="physics_failed">Simülasyon başarısız oldu. Animasyon değiştirilmedi.</string>
+    <string name="physics_world">Dünya</string>
+    <string name="physics_density">Yoğunluk</string>
+    <string name="physics_friction">Sürtünme</string>
+    <string name="physics_linear_damping">Doğrusal sönüm</string>
+    <string name="physics_angular_damping">Açısal sönüm</string>
+    <string name="physics_gravity_scale">Yerçekimi çarpanı</string>
+    <string name="physics_gravity">Yerçekimi</string>
+    <string name="physics_substeps">Kare başına alt adım</string>
+    <string name="physics_divider">Zaman böleni</string>
+    <string name="physics_fixed_rotation">Dönüşü sabitle</string>
+    <string name="physics_collision">Çarpışma modu</string>
+    <string name="physics_solid">Katı</string>
+    <string name="physics_sensor">Algılayıcı</string>
+    <string name="physics_collide_with">Çarpışacağı gruplar</string>
+    <string name="physics_response">Cisimler arası tepki</string>
+    <string name="physics_ccd">Sürekli çarpışma algılama</string>
+    <string name="physics_walls">Duvarlar</string>
+    <string name="physics_left">Sol</string>
+    <string name="physics_right">Sağ</string>
+    <string name="physics_contacts">Temas olayları</string>
+    <string name="physics_dead">Etkisiz</string>
+    <string name="physics_complex">Büyük fizik önizlemesi. Yavaşlar veya durursa cisim sayısını azaltın ya da aralığı kısaltın.</string>
 </resources>

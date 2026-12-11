@@ -3286,4 +3286,26 @@
     <string name="physics_unavailable">Niet beschikbaar in dit voorbeeld</string>
     <string name="physics_stale">De scène is veranderd. Sluit Fysica en open het opnieuw.</string>
     <string name="physics_failed">De simulatie is mislukt. De animatie is niet gewijzigd.</string>
+    <string name="physics_world">Wereld</string>
+    <string name="physics_density">Dichtheid</string>
+    <string name="physics_friction">Wrijving</string>
+    <string name="physics_linear_damping">Lineaire demping</string>
+    <string name="physics_angular_damping">Hoekdemping</string>
+    <string name="physics_gravity_scale">Zwaartekrachtfactor</string>
+    <string name="physics_gravity">Zwaartekracht</string>
+    <string name="physics_substeps">Deelstappen per frame</string>
+    <string name="physics_divider">Tijddeler</string>
+    <string name="physics_fixed_rotation">Vaste rotatie</string>
+    <string name="physics_collision">Botsingsmodus</string>
+    <string name="physics_solid">Vast</string>
+    <string name="physics_sensor">Sensor</string>
+    <string name="physics_collide_with">Botsen met</string>
+    <string name="physics_response">Botsingsreactie tussen lichamen</string>
+    <string name="physics_ccd">Continue botsingsdetectie</string>
+    <string name="physics_walls">Wanden</string>
+    <string name="physics_left">Links</string>
+    <string name="physics_right">Rechts</string>
+    <string name="physics_contacts">Contactgebeurtenissen</string>
+    <string name="physics_dead">Inert</string>
+    <string name="physics_complex">Groot fysicavoorbeeld. Gebruik minder lichamen of een korter bereik als het vertraagt of stopt.</string>
 </resources>

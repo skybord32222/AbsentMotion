@@ -3243,4 +3243,26 @@
     <string name="physics_unavailable">このプレビューでは使用できません</string>
     <string name="physics_stale">シーンが変更されました。物理演算を閉じて開き直してください。</string>
     <string name="physics_failed">シミュレーションできませんでした。アニメーションは変更されていません。</string>
+    <string name="physics_world">ワールド</string>
+    <string name="physics_density">密度</string>
+    <string name="physics_friction">摩擦</string>
+    <string name="physics_linear_damping">並進減衰</string>
+    <string name="physics_angular_damping">回転減衰</string>
+    <string name="physics_gravity_scale">重力倍率</string>
+    <string name="physics_gravity">重力</string>
+    <string name="physics_substeps">フレームあたりのサブステップ</string>
+    <string name="physics_divider">時間の除数</string>
+    <string name="physics_fixed_rotation">回転を固定</string>
+    <string name="physics_collision">衝突モード</string>
+    <string name="physics_solid">固体</string>
+    <string name="physics_sensor">センサー</string>
+    <string name="physics_collide_with">衝突するグループ</string>
+    <string name="physics_response">物体間の衝突応答</string>
+    <string name="physics_ccd">連続衝突判定</string>
+    <string name="physics_walls">壁</string>
+    <string name="physics_left">左</string>
+    <string name="physics_right">右</string>
+    <string name="physics_contacts">接触イベント</string>
+    <string name="physics_dead">物理演算なし</string>
+    <string name="physics_complex">大規模な物理プレビューです。遅くなったり停止したりする場合は、物体数を減らすか範囲を短くしてください。</string>
 </resources>

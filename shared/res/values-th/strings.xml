@@ -3243,4 +3243,26 @@
     <string name="physics_unavailable">ใช้ไม่ได้ในตัวอย่างนี้</string>
     <string name="physics_stale">ฉากมีการเปลี่ยนแปลง ให้ปิดแล้วเปิดฟิสิกส์อีกครั้ง</string>
     <string name="physics_failed">จำลองไม่สำเร็จ ภาพเคลื่อนไหวไม่มีการเปลี่ยนแปลง</string>
+    <string name="physics_world">โลก</string>
+    <string name="physics_density">ความหนาแน่น</string>
+    <string name="physics_friction">แรงเสียดทาน</string>
+    <string name="physics_linear_damping">การหน่วงเชิงเส้น</string>
+    <string name="physics_angular_damping">การหน่วงเชิงมุม</string>
+    <string name="physics_gravity_scale">ตัวคูณแรงโน้มถ่วง</string>
+    <string name="physics_gravity">แรงโน้มถ่วง</string>
+    <string name="physics_substeps">จำนวนขั้นย่อยต่อเฟรม</string>
+    <string name="physics_divider">ตัวหารเวลา</string>
+    <string name="physics_fixed_rotation">ล็อกการหมุน</string>
+    <string name="physics_collision">โหมดการชน</string>
+    <string name="physics_solid">วัตถุแข็ง</string>
+    <string name="physics_sensor">เซ็นเซอร์</string>
+    <string name="physics_collide_with">ชนกับกลุ่ม</string>
+    <string name="physics_response">การตอบสนองต่อการชนระหว่างวัตถุ</string>
+    <string name="physics_ccd">ตรวจจับการชนแบบต่อเนื่อง</string>
+    <string name="physics_walls">ผนัง</string>
+    <string name="physics_left">ซ้าย</string>
+    <string name="physics_right">ขวา</string>
+    <string name="physics_contacts">เหตุการณ์สัมผัส</string>
+    <string name="physics_dead">ไม่จำลอง</string>
+    <string name="physics_complex">ตัวอย่างฟิสิกส์มีขนาดใหญ่ หากทำงานช้าหรือหยุด ให้ลดจำนวนวัตถุหรือช่วงเวลา</string>
 </resources>

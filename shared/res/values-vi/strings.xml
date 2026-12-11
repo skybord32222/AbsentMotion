@@ -3243,4 +3243,26 @@
     <string name="physics_unavailable">Không khả dụng trong bản xem trước này</string>
     <string name="physics_stale">Cảnh đã thay đổi. Hãy đóng rồi mở lại Vật lý.</string>
     <string name="physics_failed">Mô phỏng không thành công. Hoạt ảnh không thay đổi.</string>
+    <string name="physics_world">Thế giới</string>
+    <string name="physics_density">Khối lượng riêng</string>
+    <string name="physics_friction">Ma sát</string>
+    <string name="physics_linear_damping">Giảm chấn tuyến tính</string>
+    <string name="physics_angular_damping">Giảm chấn góc</string>
+    <string name="physics_gravity_scale">Hệ số trọng lực</string>
+    <string name="physics_gravity">Trọng lực</string>
+    <string name="physics_substeps">Bước phụ mỗi khung hình</string>
+    <string name="physics_divider">Số chia thời gian</string>
+    <string name="physics_fixed_rotation">Khóa xoay</string>
+    <string name="physics_collision">Chế độ va chạm</string>
+    <string name="physics_solid">Vật rắn</string>
+    <string name="physics_sensor">Cảm biến</string>
+    <string name="physics_collide_with">Va chạm với</string>
+    <string name="physics_response">Phản ứng giữa các vật thể</string>
+    <string name="physics_ccd">Phát hiện va chạm liên tục</string>
+    <string name="physics_walls">Tường</string>
+    <string name="physics_left">Trái</string>
+    <string name="physics_right">Phải</string>
+    <string name="physics_contacts">Sự kiện tiếp xúc</string>
+    <string name="physics_dead">Không hoạt động</string>
+    <string name="physics_complex">Bản xem trước vật lý lớn. Nếu chạy chậm hoặc dừng, hãy giảm số vật thể hoặc rút ngắn khoảng thời gian.</string>
 </resources>

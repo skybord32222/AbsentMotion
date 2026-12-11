@@ -3286,4 +3286,26 @@
     <string name="physics_unavailable">اس پیش منظر میں دستیاب نہیں</string>
     <string name="physics_stale">منظر بدل گیا ہے۔ طبیعیات کو بند کر کے دوبارہ کھولیں۔</string>
     <string name="physics_failed">سمولیشن ناکام رہی۔ اینیمیشن تبدیل نہیں ہوئی۔</string>
+    <string name="physics_world">دنیا</string>
+    <string name="physics_density">کثافت</string>
+    <string name="physics_friction">رگڑ</string>
+    <string name="physics_linear_damping">خطی تخفیف</string>
+    <string name="physics_angular_damping">زاویائی تخفیف</string>
+    <string name="physics_gravity_scale">کشش ثقل کا عامل</string>
+    <string name="physics_gravity">کشش ثقل</string>
+    <string name="physics_substeps">فی فریم ذیلی مراحل</string>
+    <string name="physics_divider">وقت کا مقسوم علیہ</string>
+    <string name="physics_fixed_rotation">گردش مقفل</string>
+    <string name="physics_collision">تصادم کی قسم</string>
+    <string name="physics_solid">ٹھوس</string>
+    <string name="physics_sensor">حساسہ</string>
+    <string name="physics_collide_with">ان سے تصادم</string>
+    <string name="physics_response">اجسام کے درمیان تصادم کا ردعمل</string>
+    <string name="physics_ccd">تصادم کی مسلسل شناخت</string>
+    <string name="physics_walls">دیواریں</string>
+    <string name="physics_left">بائیں</string>
+    <string name="physics_right">دائیں</string>
+    <string name="physics_contacts">رابطے کے واقعات</string>
+    <string name="physics_dead">غیر فعال</string>
+    <string name="physics_complex">طبیعیات کا پیش منظر بڑا ہے۔ اگر یہ سست ہو یا رک جائے تو اجسام کم کریں یا دورانیہ گھٹائیں۔</string>
 </resources>

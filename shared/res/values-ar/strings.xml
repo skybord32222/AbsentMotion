@@ -3458,4 +3458,26 @@
     <string name="physics_unavailable">غير متاح في هذه المعاينة</string>
     <string name="physics_stale">تغيّر المشهد. أغلق الفيزياء ثم افتحها مجددًا.</string>
     <string name="physics_failed">فشلت المحاكاة. لم تتغير الحركة.</string>
+    <string name="physics_world">العالم</string>
+    <string name="physics_density">الكثافة</string>
+    <string name="physics_friction">الاحتكاك</string>
+    <string name="physics_linear_damping">التخميد الخطي</string>
+    <string name="physics_angular_damping">التخميد الزاوي</string>
+    <string name="physics_gravity_scale">معامل الجاذبية</string>
+    <string name="physics_gravity">الجاذبية</string>
+    <string name="physics_substeps">الخطوات الفرعية لكل إطار</string>
+    <string name="physics_divider">قاسم الزمن</string>
+    <string name="physics_fixed_rotation">تثبيت الدوران</string>
+    <string name="physics_collision">وضع التصادم</string>
+    <string name="physics_solid">صلب</string>
+    <string name="physics_sensor">مستشعر</string>
+    <string name="physics_collide_with">التصادم مع</string>
+    <string name="physics_response">الاستجابة بين الأجسام</string>
+    <string name="physics_ccd">الكشف المستمر عن التصادم</string>
+    <string name="physics_walls">الجدران</string>
+    <string name="physics_left">اليسار</string>
+    <string name="physics_right">اليمين</string>
+    <string name="physics_contacts">أحداث التلامس</string>
+    <string name="physics_dead">خامل</string>
+    <string name="physics_complex">معاينة فيزيائية كبيرة. استخدم أجسامًا أقل أو نطاقًا أقصر إذا تباطأت أو توقفت.</string>
 </resources>
