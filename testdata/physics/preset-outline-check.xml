@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<scene title="Physics preset outline check" width="480" height="360" exportWidth="480" exportHeight="360" bgcolor="#ff17202b" totalTime="2999" fps="30" am="app.absentmotion" amver="1002592" amplatform="android">
+  <shape id="1" label="Arrow" startTime="0" endTime="2999" fillType="color" s=".arrow">
+    <transform><location value="55,90,0"/><rotation value="-30"/></transform><fillColor value="#ff60a5fa"/>
+    <property name="end" type="vec2" value="80,0"/><property name="lineWidth" type="float" value="10"/><property name="headWidth" type="float" value="40"/><property name="headLength" type="float" value="30"/>
+  </shape>
+  <shape id="2" label="Drop" startTime="0" endTime="2999" fillType="color" s=".teardrop">
+    <transform><location value="215,100,0"/></transform><fillColor value="#fffbbf24"/>
+    <property name="radius" type="float" value="20"/><property name="tail" type="float" value="60"/><property name="squeeze" type="float" value="2.5"/><property name="tailWidth" type="float" value="2"/>
+  </shape>
+  <shape id="3" label="Flower" startTime="0" endTime="2999" fillType="color" s=".multifoil">
+    <transform><location value="340,70,0"/></transform><fillColor value="#ffa78bfa"/>
+    <property name="pointCount" type="float" value="5"/><property name="outerRadius" type="float" value="40"/><property name="innerRadius" type="float" value="20"/>
+  </shape>
+  <shape id="4" label="Floor" startTime="0" endTime="2999" fillType="color" s=".rect">
+    <transform><location value="240,305,0"/></transform><fillColor value="#ff94a3b8"/><property name="size" type="vec2" value="220,8"/>
+  </shape>
+</scene>

@@ -32,6 +32,64 @@ class PhysicsColliderAdapterTest {
         val wouldShear=p.withTransform("scale",2f,1f)
         assertNull(physicsBody(scene(wouldShear,c),c,0,29,false))
     }
+    @Test fun detailedNativeArrowKeepsShaftAndHeadInsteadOfCentredBoxThroughBake() {
+        val arrow=layer(7,".arrow",120f,80f).withProp("start","vec2",0f,0f).withProp("end","vec2",80f,0f)
+            .withProp("lineWidth","float",10f).withProp("headWidth","float",40f).withProp("headLength","float",30f)
+            .withTransform("scale",1.5f,1.5f).withTransform("rotation",35f)
+        val source=Scene.parse(scene(arrow).toXml())
+        val old=ShapeOutlines.native
+        try {
+            ShapeOutlines.native={ xml,_,rounded ->
+                val nativeInput=Scene.parse(xml).layer(7)!!
+                assertEquals(".arrow",nativeInput.shape);assertTrue(rounded)
+                assertEquals(80f,nativeInput.prop("end")!!.first(),0f)
+                "M0 5L50 5L50 20L80 0L50 -20L50 -5L0 -5Z"
+            }
+            val body=physicsBody(source,source.layer(7)!!,0,20,false,BodySettings(spin=80.0))!!
+            val mesh=body.mesh!!
+            assertFalse(mesh.fallback)
+            assertTrue(mesh.contains(112.5,0.0))
+            assertFalse(mesh.contains(30.0,18.0))
+            assertEquals(120.0,body.width,0.01)
+            val frames=buildMap { simulatePhysics(listOf(body),0,20,30){f,p->put(f,p)} }
+            val output=Scene.parse(transferPhysicsBake(source,bakePhysics(source,frames,setOf(7)),setOf(7),0..20){}.toXml())
+            for((f,poses) in frames) {
+                val transform=output.place(output.layer(7)!!,output.frameTime(f))
+                val pose=poses.getValue(7)
+                val ang=Math.toRadians(transform.rot.toDouble());val a=Math.toRadians(pose.angle)
+                for (point in listOf(0.0 to 5.0,50.0 to 20.0,80.0 to 0.0,50.0 to -20.0)) {
+                    val x=point.first*transform.sx;val y=point.second*transform.sy
+                    assertEquals(pose.x+1.5*(point.first*cos(a)-point.second*sin(a)),transform.x+x*cos(ang)-y*sin(ang),0.05)
+                    assertEquals(pose.y+1.5*(point.first*sin(a)+point.second*cos(a)),transform.y+x*sin(ang)+y*cos(ang),0.05)
+                }
+            }
+        } finally { ShapeOutlines.native=old }
+    }
+    @Test fun curvedNativePresetsKeepTheirRecessesAndHandleMissingOutline() {
+        val old=ShapeOutlines.native
+        try {
+            val paths=mapOf(".teardrop" to "M20 0C20 -11.0457 8 -24 2 -60L-2 -60C-8 -24 -20 -11.0457 -20 0C-20 11.0457 -11.0457 20 2.38498e-07 20C11.0457 20 20 11.0457 20 -3.49691e-06Z",".multifoil" to "M11.7557 -16.1803C11.7557 -16.1803 12.5664 -40 -1.74846e-06 -40C-12.5664 -40 -11.7557 -16.1803 -11.7557 -16.1803C-11.7557 -16.1803 -34.159 -24.312 -38.0423 -12.3607C-41.9255 -0.409351 -19.0211 6.18034 -19.0211 6.18034C-19.0211 6.18034 -33.6778 24.9744 -23.5114 32.3607C-13.345 39.747 2.38498e-07 20 2.38498e-07 20C2.38498e-07 20 13.345 39.747 23.5114 32.3607C33.6778 24.9743 19.0211 6.18034 19.0211 6.18034C19.0211 6.18034 41.9255 -0.409364 38.0423 -12.3607C34.159 -24.312 11.7557 -16.1803 11.7557 -16.1803Z")
+            for((name,path) in paths) {
+                val outline=layer(1,name,100f,100f)
+                val scene=scene(outline)
+                ShapeOutlines.native={_,_,_->path}
+                val body=physicsBody(scene,outline,0,3,false)!!
+                val mesh=body.mesh!!
+                assertFalse(name,mesh.fallback)
+                assertTrue(mesh.contains(0.0,0.0))
+                if(name==".teardrop") {
+                    assertTrue(mesh.contains(0.0,-52.0));assertFalse(mesh.contains(16.0,-52.0))
+                } else {
+                    assertTrue(mesh.contains(0.0,-37.0));assertFalse(mesh.contains(0.0,30.0))
+                }
+                var frames=0
+                simulatePhysics(listOf(body),0,3,30) { _,poses->assertTrue(poses.getValue(1).y.isFinite());frames++ }
+                assertEquals(4,frames)
+                ShapeOutlines.native={_,_,_->null}
+                assertTrue(physicsBody(scene,outline,0,3,false)!!.mesh!!.fallback)
+            }
+        } finally { ShapeOutlines.native=old }
+    }
     @Test fun actualStarEllipseGroupAndGlyphContoursHaveUsefulCollisionGeometry() {
         val star=layer(1,".star",100f,100f).withProp("outerRadius","float",24f).withProp("innerRadius","float",8f)
         val ellipse=layer(2,".circle",40f,40f).withTransform("scale",-2f,1f)

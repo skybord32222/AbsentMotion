@@ -4,6 +4,19 @@ import app.absentmotion.model.*
 import app.absentmotion.physics.*
 import kotlin.math.*
 
+private val nativePhysicsPresets=setOf(".arrow",".teardrop",".multifoil")
+
+private fun nativePresetContours(layer:Layer,sx:Double,sy:Double):List<Contour> {
+    val svg=try { ShapeOutlines.svg(layer,rounded=true) } catch (_:LinkageError) { null } catch (_:IllegalArgumentException) { null }
+    if(svg.isNullOrEmpty() || svg.length>200_000) return emptyList()
+    return parseSvgPath(svg).map { c ->
+        if(!c.closed || c.knots.size<3) return@map c
+        val first=c.knots.first();val last=c.knots.last()
+        if(hypot((first.p.x-last.p.x)*sx,(first.p.y-last.p.y)*sy)>=0.0001) return@map c
+        c.copy(knots=listOf(first.copy(inHandle=last.inHandle ?: first.inHandle))+c.knots.subList(1,c.knots.lastIndex))
+    }.withHoles()
+}
+
 internal fun collisionContours(layer:Layer, sx:Double, sy:Double, precision:Int, timeMs:Int=0, fps:Int=30, outline:List<Contour>?=null, depth:Int=0): Pair<List<PhysicsContour>,Boolean>? {
     val budget=128*precision.coerceIn(1,4)
     fun point(x:Double,y:Double)=PVertex(x*sx,y*sy)
@@ -86,7 +99,7 @@ internal fun collisionContours(layer:Layer, sx:Double, sy:Double, precision:Int,
         return listOf(PhysicsContour(rect(layer.wrapWidth/2.0,(layer.textSize*1.25*layer.content.lines().size)/2))) to true
     }
     if(layer.kind!="shape") return null
-    val raw=layer.contours.orEmpty()
+    val raw=if(layer.shape in nativePhysicsPresets) nativePresetContours(layer,sx,sy) else layer.contours.orEmpty()
     if(raw.isNotEmpty()) {
         var fallback=false
         val result=raw.flatMap { c ->
