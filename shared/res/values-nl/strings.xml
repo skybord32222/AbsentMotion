@@ -3280,4 +3280,10 @@
     <string name="easing_keys_elsewhere">Je keyframes staan op het tabblad %1$s. Open dat tabblad en tik daarna op Easing.</string>
     <string name="export_hardware_interpolation">Hardware-interpolatie</string>
     <string name="export_hardware_interpolation_hint">NvOFFRUC verdubbelt de framerate met NVIDIA Optical Flow. De bestandsduur blijft gelijk; oudere NVIDIA-kaarten coderen gewoon.</string>
+    <string name="physics_tool">Fysica</string>
+    <string name="physics_dynamic">Dynamisch</string>
+    <string name="physics_static">Statisch</string>
+    <string name="physics_unavailable">Niet beschikbaar in dit voorbeeld</string>
+    <string name="physics_stale">De scène is veranderd. Sluit Fysica en open het opnieuw.</string>
+    <string name="physics_failed">De simulatie is mislukt. De animatie is niet gewijzigd.</string>
 </resources>

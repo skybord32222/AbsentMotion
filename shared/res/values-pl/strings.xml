@@ -3366,4 +3366,10 @@
     <string name="easing_keys_elsewhere">Twoje klatki kluczowe są na karcie %1$s. Otwórz tę kartę, a potem dotknij Wygładzanie.</string>
     <string name="export_hardware_interpolation">Interpolacja sprzętowa</string>
     <string name="export_hardware_interpolation_hint">NvOFFRUC podwaja liczbę klatek dzięki NVIDIA Optical Flow. Długość pliku się nie zmienia; starsze karty NVIDIA kodują normalnie.</string>
+    <string name="physics_tool">Fizyka</string>
+    <string name="physics_dynamic">Dynamiczny</string>
+    <string name="physics_static">Statyczny</string>
+    <string name="physics_unavailable">Niedostępne w tym podglądzie</string>
+    <string name="physics_stale">Scena uległa zmianie. Zamknij i ponownie otwórz narzędzie Fizyka.</string>
+    <string name="physics_failed">Symulacja nie powiodła się. Animacja nie została zmieniona.</string>
 </resources>

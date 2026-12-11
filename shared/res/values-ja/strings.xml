@@ -3237,4 +3237,10 @@
     <string name="easing_keys_elsewhere">キーフレームは%1$sタブにあります。そのタブを開いてから、イージングをタップしてください。</string>
     <string name="export_hardware_interpolation">ハードウェア補間</string>
     <string name="export_hardware_interpolation_hint">NvOFFRUC は NVIDIA Optical Flow でフレームレートを 2 倍にします。ファイルの長さは変わりません。古い NVIDIA カードでは通常のエンコードになります。</string>
+    <string name="physics_tool">物理演算</string>
+    <string name="physics_dynamic">動的</string>
+    <string name="physics_static">静的</string>
+    <string name="physics_unavailable">このプレビューでは使用できません</string>
+    <string name="physics_stale">シーンが変更されました。物理演算を閉じて開き直してください。</string>
+    <string name="physics_failed">シミュレーションできませんでした。アニメーションは変更されていません。</string>
 </resources>

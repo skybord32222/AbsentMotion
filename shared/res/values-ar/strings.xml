@@ -3452,4 +3452,10 @@
     <string name="easing_keys_elsewhere">إطاراتك المفتاحية موجودة في تبويب %1$s. افتح هذا التبويب، ثم اضغط «التخفيف».</string>
     <string name="export_hardware_interpolation">استيفاء بالعتاد</string>
     <string name="export_hardware_interpolation_hint">يضاعف NvOFFRUC معدل الإطارات عبر NVIDIA Optical Flow. تبقى مدة الملف كما هي؛ وتعاود بطاقات NVIDIA الأقدم الترميز العادي.</string>
+    <string name="physics_tool">الفيزياء</string>
+    <string name="physics_dynamic">ديناميكي</string>
+    <string name="physics_static">ثابت</string>
+    <string name="physics_unavailable">غير متاح في هذه المعاينة</string>
+    <string name="physics_stale">تغيّر المشهد. أغلق الفيزياء ثم افتحها مجددًا.</string>
+    <string name="physics_failed">فشلت المحاكاة. لم تتغير الحركة.</string>
 </resources>

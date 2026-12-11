@@ -3366,4 +3366,10 @@
     <string name="easing_keys_elsewhere">Ключевые кадры находятся на вкладке %1$s. Откройте её и нажмите Сглаживание.</string>
     <string name="export_hardware_interpolation">Аппаратная интерполяция</string>
     <string name="export_hardware_interpolation_hint">NvOFFRUC удваивает частоту кадров через NVIDIA Optical Flow. Длительность файла не меняется; на старых картах NVIDIA останется обычное кодирование.</string>
+    <string name="physics_tool">Физика</string>
+    <string name="physics_dynamic">Динамическое</string>
+    <string name="physics_static">Статическое</string>
+    <string name="physics_unavailable">Недоступно в этом предпросмотре</string>
+    <string name="physics_stale">Сцена изменилась. Закройте и снова откройте инструмент «Физика».</string>
+    <string name="physics_failed">Не удалось выполнить симуляцию. Анимация не изменена.</string>
 </resources>

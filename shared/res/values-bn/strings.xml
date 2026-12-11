@@ -3280,4 +3280,10 @@
     <string name="easing_keys_elsewhere">আপনার কীফ্রেমগুলো %1$s ট্যাবে আছে। ওই ট্যাব খুলুন, তারপর ইজিং-এ ট্যাপ করুন।</string>
     <string name="export_hardware_interpolation">হার্ডওয়্যার ইন্টারপোলেশন</string>
     <string name="export_hardware_interpolation_hint">NvOFFRUC NVIDIA Optical Flow দিয়ে ফ্রেম হার দ্বিগুণ করে। ফাইলের দৈর্ঘ্য একই থাকে; পুরোনো NVIDIA কার্ড সাধারণ এনকোডিংয়ে ফিরে যায়।</string>
+    <string name="physics_tool">পদার্থবিদ্যা</string>
+    <string name="physics_dynamic">গতিশীল</string>
+    <string name="physics_static">স্থির</string>
+    <string name="physics_unavailable">এই প্রাকদর্শনে উপলভ্য নয়</string>
+    <string name="physics_stale">দৃশ্যটি বদলেছে। পদার্থবিদ্যা বন্ধ করে আবার খুলুন।</string>
+    <string name="physics_failed">সিমুলেশন ব্যর্থ হয়েছে। অ্যানিমেশন বদলায়নি।</string>
 </resources>

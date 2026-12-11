@@ -3237,4 +3237,10 @@
     <string name="easing_keys_elsewhere">Keyframe Anda ada di tab %1$s. Buka tab itu, lalu ketuk Easing.</string>
     <string name="export_hardware_interpolation">Interpolasi perangkat keras</string>
     <string name="export_hardware_interpolation_hint">NvOFFRUC menggandakan laju bingkai dengan NVIDIA Optical Flow. Durasi berkas tetap sama; kartu NVIDIA lama kembali ke pengodean biasa.</string>
+    <string name="physics_tool">Fisika</string>
+    <string name="physics_dynamic">Dinamis</string>
+    <string name="physics_static">Statis</string>
+    <string name="physics_unavailable">Tidak tersedia untuk pratinjau ini</string>
+    <string name="physics_stale">Adegan berubah. Tutup dan buka kembali Fisika.</string>
+    <string name="physics_failed">Simulasi gagal. Animasi tidak berubah.</string>
 </resources>

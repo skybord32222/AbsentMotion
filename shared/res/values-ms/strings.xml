@@ -3237,4 +3237,10 @@
     <string name="easing_keys_elsewhere">Bingkai kunci anda berada pada tab %1$s. Buka tab itu, kemudian ketik Pelembutan.</string>
     <string name="export_hardware_interpolation">Interpolasi perkakasan</string>
     <string name="export_hardware_interpolation_hint">NvOFFRUC menggandakan kadar bingkai dengan NVIDIA Optical Flow. Tempoh fail kekal sama; kad NVIDIA lama kembali kepada pengekodan biasa.</string>
+    <string name="physics_tool">Fizik</string>
+    <string name="physics_dynamic">Dinamik</string>
+    <string name="physics_static">Statik</string>
+    <string name="physics_unavailable">Tidak tersedia dalam pratonton ini</string>
+    <string name="physics_stale">Adegan telah berubah. Tutup dan buka semula Fizik.</string>
+    <string name="physics_failed">Simulasi gagal. Animasi tidak berubah.</string>
 </resources>

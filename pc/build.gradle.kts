@@ -16,6 +16,7 @@ val androidApi = System.getenv("AM_ANDROID_API")?.let { files(it) } ?: files(lay
 
 kotlin {
     jvmToolchain(21)
+    sourceSets.test { kotlin.srcDir("../shared/test/kotlin") }
     sourceSets.main {
         kotlin.srcDir("src/standins/kotlin")
         kotlin.srcDir("../shared/kotlin")
@@ -65,6 +66,7 @@ val generateBuildConfig = tasks.register("generateBuildConfig") {
 tasks.matching { it.name == "compileKotlin" }.configureEach { dependsOn(generateBuildConfig) }
 
 dependencies {
+    implementation("org.dyn4j:dyn4j:5.0.2")
     implementation(compose.desktop.currentOs)
     implementation(compose.material3)
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-swing:1.9.0")

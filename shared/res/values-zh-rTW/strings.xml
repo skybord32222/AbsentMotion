@@ -3237,4 +3237,10 @@
     <string name="easing_keys_elsewhere">你的關鍵影格位於%1$s分頁。請打開該分頁，然後點按緩動。</string>
     <string name="export_hardware_interpolation">硬體補幀</string>
     <string name="export_hardware_interpolation_hint">NvOFFRUC 透過 NVIDIA Optical Flow 將影格率加倍。檔案長度不變；較舊的 NVIDIA 顯示卡會退回一般編碼。</string>
+    <string name="physics_tool">物理模擬</string>
+    <string name="physics_dynamic">動態</string>
+    <string name="physics_static">靜態</string>
+    <string name="physics_unavailable">無法在此預覽中使用</string>
+    <string name="physics_stale">場景已變更。請關閉並重新開啟物理模擬。</string>
+    <string name="physics_failed">模擬失敗，動畫未變更。</string>
 </resources>

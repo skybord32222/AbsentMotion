@@ -3314,4 +3314,10 @@
     <string name="fx_bumpmap2_smoothing_label">Smoothing</string>
     <string name="export_hardware_interpolation">Hardware interpolation</string>
     <string name="export_hardware_interpolation_hint">NvOFFRUC doubles the frame rate with NVIDIA Optical Flow. The file keeps its length; older NVIDIA cards fall back to normal encoding.</string>
+    <string name="physics_tool">Physics</string>
+    <string name="physics_unavailable">Unavailable in this preview</string>
+    <string name="physics_dynamic">Dynamic</string>
+    <string name="physics_static">Static</string>
+    <string name="physics_stale">The scene changed. Close and reopen Physics.</string>
+    <string name="physics_failed">Physics could not compute this scene. Your animation is unchanged.</string>
 </resources>

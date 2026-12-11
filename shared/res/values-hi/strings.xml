@@ -3280,4 +3280,10 @@
     <string name="easing_keys_elsewhere">आपके कीफ़्रेम %1$s टैब पर हैं। वह टैब खोलें, फिर ईज़िंग पर टैप करें।</string>
     <string name="export_hardware_interpolation">हार्डवेयर इंटरपोलेशन</string>
     <string name="export_hardware_interpolation_hint">NvOFFRUC NVIDIA Optical Flow के साथ फ़्रेम दर दोगुनी करता है। फ़ाइल की अवधि वही रहती है; पुराने NVIDIA कार्ड सामान्य एन्कोडिंग पर लौटते हैं।</string>
+    <string name="physics_tool">भौतिकी</string>
+    <string name="physics_dynamic">गतिशील</string>
+    <string name="physics_static">स्थिर</string>
+    <string name="physics_unavailable">इस पूर्वावलोकन में उपलब्ध नहीं</string>
+    <string name="physics_stale">दृश्य बदल गया है। भौतिकी बंद करके फिर खोलें।</string>
+    <string name="physics_failed">सिमुलेशन विफल रहा। एनीमेशन नहीं बदला है।</string>
 </resources>

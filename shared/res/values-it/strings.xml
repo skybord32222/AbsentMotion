@@ -3323,4 +3323,10 @@
     <string name="easing_keys_elsewhere">I keyframe si trovano nella scheda %1$s. Apri quella scheda, quindi tocca Easing.</string>
     <string name="export_hardware_interpolation">Interpolazione hardware</string>
     <string name="export_hardware_interpolation_hint">NvOFFRUC raddoppia la frequenza dei fotogrammi con NVIDIA Optical Flow. La durata del file resta la stessa; le schede NVIDIA più vecchie codificano normalmente.</string>
+    <string name="physics_tool">Fisica</string>
+    <string name="physics_dynamic">Dinamico</string>
+    <string name="physics_static">Statico</string>
+    <string name="physics_unavailable">Non disponibile in questa anteprima</string>
+    <string name="physics_stale">La scena è cambiata. Chiudi e riapri lo strumento Fisica.</string>
+    <string name="physics_failed">Simulazione non riuscita. L’animazione non è stata modificata.</string>
 </resources>

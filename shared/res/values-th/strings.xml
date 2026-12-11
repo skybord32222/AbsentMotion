@@ -3237,4 +3237,10 @@
     <string name="easing_keys_elsewhere">คีย์เฟรมของคุณอยู่ที่แท็บ %1$s เปิดแท็บนั้น แล้วแตะอีสซิ่ง</string>
     <string name="export_hardware_interpolation">การแทรกเฟรมด้วยฮาร์ดแวร์</string>
     <string name="export_hardware_interpolation_hint">NvOFFRUC เพิ่มอัตราเฟรมเป็นสองเท่าด้วย NVIDIA Optical Flow ความยาวไฟล์ยังเท่าเดิม การ์ด NVIDIA รุ่นเก่าจะกลับไปใช้การเข้ารหัสปกติ</string>
+    <string name="physics_tool">ฟิสิกส์</string>
+    <string name="physics_dynamic">ไดนามิก</string>
+    <string name="physics_static">คงที่</string>
+    <string name="physics_unavailable">ใช้ไม่ได้ในตัวอย่างนี้</string>
+    <string name="physics_stale">ฉากมีการเปลี่ยนแปลง ให้ปิดแล้วเปิดฟิสิกส์อีกครั้ง</string>
+    <string name="physics_failed">จำลองไม่สำเร็จ ภาพเคลื่อนไหวไม่มีการเปลี่ยนแปลง</string>
 </resources>

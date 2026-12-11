@@ -3280,4 +3280,10 @@
     <string name="easing_keys_elsewhere">کی‌فریم‌های شما در زبانه %1$s هستند. آن زبانه را باز کنید، سپس روی ایزینگ ضربه بزنید.</string>
     <string name="export_hardware_interpolation">درون‌یابی سخت‌افزاری</string>
     <string name="export_hardware_interpolation_hint">‏NvOFFRUC نرخ فریم را با NVIDIA Optical Flow دو برابر می‌کند. طول فایل تغییر نمی‌کند؛ کارت‌های قدیمی‌تر NVIDIA به رمزگذاری معمولی برمی‌گردند.</string>
+    <string name="physics_tool">فیزیک</string>
+    <string name="physics_dynamic">پویا</string>
+    <string name="physics_static">ثابت</string>
+    <string name="physics_unavailable">در این پیش‌نمایش در دسترس نیست</string>
+    <string name="physics_stale">صحنه تغییر کرده است. فیزیک را ببندید و دوباره باز کنید.</string>
+    <string name="physics_failed">شبیه‌سازی ناموفق بود. پویانمایی تغییر نکرد.</string>
 </resources>

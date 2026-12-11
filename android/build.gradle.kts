@@ -128,6 +128,7 @@ android {
     }
 
     sourceSets {
+        named("test") { kotlin.directories += "../shared/test/kotlin" }
         named("main") {
             kotlin.directories += "../shared/kotlin"
             res.directories += "../shared/res"
@@ -224,6 +225,7 @@ tasks.withType<Test>().configureEach {
 }
 
 dependencies {
+    implementation("org.dyn4j:dyn4j:5.0.2")
     implementation(platform("androidx.compose:compose-bom:2026.09.00"))
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.foundation:foundation")

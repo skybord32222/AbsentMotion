@@ -3323,4 +3323,10 @@
     <string name="easing_keys_elsewhere">Vos images clés se trouvent dans l’onglet %1$s. Ouvrez cet onglet, puis appuyez sur Lissage.</string>
     <string name="export_hardware_interpolation">Interpolation matérielle</string>
     <string name="export_hardware_interpolation_hint">NvOFFRUC double la cadence avec NVIDIA Optical Flow. La durée du fichier reste la même ; les anciennes cartes NVIDIA encodent normalement.</string>
+    <string name="physics_tool">Physique</string>
+    <string name="physics_dynamic">Dynamique</string>
+    <string name="physics_static">Statique</string>
+    <string name="physics_unavailable">Indisponible dans cet aperçu</string>
+    <string name="physics_stale">La scène a changé. Fermez puis rouvrez l’outil Physique.</string>
+    <string name="physics_failed">La simulation a échoué. L’animation n’a pas été modifiée.</string>
 </resources>

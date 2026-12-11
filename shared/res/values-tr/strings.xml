@@ -3280,4 +3280,10 @@
     <string name="easing_keys_elsewhere">Anahtar kareleriniz %1$s sekmesinde. Bu sekmeyi açın, ardından Yumuşatma düğmesine dokunun.</string>
     <string name="export_hardware_interpolation">Donanım ara değerleme</string>
     <string name="export_hardware_interpolation_hint">NvOFFRUC, NVIDIA Optical Flow ile kare hızını ikiye katlar. Dosya süresi değişmez; eski NVIDIA kartları normal kodlamaya döner.</string>
+    <string name="physics_tool">Fizik</string>
+    <string name="physics_dynamic">Dinamik</string>
+    <string name="physics_static">Sabit</string>
+    <string name="physics_unavailable">Bu önizlemede kullanılamaz</string>
+    <string name="physics_stale">Sahne değişti. Fizik aracını kapatıp yeniden açın.</string>
+    <string name="physics_failed">Simülasyon başarısız oldu. Animasyon değiştirilmedi.</string>
 </resources>

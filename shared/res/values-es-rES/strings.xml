@@ -3323,4 +3323,10 @@
     <string name="easing_keys_elsewhere">Tus fotogramas clave están en la pestaña %1$s. Abre esa pestaña y luego pulsa Suavizado.</string>
     <string name="export_hardware_interpolation">Interpolación por hardware</string>
     <string name="export_hardware_interpolation_hint">NvOFFRUC duplica la tasa de fotogramas con NVIDIA Optical Flow. La duración del archivo no cambia; las tarjetas NVIDIA antiguas siguen codificando normal.</string>
+    <string name="physics_tool">Física</string>
+    <string name="physics_dynamic">Dinámico</string>
+    <string name="physics_static">Estático</string>
+    <string name="physics_unavailable">No disponible en esta vista previa</string>
+    <string name="physics_stale">La escena ha cambiado. Cierra y vuelve a abrir Física.</string>
+    <string name="physics_failed">La simulación ha fallado. No se ha modificado la animación.</string>
 </resources>
