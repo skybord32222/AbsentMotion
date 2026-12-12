@@ -1,6 +1,11 @@
 package app.absentmotion.ui.editor
 
-import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.*
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.ui.semantics.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.MaterialTheme
@@ -22,27 +27,60 @@ internal enum class PhysicsPane(val label:Int) { Bodies(R.string.physics_bodies)
 
 @Composable
 internal fun PhysicsPanes(modifier:Modifier, pane:PhysicsPane, select:(PhysicsPane)->Unit,
-    preview:@Composable (Modifier)->Unit, bodies:@Composable (Modifier)->Unit, inspect:@Composable (Modifier,Boolean)->Unit) {
+    preview:@Composable (Modifier)->Unit, bodies:@Composable (Modifier)->Unit, inspect:@Composable (Modifier,Boolean)->Unit,
+    actions:@Composable (Boolean)->Unit={}, previewMode:@Composable ()->Unit={}, selection:String?=null) {
     BoxWithConstraints(modifier) {
-        val wide=maxWidth>=920.dp
+        val wide=maxWidth>=920.dp && maxHeight>=460.dp
         val side=wide || maxWidth>=540.dp && maxWidth>maxHeight*1.35f
         val panel:@Composable (Modifier)->Unit={ m->
-            Column(m) {
-                Row(Modifier.horizontalScroll(rememberScrollState())) {
-                    for(p in PhysicsPane.entries.filter { !wide || it!=PhysicsPane.Bodies })
-                        PhysicsChoice(if(wide && pane==PhysicsPane.Bodies) p==PhysicsPane.Properties else p==pane,{select(p)},{ stringResource(p.label)},modifier=Modifier.testTag("physics-tab-"+p.name))
+            Column(m.clip(RoundedCornerShape(8.dp)).background(Am.PanelInset)) {
+                Row(Modifier.fillMaxWidth().background(Am.Field).selectableGroup()) {
+                    for(p in PhysicsPane.entries.filter { !wide || it!=PhysicsPane.Bodies }) {
+                        val current=if(wide && pane==PhysicsPane.Bodies) p==PhysicsPane.Properties else p==pane
+                        Column(Modifier.weight(1f).testTag("physics-tab-"+p.name).selectable(current,role=Role.Tab){select(p)}.heightIn(min=44.dp),
+                            horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center) {
+                            Text(stringResource(p.label),color=if(current) Am.AccentLit else Am.OnDark)
+                            Spacer(Modifier.height(3.dp))
+                            Spacer(Modifier.fillMaxWidth(0.65f).height(2.dp).background(if(current) Am.AccentLit else Am.Field))
+                        }
+                    }
                 }
-                if(!wide && pane==PhysicsPane.Bodies) bodies(Modifier.fillMaxSize()) else inspect(Modifier.fillMaxSize(),pane==PhysicsPane.World)
+                if(!wide && pane==PhysicsPane.Bodies) {
+                    bodies(Modifier.fillMaxWidth().weight(1f))
+                    if(selection!=null) PhysicsAction(onClick={select(PhysicsPane.Properties)},modifier=Modifier.fillMaxWidth()) {
+                        selection+" · "+stringResource(R.string.physics_properties)+" ›"
+                    }
+                } else inspect(Modifier.fillMaxSize(),pane==PhysicsPane.World)
             }
         }
-        if(side) Row(Modifier.fillMaxSize(),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-            preview(Modifier.weight(if(wide) 1.5f else 1.3f).fillMaxHeight())
-            if(wide) bodies(Modifier.weight(0.85f).fillMaxHeight())
-            panel(Modifier.weight(1f).fillMaxHeight())
-        } else Column(Modifier.fillMaxSize()) {
-            preview(Modifier.fillMaxWidth().weight(1.15f))
-            panel(Modifier.fillMaxWidth().weight(1f))
+        val panels:@Composable (Modifier)->Unit={ m->
+            if(side) Row(m,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                preview(Modifier.weight(if(wide) 1.75f else 1.3f).fillMaxHeight())
+                if(wide) Column(Modifier.weight(1f).fillMaxHeight().background(Am.PanelInset).padding(6.dp),verticalArrangement=Arrangement.spacedBy(4.dp)) {
+                    Text(stringResource(R.string.physics_bodies),style=MaterialTheme.typography.titleMedium)
+                    bodies(Modifier.fillMaxWidth().weight(1f))
+                    previewMode()
+                    actions(true)
+                }
+                panel(Modifier.weight(1f).fillMaxHeight())
+            } else Column(m) {
+                preview(Modifier.fillMaxWidth().weight(1.15f))
+                panel(Modifier.fillMaxWidth().weight(1f))
+            }
         }
+        Column(Modifier.fillMaxSize()) {
+            panels(Modifier.fillMaxWidth().weight(1f))
+            if(!wide) actions(false)
+        }
+    }
+}
+
+@Composable
+internal fun PhysicsFlag(label:String,checked:Boolean,enabled:Boolean=true,change:(Boolean)->Unit) {
+    Row(Modifier.fillMaxWidth().heightIn(min=if(app.absentmotion.platform.PlatformFeatures.desktop) 30.dp else 48.dp),
+        verticalAlignment=Alignment.CenterVertically) {
+        Text(label,Modifier.weight(1f))
+        app.absentmotion.ui.editor.panels.ThinSwitch(checked,modifier=Modifier.semantics { contentDescription=label },enabled=enabled,onChange=change)
     }
 }
 
@@ -67,13 +105,13 @@ internal fun PhysicsInspectorValue(prop:PhysicsProperty,value:Double,enabled:Boo
         PhysicsProperty.Gravity->"m/s²";PhysicsProperty.Direction->"°";PhysicsProperty.Density->"kg/m²"
         PhysicsProperty.LinearDrag,PhysicsProperty.AngularDrag->"s⁻¹";PhysicsProperty.BodyGravity->"×";else->""
     }
-    PhysicsNumberEdit(stringResource(prop.label())+" "+unit,value,prop.low..prop.high,enabled,commit)
+    PhysicsNumberEdit(stringResource(prop.label())+" "+unit,value,prop.low..prop.high,enabled,commit=commit)
 }
 
 @Composable
-internal fun PhysicsNumberEdit(label:String,value:Double,range:ClosedFloatingPointRange<Double>,enabled:Boolean,commit:(Double)->Unit) {
+internal fun PhysicsNumberEdit(label:String,value:Double,range:ClosedFloatingPointRange<Double>,enabled:Boolean,whole:Boolean=false,commit:(Double)->Unit) {
     var typed by remember(label,value) { mutableStateOf(value.toString()) }
-    val next=typed.toDoubleOrNull()?.takeIf { it.isFinite() && it in range }
+    val next=typed.toDoubleOrNull()?.takeIf { it.isFinite() && it in range && (!whole || it==it.toInt().toDouble()) }
     Row(verticalAlignment=Alignment.CenterVertically) {
         PhysicsField(typed,{typed=it},Modifier.weight(1f),enabled=enabled,singleLine=true,isError=next==null,
             label={Text(label)})

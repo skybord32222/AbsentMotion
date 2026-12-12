@@ -85,6 +85,26 @@ class PhysicsCanvasTest {
         } finally { app.absentmotion.ui.theme.Am.palette=old }
     }
 
+    @Test fun draftLayoutMovesCommitActionsAndKeepsTheFocusedBodyWhenResized() = runComposeUiTest {
+        var wide by mutableStateOf(true)
+        var pane by mutableStateOf(PhysicsPane.Bodies)
+        setContent {
+            PhysicsPanes(Modifier.requiredSize(if(wide) 1100.dp else 320.dp,600.dp),pane,{pane=it},
+                { Box(it.testTag("stage")) },{ Box(it.testTag("body-list")) },{ m,w -> Box(m.testTag(if(w) "world-inspector" else "body-inspector")) },
+                actions={ box -> Box(Modifier.size(40.dp).testTag(if(box) "apply-card" else "sticky-actions")) },
+                previewMode={Box(Modifier.size(30.dp).testTag("preview-mode"))}, selection="Plus 1")
+        }
+        onNodeWithTag("apply-card").assertExists();onNodeWithTag("preview-mode").assertExists()
+        onNodeWithTag("body-list").assertExists();onNodeWithTag("body-inspector").assertExists()
+        runOnIdle { wide=false }
+        onNodeWithTag("sticky-actions").assertExists();onNodeWithTag("apply-card").assertDoesNotExist()
+        onNodeWithText("Plus 1",substring=true).performClick()
+        onNodeWithTag("body-inspector").assertExists()
+        onNodeWithTag("physics-tab-Properties").assertIsSelected()
+        onNodeWithTag("physics-tab-World").performClick();onNodeWithTag("world-inspector").assertExists()
+        onNodeWithTag("sticky-actions").assertExists()
+    }
+
     @Test fun compactTabsKeepPreviewSizeAndDoNotRemountSessionState() = runComposeUiTest {
         var pane by mutableStateOf(PhysicsPane.Bodies)
         setContent {

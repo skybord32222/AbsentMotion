@@ -1,4 +1,5 @@
 package app.absentmotion.ui.editor
+import androidx.compose.ui.unit.dp
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -24,7 +25,7 @@ import app.absentmotion.physics.*
 import kotlin.math.*
 
 internal enum class PreviewTool { Pick, Pan, Move, Rotate, Launch, Gravity, Anchor }
-internal enum class Overlay { Outline, Centre, Names, Velocity, World, Mesh, Portals, FieldRadius, PulseRadius }
+internal enum class Overlay { Grid, Outline, Centre, Names, Velocity, World, Mesh, Portals, FieldRadius, PulseRadius }
 
 internal val bodyPalette = listOf(Color(0xff53d7ad), Color(0xffe4a44e), Color(0xff65ace8), Color(0xffe283a7), Color(0xffb49bed), Color(0xffa8b5c8))
 
@@ -104,6 +105,14 @@ internal fun PhysicsPreviewCanvas(
         val origin = point(0.0,0.0)
         val end = point(setup.world.width, setup.world.height)
         drawRect(Color(0xff303640), origin, Size(end.x-origin.x,end.y-origin.y))
+        if(Overlay.Grid in overlays) {
+            val spacing=32.dp.toPx()
+            val x0=((origin.x % spacing)+spacing)%spacing
+            val y0=((origin.y % spacing)+spacing)%spacing
+            val ink=Color.White.copy(alpha=0.08f)
+            for(i in 0..(size.width/spacing).toInt()) { val x=x0+i*spacing;drawLine(ink,Offset(x,0f),Offset(x,size.height)) }
+            for(i in 0..(size.height/spacing).toInt()) { val y=y0+i*spacing;drawLine(ink,Offset(0f,y),Offset(size.width,y)) }
+        }
         if (Overlay.World in overlays) {
             for (side in setup.world.walls) {
                 val (a,b) = when(side) {

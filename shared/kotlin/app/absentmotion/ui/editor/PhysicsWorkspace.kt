@@ -22,6 +22,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.toggleableState
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -112,7 +113,7 @@ internal fun PhysicsWorkspace(state: EditorState, close: () -> Unit) {
     val world = setup.world
     var focus by remember { mutableStateOf<Long?>(null) }
     var tool by remember { mutableStateOf(PreviewTool.Pick) }
-    var overlays by remember { mutableStateOf(setOf(Overlay.Outline, Overlay.World)) }
+    var overlays by remember { mutableStateOf(setOf(Overlay.Outline, Overlay.World, Overlay.Grid)) }
     var zoom by remember { mutableDoubleStateOf(1.0) }
     var pan by remember { mutableStateOf(Offset.Zero) }
     var loop by remember { mutableStateOf(false) }
@@ -120,7 +121,7 @@ internal fun PhysicsWorkspace(state: EditorState, close: () -> Unit) {
     var pane by remember { mutableStateOf(PhysicsPane.Bodies) }
     var randomize by remember { mutableStateOf(false) }
     val previewFocus = remember { FocusRequester() }
-    var showTools by remember { mutableStateOf(false) }
+    var showTools by remember { mutableStateOf(app.absentmotion.platform.PlatformFeatures.desktop) }
     var animationSheet by remember { mutableStateOf(false) }
     var worldSheet by remember { mutableStateOf(false) }
     var bodySheet by remember { mutableStateOf<Long?>(null) }
@@ -307,31 +308,11 @@ internal fun PhysicsWorkspace(state: EditorState, close: () -> Unit) {
             }.focusable() else Modifier), setup, bodies, poses, cache?.first?.get(frame - 1), scene.fps, frame,
                 remember(layers) { layers.associate { it.id to it.shownName() } }, tool, focus, overlays, zoom, pan,
                 { z, p -> zoom = z; pan = p }, { focus = it }, { playing = false; frame = focus?.let(available::get)?.first ?: first }, ::configure, editing = !baking)
-            if(showTools) Column(Modifier.heightIn(max=96.dp).verticalScroll(rememberScrollState())) { Row(Modifier.horizontalScroll(rememberScrollState())) {
-                for ((t, label) in listOf(PreviewTool.Pick to R.string.a11y_select_layer, PreviewTool.Pan to R.string.camera_move_pan,
-                    PreviewTool.Move to R.string.a11y_tab_move, PreviewTool.Rotate to R.string.a11y_tab_rotate,
-                    PreviewTool.Launch to R.string.draw_pressure_speed, PreviewTool.Gravity to R.string.physics_gravity, PreviewTool.Anchor to R.string.physics_anchor)) {
-                    PhysicsChoice(selected = tool == t, enabled = !baking, onClick = { tool = t }, label = { stringResource(label) })
-                }
-                PhysicsAction(onClick = { zoom = 1.0; pan = Offset.Zero }) { stringResource(R.string.media_fill_fit) }
-            }
-            Row(Modifier.horizontalScroll(rememberScrollState())) {
-                for ((overlay, label) in listOf(Overlay.Outline to R.string.caption_outline, Overlay.Centre to R.string.border_center,
-                    Overlay.FieldRadius to R.string.physics_field_radius,Overlay.PulseRadius to R.string.physics_pulse_radius,Overlay.Portals to R.string.physics_portal, Overlay.Mesh to R.string.physics_mesh, Overlay.Names to R.string.desk_name, Overlay.Velocity to R.string.draw_pressure_speed, Overlay.World to R.string.physics_world)) {
-                    PhysicsChoice(selected = overlay in overlays, onClick = { overlays = if (overlay in overlays) overlays - overlay else overlays + overlay }, label = { stringResource(label) })
-                }
-                focus?.takeIf { it in selected }?.let { id ->
-                    PhysicsAction(enabled = !baking, onClick = { playing = false; poseSheet = id }) { stringResource(R.string.caption_position) }
-                    PhysicsAction(enabled = !baking, onClick = { configure(setup.copy(hidden = if (id in setup.hidden) setup.hidden - id else setup.hidden + id)) }) { stringResource(R.string.effects_visibility) }
-                    PhysicsAction(enabled = !baking, onClick = { configure(setup.copy(colours = setup.colours + (id to (((setup.colours[id] ?: 0) + 1) % bodyPalette.size)))) }) { stringResource(R.string.blend_color) }
-                }
-            }
-            }
             Row(Modifier.horizontalScroll(rememberScrollState())) {
                 BarButton(if(playing) ChromeIcons.Pause else ChromeIcons.Play,stringResource(if(playing) R.string.play_pause else R.string.play_play),Modifier.size(48.dp),cache!=null && !baking) { if(!playing && frame==last) frame=first;playing=!playing }
                 BarButton(ChromeIcons.SkipBack,stringResource(R.string.desk_menu_go_start),Modifier.size(48.dp),cache!=null && !baking,hint=stringResource(R.string.desk_menu_go_start)+" (Home)") { playing=false;frame=first }
-                PhysicsAction(enabled = cache != null && !baking, onClick = { playing = false; frame = previewStep(frame, -1, first..last, loop) }) { stringResource(R.string.draw_previous_frame) }
-                PhysicsAction(enabled = cache != null && !baking, onClick = { playing = false; frame = previewStep(frame, 1, first..last, loop) }) { stringResource(R.string.draw_next_frame) }
+                BarButton(DrawingIcons.Prev,stringResource(R.string.draw_previous_frame),Modifier.size(48.dp),cache!=null && !baking) { playing=false;frame=previewStep(frame,-1,first..last,loop) }
+                BarButton(DrawingIcons.Next,stringResource(R.string.draw_next_frame),Modifier.size(48.dp),cache!=null && !baking) { playing=false;frame=previewStep(frame,1,first..last,loop) }
                 PhysicsChoice(selected = loop, onClick = { loop = !loop }, label = { stringResource(R.string.loop) })
             }
             PhysicsFrameStatus(frame,last,scene.fps,cache?.second?.get(frame)?.size ?: 0)
@@ -347,19 +328,45 @@ internal fun PhysicsWorkspace(state: EditorState, close: () -> Unit) {
             },confirmButton={PhysicsAction(onClick={showTrack=false}) { stringResource(R.string.cancel)}})
             if (last > first) app.absentmotion.ui.editor.panels.ThinSlider(modifier=Modifier.fillMaxWidth(),value = frame.toFloat(), onValueChange = { playing = false; frame = it.toInt() },
                 valueRange = first.toFloat()..last.toFloat(), enabled = cache != null && !baking)
+            if(showTools) Column(Modifier.heightIn(max=96.dp).verticalScroll(rememberScrollState())) { Row(Modifier.horizontalScroll(rememberScrollState())) {
+                for ((t, label) in listOf(PreviewTool.Pick to R.string.a11y_select_layer, PreviewTool.Pan to R.string.camera_move_pan,
+                    PreviewTool.Move to R.string.a11y_tab_move, PreviewTool.Rotate to R.string.a11y_tab_rotate,
+                    PreviewTool.Launch to R.string.draw_pressure_speed, PreviewTool.Gravity to R.string.physics_gravity, PreviewTool.Anchor to R.string.physics_anchor)) {
+                    PhysicsChoice(selected = tool == t, enabled = !baking, onClick = { tool = t }, label = { stringResource(label) })
+                }
+                PhysicsAction(onClick = { zoom = 1.0; pan = Offset.Zero }) { stringResource(R.string.media_fill_fit) }
+            }
+            Row(Modifier.horizontalScroll(rememberScrollState())) {
+                for ((overlay, label) in listOf(Overlay.Grid to R.string.camera_grid, Overlay.Outline to R.string.caption_outline, Overlay.Centre to R.string.border_center,
+                    Overlay.FieldRadius to R.string.physics_field_radius,Overlay.PulseRadius to R.string.physics_pulse_radius,Overlay.Portals to R.string.physics_portal, Overlay.Mesh to R.string.physics_mesh, Overlay.Names to R.string.desk_name, Overlay.Velocity to R.string.draw_pressure_speed, Overlay.World to R.string.physics_world)) {
+                    PhysicsChoice(selected = overlay in overlays, onClick = { overlays = if (overlay in overlays) overlays - overlay else overlays + overlay }, label = { stringResource(label) })
+                }
+                focus?.takeIf { it in selected }?.let { id ->
+                    PhysicsAction(enabled = !baking, onClick = { playing = false; poseSheet = id }) { stringResource(R.string.caption_position) }
+                    PhysicsAction(enabled = !baking, onClick = { configure(setup.copy(hidden = if (id in setup.hidden) setup.hidden - id else setup.hidden + id)) }) { stringResource(R.string.effects_visibility) }
+                    PhysicsAction(enabled = !baking, onClick = { configure(setup.copy(colours = setup.colours + (id to (((setup.colours[id] ?: 0) + 1) % bodyPalette.size)))) }) { stringResource(R.string.blend_color) }
+                }
+            }
+            }
                 }
             }
             val visibilityLabel=stringResource(R.string.effects_visibility)
             val listing: @Composable (Modifier) -> Unit = { modifier ->
             LazyColumn(modifier) {
                 items(layers, key = { it.id }) { layer ->
-                    Row(Modifier.fillMaxWidth(), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                    Row(Modifier.fillMaxWidth().padding(vertical=2.dp).background(if(focus==layer.id) Am.Field else Am.PanelInset).padding(horizontal=4.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                         Box(Modifier.size(12.dp).background(setup.previewColour(layer.id,selected[layer.id]==true)))
-                        if(layer.id in selected) app.absentmotion.ui.editor.panels.ThinSwitch(layer.id !in setup.hidden, Modifier.semantics { contentDescription=visibilityLabel+" · "+layer.shownName() },enabled=!baking) { visible -> configure(setup.copy(hidden=if(visible) setup.hidden-layer.id else setup.hidden+layer.id)) }
                         Column(Modifier.weight(1f).clickable { focus = layer.id }) {
-                            Text((if (focus == layer.id) "● " else "") + layer.shownName())
+                            Text(layer.shownName(),color=if(focus==layer.id) Am.AccentLit else Am.OnDark)
                             Text(stringResource(R.string.physics_mesh)+": "+stringResource(colliderLabel(layer.id)),style=MaterialTheme.typography.labelSmall)
                             if (available[layer.id]?.frozen == true) Text(stringResource(R.string.physics_shape_frozen),style=MaterialTheme.typography.labelSmall)
+                        }
+                        if(layer.id in selected) {
+                            val visible=layer.id !in setup.hidden
+                            BarButton(if(visible) TimelineIcons.Eye else TimelineIcons.EyeOff,visibilityLabel+" · "+layer.shownName(),
+                                Modifier.size(if(app.absentmotion.platform.PlatformFeatures.desktop) 32.dp else 48.dp).semantics { toggleableState=androidx.compose.ui.state.ToggleableState(visible) },enabled=!baking) {
+                                configure(setup.copy(hidden=if(visible) setup.hidden+layer.id else setup.hidden-layer.id))
+                            }
                         }
                         val mode = selected[layer.id]
                         if (mode != null) PhysicsAction(enabled = !baking, onClick = {
@@ -385,7 +392,7 @@ internal fun PhysicsWorkspace(state: EditorState, close: () -> Unit) {
                 }
             }
             }
-            PhysicsPanes(Modifier.fillMaxWidth().weight(1f),pane,{pane=it},preview,listing) { modifier,worldPane ->
+            PhysicsPanes(Modifier.fillMaxWidth().weight(1f),pane,{pane=it},preview,listing,inspect={ modifier,worldPane ->
                 Column(modifier.background(Am.PanelInset).verticalScroll(rememberScrollState()).padding(8.dp)) {
                     val id=focus
                     val name=id?.let(scene::layer)?.shownName()
@@ -402,13 +409,21 @@ internal fun PhysicsWorkspace(state: EditorState, close: () -> Unit) {
                                     configure(setup.copy(properties=bodySettings+(id to (bodySettings[id] ?: BodySettings()).copy(geometry=mode))))
                                 },{stringResource(geometryLabel(mode))},enabled=!baking)
                             }
-                            PhysicsChoice(Overlay.Mesh in overlays,{
-                                overlays=if(Overlay.Mesh in overlays) overlays-Overlay.Mesh else overlays+Overlay.Mesh
-                            },{stringResource(R.string.physics_mesh)},enabled=active!=null)
+                            PhysicsFlag(stringResource(R.string.physics_mesh),Overlay.Mesh in overlays,enabled=active!=null) { overlays=if(it) overlays+Overlay.Mesh else overlays-Overlay.Mesh }
                         }
                     }
                     if(worldPane || id!=null && id in selected) {
                         val b=bodySettings[id] ?: BodySettings()
+                        if(!worldPane && id!=null) {
+                            Row(Modifier.horizontalScroll(rememberScrollState())) {
+                                for((mode,label) in listOf(BodyBehavior.Dynamic to R.string.physics_dynamic,BodyBehavior.Kinematic to R.string.physics_kinematic,
+                                    null to R.string.physics_static,BodyBehavior.Triggered to R.string.physics_triggered,BodyBehavior.Dormant to R.string.physics_dormant,BodyBehavior.Driven to R.string.physics_driven)) {
+                                    PhysicsChoice(if(mode==null) selected[id]==true else selected[id]==false && b.behavior==mode,{
+                                        configure(setup.copy(enabled=selected+(id to (mode==null)),properties=if(mode==null) bodySettings else bodySettings+(id to b.copy(behavior=mode))))
+                                    },{stringResource(label)},enabled=!baking)
+                                }
+                            }
+                        }
                         val specs=if(worldPane) listOf(PhysicsProperty.Gravity,PhysicsProperty.Direction) else listOf(PhysicsProperty.Density,PhysicsProperty.Friction,PhysicsProperty.Bounce,PhysicsProperty.LinearDrag,PhysicsProperty.AngularDrag,PhysicsProperty.BodyGravity)
                         PhysicsVector(if(worldPane) world.direction else b.direction,
                             if(worldPane) world.gravity else b.speed,if(worldPane) "m/s²" else "m/s")
@@ -423,11 +438,20 @@ internal fun PhysicsWorkspace(state: EditorState, close: () -> Unit) {
                             }
                         }
                         if(worldPane) {
+                            Text("${world.width.toInt()} × ${world.height.toInt()} px")
+                            PhysicsNumberEdit(stringResource(R.string.physics_substeps),world.substeps.toDouble(),1.0..16.0,!baking,whole=true) { n -> configure(setup.copy(world=world.copy(substeps=n.toInt()))) }
+                            PhysicsNumberEdit(stringResource(R.string.physics_divider)+" ×",world.divider,0.01..100.0,!baking) { n -> configure(setup.copy(world=world.copy(divider=n))) }
                             Text(stringResource(R.string.physics_walls))
                             for((side,label) in listOf(Boundary.Top to R.string.caption_position_top,Boundary.Bottom to R.string.caption_position_bottom,Boundary.Left to R.string.physics_left,Boundary.Right to R.string.physics_right)) {
-                                PhysicsChoice(side in world.walls, { playing=false;configure(setup.copy(world=world.copy(walls=if(side in world.walls) world.walls-side else world.walls+side))) }, { stringResource(label)},enabled=!baking)
+                                PhysicsFlag(stringResource(label),side in world.walls,!baking) { on -> configure(setup.copy(world=world.copy(walls=if(on) world.walls+side else world.walls-side))) }
+                            }
+                            Text(stringResource(R.string.play_preview_mode))
+                            for((o,label) in listOf(Overlay.Grid to R.string.camera_grid,Overlay.Mesh to R.string.physics_mesh,Overlay.World to R.string.physics_world,Overlay.Velocity to R.string.draw_pressure_speed)) {
+                                PhysicsFlag(stringResource(label),o in overlays) { on->overlays=if(on) overlays+o else overlays-o }
                             }
                         } else if(id!=null) key(id) {
+                            PhysicsFlag(stringResource(R.string.physics_fixed_rotation),b.fixedRotation,!baking && selected[id]==false) { on -> configure(setup.copy(properties=bodySettings+(id to b.copy(fixedRotation=on)))) }
+
                             PhysicsNumberEdit(stringResource(R.string.draw_pressure_speed)+" m/s",b.speed,0.0..1000.0,!baking) { v -> playing=false;configure(setup.copy(properties=bodySettings+(id to b.copy(speed=v)))) }
                             PhysicsNumberEdit(stringResource(R.string.track_direction)+" °",b.direction,-36000.0..36000.0,!baking) { v -> playing=false;configure(setup.copy(properties=bodySettings+(id to b.copy(direction=v)))) }
                         }
@@ -437,7 +461,30 @@ internal fun PhysicsWorkspace(state: EditorState, close: () -> Unit) {
                     PhysicsAction(enabled=!baking,onClick={playing=false;randomize=false;animationSheet=true}) { stringResource(R.string.physics_keys_batch)}
                     if(!worldPane) PhysicsAction(enabled=!baking && selected.isNotEmpty(),onClick={playing=false;randomize=true;animationSheet=true}) { stringResource(R.string.physics_randomize)}
                 }
-            }
+            },actions={ wide ->
+                Column(Modifier.fillMaxWidth().background(Am.Panel).padding(4.dp)) {
+                    if(wide) {
+                        Text(stringResource(R.string.physics_bake_options),style=MaterialTheme.typography.titleMedium)
+                        Column(Modifier.heightIn(max=136.dp).verticalScroll(rememberScrollState())) {
+                            PhysicsFlag(stringResource(R.string.palette_copy),toCopy,!baking) {toCopy=it;dirty=true}
+                            PhysicsFlag(stringResource(R.string.export_motion_blur),blur,!baking) {blur=it;dirty=true}
+                            PhysicsFlag(stringResource(R.string.physics_optimise),optimise,!baking) {optimise=it;dirty=true}
+                            PhysicsFlag(stringResource(R.string.physics_save_setup),saveSettings,!baking && (!saved.warning || saved.record!=null)) {saveSettings=it;dirty=true}
+                        }
+                    }
+                    PhysicsAction(enabled=!baking,onClick={playing=false;outputSheet=true}) {stringResource(R.string.physics_bake_options)+" · $from…$until"}
+                    Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(6.dp)) {
+                        PhysicsAction(onClick=::requestExit,modifier=Modifier.weight(1f)){stringResource(R.string.cancel)}
+                        PhysicsAction(primary=true,enabled=canApply,onClick=::performApply,modifier=Modifier.weight(1f)){stringResource(R.string.apply)}
+                    }
+                }
+            },selection=focus?.let(scene::layer)?.shownName(),previewMode={
+                Text(stringResource(R.string.play_preview_mode),style=MaterialTheme.typography.titleMedium)
+                Row(Modifier.horizontalScroll(rememberScrollState())) {
+                    PhysicsChoice(Overlay.Mesh !in overlays,{overlays=overlays-Overlay.Mesh},{stringResource(R.string.voice_preview)})
+                    PhysicsChoice(Overlay.Mesh in overlays,{overlays=overlays+Overlay.Mesh},{stringResource(R.string.physics_mesh)})
+                }
+            })
             Column(Modifier.fillMaxWidth().heightIn(max=52.dp).verticalScroll(rememberScrollState())) {
             if (limited || bodies.size > 500) Text(stringResource(R.string.physics_complex))
             for((a,b) in missingDest) Text((scene.layer(a)?.shownName() ?: a.toString())+": "+stringResource(R.string.physics_missing_destination)+" "+b)
@@ -447,12 +494,6 @@ internal fun PhysicsWorkspace(state: EditorState, close: () -> Unit) {
             if (saved.warning || geometryReady && selected.keys.any { it !in available }) Text(stringResource(R.string.physics_source_warning))
             }
             PhysicsProgressStatus(!geometryReady,baking && !stale && !failed,bodies.isNotEmpty() && cache==null && !stale && !failed,progress)
-            PhysicsAction(enabled = !baking, onClick = { playing = false; outputSheet = true }) { stringResource(R.string.physics_bake_options) + " · " + stringResource(if (toCopy) R.string.palette_copy else R.string.apply) + " · $from…$until"
-            }
-            Row {
-                PhysicsAction(onClick = ::requestExit) { stringResource(R.string.cancel) }
-                PhysicsAction(primary=true,enabled = canApply, onClick = ::performApply) { stringResource(R.string.apply) }
-            }
         }
     }
     }
