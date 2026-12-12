@@ -187,10 +187,11 @@ internal fun CustomizeToolsSheet(settings: AppSettings, onClose: () -> Unit) {
         if (next != board.order) { board.order = next; write(next + order.filterNot { it in next }, hidden) }
     }
     val defaultHidden = if (project) emptySet() else DefaultHiddenTools
-    val canReset = order != DefaultToolOrder || hidden != defaultHidden
+    val defaults = if(project) DefaultProjectToolOrder else DefaultToolOrder
+    val canReset = order != defaults || hidden != defaultHidden
     ToolSheet(stringResource(R.string.tools_customize), onClose, bottom = {
         Row(Modifier.fillMaxWidth().background(Am.Card).padding(16.dp), Arrangement.spacedBy(12.dp)) {
-            BigButton(stringResource(R.string.audiofx_reset), Modifier.weight(1f), primary = false, enabled = canReset) { write(DefaultToolOrder, defaultHidden) }
+            BigButton(stringResource(R.string.audiofx_reset), Modifier.weight(1f), primary = false, enabled = canReset) { write(defaults, defaultHidden) }
             BigButton(stringResource(R.string.done), Modifier.weight(1f), onClick = onClose)
         }
     }) {

@@ -1,6 +1,6 @@
 # Physics body modes
 
-Open a composition, choose a layer’s **⋯ → Physics**, select a body, and open its settings. These settings affect the physics preview. Applying the result creates ordinary, editable position and rotation keys. Previewing does not modify the project.
+Open a composition, choose **Tools → Physics** in the desktop left library or **+ → Tools → Physics** on Android, select a body, and open its settings. These settings affect the physics preview. Applying the result creates ordinary, editable position and rotation keys. Previewing does not modify the project.
 
 - **Dynamic** responds to gravity, launch velocity, materials and collisions immediately.
 - **Kinematic** follows the authored animation (including its parent transform). A moving kinematic body can push dynamic bodies without being pushed back. Choose **Never** to keep following the track, **Frame** for an explicit release, or **Last key** to release at the latest position or rotation key in the layer’s parent chain. On release the body inherits linear and angular velocity measured over one simulation substep. If the configured release was before the body's first visible frame, it starts dynamic immediately.

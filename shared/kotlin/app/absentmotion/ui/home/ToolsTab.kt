@@ -156,10 +156,12 @@ internal val DefaultToolOrder = listOf("compress", "trim", "extract", "gif", "me
 
 internal val DefaultHiddenTools = setOf("gif", "merge", "enhance", "convert", "importer")
 
-internal fun toolOrder(saved: List<String>): List<String> {
-    val valid = DefaultToolOrder.toSet()
+internal val DefaultProjectToolOrder = listOf("physics") + DefaultToolOrder
+
+internal fun toolOrder(saved: List<String>, defaults: List<String> = DefaultToolOrder): List<String> {
+    val valid = defaults.toSet()
     val kept = saved.asSequence().map { it.trim() }.filter { it in valid }.distinct().toList()
-    return kept + DefaultToolOrder.filterNot { it in kept }
+    return kept + defaults.filterNot { it in kept }
 }
 
 internal fun movedToolOrder(order: List<String>, from: Int, to: Int): List<String> {
@@ -167,11 +169,12 @@ internal fun movedToolOrder(order: List<String>, from: Int, to: Int): List<Strin
     return order.toMutableList().apply { add(to, removeAt(from)) }
 }
 
-internal fun toolSet(saved: Collection<String>): Set<String> = saved.map { it.trim() }.filterTo(LinkedHashSet()) { it in DefaultToolOrder }
+internal fun toolSet(saved: Collection<String>, defaults: List<String> = DefaultToolOrder): Set<String> = saved.map { it.trim() }.filterTo(LinkedHashSet()) { it in defaults }
 
 internal class ToolInfo(val icon: ImageVector, val title: Int, val about: Int, val open: Int)
 
 internal fun toolInfo(id: String): ToolInfo = when (id) {
+    "physics" -> ToolInfo(app.absentmotion.ui.editor.ChromeIcons.ShapeTab, R.string.physics_tool, R.string.physics_bake_options, 0)
     "compress" -> ToolInfo(HomeIcons.Compress, R.string.tools_compress, R.string.tools_compress_about, 1)
     "trim" -> ToolInfo(HomeIcons.Trim, R.string.tools_trim, R.string.tools_trim_about, 3)
     "extract" -> ToolInfo(HomeIcons.Audio, R.string.tools_extract, R.string.tools_extract_about, 4)

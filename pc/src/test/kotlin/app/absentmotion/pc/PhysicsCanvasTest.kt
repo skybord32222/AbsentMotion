@@ -2,6 +2,7 @@ package app.absentmotion.pc
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toAwtImage
 import androidx.compose.runtime.*
@@ -17,6 +18,56 @@ import org.junit.Test
 
 @OptIn(ExperimentalTestApi::class)
 class PhysicsCanvasTest {
+    @Test fun projectToolsListAndPhoneGridOpenAnEmptyCompositionWithoutSelectingALayer() = runComposeUiTest {
+        val dir=java.nio.file.Files.createTempDirectory("physics-project-tools").toFile()
+        val prior=System.getProperty("am.data")
+        System.setProperty("am.data",dir.absolutePath)
+        val executor=java.util.concurrent.Executors.newSingleThreadScheduledExecutor()
+        val engine=app.absentmotion.engine.EngineThread(0).apply { close() }
+        try {
+            val scene=app.absentmotion.model.Scene.create("Empty",240,160,24,0)
+            val store=app.absentmotion.library.ProjectStore(dir.resolve("data"))
+            val id=store.create(scene)
+            val saver=app.absentmotion.library.ProjectSaver(id,store,app.absentmotion.library.Recovery(dir.resolve("recover")),{},executor)
+            val state=app.absentmotion.editor.EditorState(id,scene,store,engine,app.absentmotion.library.AppSettings(android.content.Context()),saver)
+            var compact by mutableStateOf(false)
+            setContent { Column {
+                if(compact) ProjectToolsGrid(state,Modifier.size(320.dp,420.dp)) else DeskProjectTools(state,null)
+                PhysicsToolHost(state)
+            } }
+            onNode(hasClickAction() and hasAnyAncestor(hasTestTag("project-tool-physics"))).performClick()
+            onNodeWithTag("physics-workspace").assertExists()
+            runOnIdle { assertNull(state.selectedId);assertTrue(state.physicsOpen);assertEquals(scene.node,state.project.node);assertFalse(state.canUndo);state.physicsOpen=false;compact=true }
+            onNodeWithTag("project-grid-tool-physics").performClick()
+            onNodeWithTag("physics-workspace").assertExists()
+            runOnIdle { assertNull(state.selectedId);assertTrue(state.physicsOpen);assertFalse(state.canUndo) }
+        } finally { executor.shutdownNow();engine.close();if(prior==null)System.clearProperty("am.data") else System.setProperty("am.data",prior);dir.deleteRecursively() }
+    }
+
+    @Test fun editorSurfaceUsesReadableInkInEveryBuiltInPalette() = runComposeUiTest {
+        val old=app.absentmotion.ui.theme.Am.palette
+        try {
+            var observed by mutableStateOf(Color.Transparent)
+            setContent { PhysicsSurface(Modifier.size(120.dp,60.dp).testTag("surface")) {
+                val ink=androidx.compose.material3.LocalContentColor.current
+                androidx.compose.material3.Text("Abc",Modifier.padding(start=12.dp))
+                SideEffect { observed=ink }
+            } }
+            for((name,palette) in app.absentmotion.ui.theme.Palette.BuiltIn) {
+                runOnIdle { app.absentmotion.ui.theme.Am.palette=palette }
+                waitForIdle()
+                assertEquals(name,palette.OnDark,observed)
+                val bitmap=onNodeWithTag("surface").captureToImage().toAwtImage()
+                val rendered=bitmap.getRGB(3,3)
+                assertTrue(name,(0 until bitmap.width).any { x -> (0 until bitmap.height).any { y -> Color(bitmap.getRGB(x,y))==palette.OnDark } })
+                val bg=Color(rendered);assertEquals(palette.Panel,bg)
+                fun contrast(a:Color,b:Color):Float { val x=a.luminance();val y=b.luminance();return (maxOf(x,y)+0.05f)/(minOf(x,y)+0.05f) }
+                for(surface in listOf(bg,palette.PanelInset,palette.Field,palette.Button)) assertTrue(name,contrast(observed,surface)>=4.5f)
+                assertTrue(name,contrast(palette.OnAccent,palette.Accent)>=4.5f)
+            }
+        } finally { app.absentmotion.ui.theme.Am.palette=old }
+    }
+
     @Test fun compactTabsKeepPreviewSizeAndDoNotRemountSessionState() = runComposeUiTest {
         var pane by mutableStateOf(PhysicsPane.Bodies)
         setContent {

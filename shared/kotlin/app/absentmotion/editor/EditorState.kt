@@ -254,6 +254,7 @@ class EditorState(
 
     var presetsOpen by mutableStateOf(false)
 
+    var physicsOpen by mutableStateOf(false)
     var toolOpen by mutableStateOf(0)
     var userTool by mutableStateOf<String?>(null)
 

@@ -154,8 +154,6 @@ import app.absentmotion.ui.HoldName
 
 @Composable
 fun LayerTools(state: EditorState, modifier: Modifier = Modifier, side: Boolean = false) {
-    var physics by remember { mutableStateOf(false) }
-    if (physics) PhysicsWorkspace(state) { physics = false }
     val still = state.selectedId?.let { state.scene.layer(it) }
     val drawn = still?.let { it.shape.isEmpty() && !it.isShapeTemplate } == true
     var properties by remember(state.selectedId) { mutableStateOf(false) }
@@ -175,7 +173,6 @@ fun LayerTools(state: EditorState, modifier: Modifier = Modifier, side: Boolean 
         return
     }
     Column(modifier.background(Am.Panel).deskVerticalScroll().padding(start = 62.px, top = 42.px, end = 62.px)) {
-        androidx.compose.material3.TextButton(onClick = { state.playing = false; physics = true }) { androidx.compose.material3.Text(stringResource(R.string.physics_tool)) }
         Row(Modifier.fillMaxWidth().height(107.px)) {
             SmallTool(PanelIcons.Speed, stringResource(R.string.a11y_speed), Modifier.width(183.px), ToolShape, enabled = still?.speedable == true) { state.panel = EditorPanel.Speed }
             Spacer(Modifier.width(17.px))

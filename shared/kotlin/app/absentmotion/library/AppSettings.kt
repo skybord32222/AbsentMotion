@@ -407,8 +407,8 @@ class AppSettings(private val context: Context) {
         if (prefs.contains("toolsHidden")) app.absentmotion.ui.home.toolSet(savedTools("toolsHidden") + (app.absentmotion.ui.home.DefaultHiddenTools - knownTools()))
         else app.absentmotion.ui.home.DefaultHiddenTools,
     )
-    private var projectToolOrderState by mutableStateOf(app.absentmotion.ui.home.toolOrder(savedTools("projectToolOrder")))
-    private var projectToolsHiddenState by mutableStateOf(app.absentmotion.ui.home.toolSet(savedTools("projectToolsHidden")))
+    private var projectToolOrderState by mutableStateOf(app.absentmotion.ui.home.toolOrder(savedTools("projectToolOrder"), app.absentmotion.ui.home.DefaultProjectToolOrder))
+    private var projectToolsHiddenState by mutableStateOf(app.absentmotion.ui.home.toolSet(savedTools("projectToolsHidden"), app.absentmotion.ui.home.DefaultProjectToolOrder))
 
     var toolsHidden: Set<String>
         get() = toolsHiddenState
@@ -419,11 +419,11 @@ class AppSettings(private val context: Context) {
 
     var projectToolOrder: List<String>
         get() = projectToolOrderState
-        set(value) { projectToolOrderState = app.absentmotion.ui.home.toolOrder(value); prefs.edit().putString("projectToolOrder", projectToolOrderState.joinToString(",")).apply() }
+        set(value) { projectToolOrderState = app.absentmotion.ui.home.toolOrder(value, app.absentmotion.ui.home.DefaultProjectToolOrder); prefs.edit().putString("projectToolOrder", projectToolOrderState.joinToString(",")).apply() }
 
     var projectToolsHidden: Set<String>
         get() = projectToolsHiddenState
-        set(value) { projectToolsHiddenState = app.absentmotion.ui.home.toolSet(value); prefs.edit().putString("projectToolsHidden", projectToolsHiddenState.joinToString(",")).apply() }
+        set(value) { projectToolsHiddenState = app.absentmotion.ui.home.toolSet(value, app.absentmotion.ui.home.DefaultProjectToolOrder); prefs.edit().putString("projectToolsHidden", projectToolsHiddenState.joinToString(",")).apply() }
 
     private var quickSettingsState by mutableStateOf(app.absentmotion.ui.home.quickSettings(prefs.getString("quickSettings", null)?.split(',')))
 

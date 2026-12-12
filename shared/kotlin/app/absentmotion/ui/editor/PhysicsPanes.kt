@@ -3,7 +3,8 @@ package app.absentmotion.ui.editor
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.material3.*
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -29,7 +30,7 @@ internal fun PhysicsPanes(modifier:Modifier, pane:PhysicsPane, select:(PhysicsPa
             Column(m) {
                 Row(Modifier.horizontalScroll(rememberScrollState())) {
                     for(p in PhysicsPane.entries.filter { !wide || it!=PhysicsPane.Bodies })
-                        FilterChip(if(wide && pane==PhysicsPane.Bodies) p==PhysicsPane.Properties else p==pane,{select(p)},{Text(stringResource(p.label))},modifier=Modifier.testTag("physics-tab-"+p.name))
+                        PhysicsChoice(if(wide && pane==PhysicsPane.Bodies) p==PhysicsPane.Properties else p==pane,{select(p)},{ stringResource(p.label)},modifier=Modifier.testTag("physics-tab-"+p.name))
                 }
                 if(!wide && pane==PhysicsPane.Bodies) bodies(Modifier.fillMaxSize()) else inspect(Modifier.fillMaxSize(),pane==PhysicsPane.World)
             }
@@ -74,8 +75,8 @@ internal fun PhysicsNumberEdit(label:String,value:Double,range:ClosedFloatingPoi
     var typed by remember(label,value) { mutableStateOf(value.toString()) }
     val next=typed.toDoubleOrNull()?.takeIf { it.isFinite() && it in range }
     Row(verticalAlignment=Alignment.CenterVertically) {
-        OutlinedTextField(typed,{typed=it},Modifier.weight(1f),enabled=enabled,singleLine=true,isError=next==null,
+        PhysicsField(typed,{typed=it},Modifier.weight(1f),enabled=enabled,singleLine=true,isError=next==null,
             label={Text(label)})
-        if(typed!=value.toString()) TextButton(enabled=enabled && next!=null,onClick={next?.let(commit)}) {Text(stringResource(R.string.physics_set_base))}
+        if(typed!=value.toString()) PhysicsAction(enabled=enabled && next!=null,onClick={next?.let(commit)}) { stringResource(R.string.physics_set_base)}
     }
 }

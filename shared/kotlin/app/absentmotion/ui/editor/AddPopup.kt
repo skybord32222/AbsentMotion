@@ -56,6 +56,7 @@ import kotlinx.coroutines.withContext
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -184,7 +185,7 @@ internal val LocalSideLibrary = androidx.compose.runtime.compositionLocalOf { fa
 
 @Composable
 private fun TabPage(tab: Int, state: EditorState, library: AddLibrary) {
-    when (tab) { 0 -> ShapePages(state, Modifier.fillMaxSize()); 1 -> MediaTab(state, Modifier.fillMaxSize(), library); 3 -> ObjectPage(state, Modifier.fillMaxSize()); 4 -> TemplatePage(state, Modifier.fillMaxSize()); 5 -> ToolsPage(state, Modifier.fillMaxSize()); else -> AudioTab(state, Modifier.fillMaxSize(), library) }
+    when (tab) { 0 -> ShapePages(state, Modifier.fillMaxSize()); 1 -> MediaTab(state, Modifier.fillMaxSize(), library); 3 -> ObjectPage(state, Modifier.fillMaxSize()); 4 -> TemplatePage(state, Modifier.fillMaxSize()); 5 -> ProjectToolsGrid(state, Modifier.fillMaxSize()); else -> AudioTab(state, Modifier.fillMaxSize(), library) }
 }
 
 @Composable
@@ -240,7 +241,7 @@ private fun ShapePages(state: EditorState, modifier: Modifier) = androidx.compos
 }
 
 @Composable
-private fun ToolsPage(state: EditorState, modifier: Modifier) {
+internal fun ProjectToolsGrid(state: EditorState, modifier: Modifier) {
     val importLink = app.absentmotion.ui.home.LocalImportLink.current
     val tools = app.absentmotion.ui.home.projectTools(state.settings, importLink != null)
     val userTools = app.absentmotion.ui.home.rememberUserTools().filter { "editor" in it.manifest.where && it.usable }
@@ -249,7 +250,7 @@ private fun ToolsPage(state: EditorState, modifier: Modifier) {
             val tool = app.absentmotion.ui.home.toolInfo(id)
             val press = remember { MutableInteractionSource() }
             Column(
-                Modifier.fillMaxWidth().height(96.dp).tutorialGuard().pressScale(press, TilePress).clickable(press, LocalIndication.current) { state.openTool(id, importLink) },
+                Modifier.testTag("project-grid-tool-"+id).fillMaxWidth().height(96.dp).tutorialGuard().pressScale(press, TilePress).clickable(press, LocalIndication.current) { state.openTool(id, importLink) },
                 horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
             ) {
                 Icon(tool.icon, null, Modifier.size(28.dp), tint = Am.OnDark)
@@ -271,6 +272,7 @@ private fun ToolsPage(state: EditorState, modifier: Modifier) {
 
 internal fun EditorState.openTool(id: String, importLink: (() -> Unit)?) {
     when (id) {
+        "physics" -> if (!lookOnly) { commitTyping(); endGesture(); playing = false; addOpen = false; physicsOpen = true }
         "importer" -> importLink?.invoke()
         "send" -> { commitTyping(); endGesture(); toolOpen = 7 }
         else -> toolOpen = app.absentmotion.ui.home.toolInfo(id).open
