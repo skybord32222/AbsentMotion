@@ -217,6 +217,95 @@ class PhysicsCanvasTest {
         checkPixels(false)
     }
 
+    @Test fun dragFollowsThePointerBeforeUpAndOnlyCommitsOnce() = runComposeUiTest {
+        val box = PhysicsBody(7, PhysicsShape.Box, 24.0, 12.0, 30.0, 30.0, 0.0, 0, 5, false)
+        val setup = WorkspaceSetup(WorldSettings(width = 200.0, height = 200.0))
+        val edits = mutableListOf<WorkspaceSetup>()
+        var tool by mutableStateOf(PreviewTool.Move)
+        setContent {
+            PhysicsPreviewCanvas(Modifier.size(200.dp).testTag("stage"), setup, listOf(box), null, null, 30, 0,
+                emptyMap(), tool, 7L, emptySet(), 1.0, Offset.Zero, { _, _ -> }, {}, {}, { edits += it })
+        }
+        val stage = onNodeWithTag("stage")
+        val before = stage.captureToImage().toAwtImage()
+        val fill = before.getRGB(30, 30)
+        stage.performTouchInput { down(Offset(30f, 30f)); moveTo(Offset(80f, 60f)) }
+        val live = stage.captureToImage().toAwtImage()
+        assertEquals(fill, live.getRGB(75, 62))
+        assertNotEquals(fill, live.getRGB(30, 30))
+        runOnIdle { assertTrue(edits.isEmpty()) }
+        stage.performTouchInput { up() }
+        runOnIdle { assertEquals(Placement(50.0, 30.0), edits.single().poses[7L]); tool = PreviewTool.Rotate }
+        stage.performTouchInput { down(Offset(60f, 30f)); moveTo(Offset(30f, 60f)) }
+        val rotated = stage.captureToImage().toAwtImage()
+        assertEquals(fill, rotated.getRGB(32, 39))
+        assertNotEquals(fill, rotated.getRGB(39, 32))
+        stage.performTouchInput { moveTo(Offset(0f, 30f)); moveTo(Offset(30f, 0f)); up() }
+        runOnIdle { assertEquals(2, edits.size); assertEquals(270.0, edits.last().poses.getValue(7L).turn, 0.001) }
+        stage.performTouchInput { down(Offset(60f, 30f)); moveTo(Offset(30f, 60f)) }
+        runOnIdle { tool = PreviewTool.Move }
+        stage.performTouchInput { up() }
+        runOnIdle { assertEquals(2, edits.size) }
+    }
+
+    @Test fun physicsToolsShareTapSelectionAndRespectGestureCancellationAndCameraInput() = runComposeUiTest {
+        val box = PhysicsBody(9, PhysicsShape.Box, 20.0, 20.0, 30.0, 30.0, 0.0, 0, 5, false)
+        val setup = WorkspaceSetup(WorldSettings(width = 200.0, height = 200.0))
+        var selected by mutableStateOf<Long?>(null)
+        var tool by mutableStateOf(PreviewTool.Move)
+        val edits = mutableListOf<WorkspaceSetup>()
+        var zoom by mutableDoubleStateOf(1.0)
+        var pan by mutableStateOf(Offset.Zero)
+        setContent {
+            PhysicsPreviewCanvas(Modifier.size(200.dp).testTag("stage"), setup, listOf(box), null, null, 30, 0,
+                emptyMap(), tool, selected, emptySet(), zoom, pan, { z, p -> zoom = z; pan = p }, { selected = it }, {}, { edits += it })
+        }
+        val stage = onNodeWithTag("stage")
+        stage.performTouchInput { click(Offset(30f, 30f)) }
+        runOnIdle { assertEquals(9L, selected) }
+        stage.performTouchInput { down(Offset(30f, 30f)); moveTo(Offset(105f, 30f)); up() }
+        runOnIdle { assertEquals(70.0, edits.single().poses.getValue(9L).dx, 0.01) }
+        stage.performTouchInput {
+            down(0, Offset(30f, 100f)); down(1, Offset(170f, 100f))
+            updatePointerTo(0, Offset(12f, 100f)); updatePointerTo(1, Offset(188f, 100f)); move()
+            up(0); up(1)
+        }
+        runOnIdle { assertTrue(zoom > 1.0); assertEquals(1, edits.size); zoom = 1.0; pan = Offset.Zero }
+        stage.performMouseInput {
+            moveTo(center); press(MouseButton.Tertiary)
+            moveTo(center + Offset(36f, 18f)); release(MouseButton.Tertiary)
+        }
+        runOnIdle { assertEquals(Offset(36f, 18f), pan); assertEquals(1, edits.size); pan = Offset.Zero }
+        stage.performMouseInput { moveTo(center); scroll(1f) }
+        runOnIdle { assertEquals(-40f, pan.y, 0.01f); assertEquals(1, edits.size); pan = Offset.Zero; tool = PreviewTool.Launch }
+        stage.performTouchInput { down(Offset(30f, 30f)); moveTo(Offset(80f, 30f)); up() }
+        runOnIdle { assertEquals(2.0, edits.last().properties.getValue(9L).speed, 0.01); tool = PreviewTool.Gravity }
+        stage.performTouchInput { down(center); moveTo(Offset(140f, 100f)); up() }
+        runOnIdle { assertEquals(4.0, edits.last().world.gravity, 0.01); assertEquals(0.0, edits.last().world.direction, 0.01) }
+    }
+
+    @Test fun dragAnchorRetainsTheGrabOffsetAndUsesLocalRotatedAxes() = runComposeUiTest {
+        val settings = BodySettings(behavior = BodyBehavior.Driven, anchorX = 20.0)
+        val box = PhysicsBody(9, PhysicsShape.Box, 40.0, 30.0, 100.0, 100.0, 90.0, 0, 5, false, settings)
+        val setup = WorkspaceSetup(WorldSettings(width = 200.0, height = 200.0))
+        val edits = mutableListOf<WorkspaceSetup>()
+        setContent {
+            PhysicsPreviewCanvas(Modifier.size(200.dp).testTag("stage"), setup, listOf(box), null, null, 30, 0,
+                emptyMap(), PreviewTool.Anchor, 9L, emptySet(), 1.0, Offset.Zero, { _, _ -> }, {}, {}, { edits += it })
+        }
+        val stage = onNodeWithTag("stage")
+        stage.performTouchInput { down(Offset(105f, 120f)); moveTo(Offset(145f, 120f)) }
+        val live = stage.captureToImage().toAwtImage()
+        assertEquals(Color.Magenta, Color(live.getRGB(140, 120)))
+        runOnIdle { assertTrue(edits.isEmpty()) }
+        stage.performTouchInput { up() }
+        runOnIdle {
+            val changed = edits.single().properties.getValue(9L)
+            assertEquals(20.0, changed.anchorX, 0.001)
+            assertEquals(-40.0, changed.anchorY, 0.001)
+        }
+    }
+
     @Test fun clickSelectsOnlyVisiblePreviewBodiesAndPanDoesNotEditThem() = runComposeUiTest {
         val box = PhysicsBody(7, PhysicsShape.Box, 40.0, 25.0, 50.0, 50.0, 15.0, 0, 5, false)
         var setup by mutableStateOf(WorkspaceSetup(WorldSettings(width = 100.0, height = 100.0)))

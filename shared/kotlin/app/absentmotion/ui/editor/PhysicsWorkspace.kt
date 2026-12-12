@@ -121,6 +121,7 @@ internal fun PhysicsWorkspace(state: EditorState, close: () -> Unit) {
     var pane by remember { mutableStateOf(PhysicsPane.Bodies) }
     var randomize by remember { mutableStateOf(false) }
     val previewFocus = remember { FocusRequester() }
+    val tick = rememberHaptic(state)
     var animationSheet by remember { mutableStateOf(false) }
     var worldSheet by remember { mutableStateOf(false) }
     var bodySheet by remember { mutableStateOf<Long?>(null) }
@@ -309,7 +310,8 @@ internal fun PhysicsWorkspace(state: EditorState, close: () -> Unit) {
                                 }
                             }.focusable() else Modifier), setup, bodies, poses, cache?.first?.get(frame - 1), scene.fps, frame,
                                 remember(layers) { layers.associate { it.id to it.shownName() } }, tool, focus, overlays, zoom, pan,
-                                { z, p -> zoom = z; pan = p }, { focus = it }, { playing = false; frame = focus?.let(available::get)?.first ?: first }, ::configure, editing = !baking)
+                                { z, p -> zoom = z; pan = p }, { focus = it }, { playing = false; frame = focus?.let(available::get)?.first ?: first }, ::configure, editing = !baking,
+                                snapTick = { tick(androidx.compose.ui.hapticfeedback.HapticFeedbackType.SegmentTick) })
                         },
                     ) {
                         BarButton(if(playing) ChromeIcons.Pause else ChromeIcons.Play,stringResource(if(playing) R.string.play_pause else R.string.play_play),Modifier.size(48.dp),cache!=null && !baking) { if(!playing && frame==last) frame=first;playing=!playing }
