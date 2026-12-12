@@ -21,6 +21,21 @@ import org.junit.Test
 
 @OptIn(ExperimentalTestApi::class)
 class PhysicsCanvasTest {
+    private fun ComposeUiTest.checkAnimatedDismissal(tag: String) {
+        val item = onNodeWithTag(tag).performScrollTo()
+        waitForIdle()
+        mainClock.autoAdvance = false
+        try {
+            item.performClick()
+            mainClock.advanceTimeByFrame()
+            mainClock.advanceTimeByFrame()
+            item.assertExists()
+        } finally {
+            mainClock.autoAdvance = true
+        }
+        item.assertDoesNotExist()
+    }
+
     @Test fun colliderStatusReflectsTheBuiltMeshRatherThanOnlyTheRequestedMode() {
         val mesh=physicsMesh(listOf(PhysicsContour(listOf(PVertex(0.0,0.0),PVertex(10.0,0.0),PVertex(0.0,10.0)))),ColliderMode.Detailed,2)!!
         val b=PhysicsBody(7,PhysicsShape.Mesh,10.0,10.0,0.0,0.0,0.0,0,10,false,mesh=mesh)
@@ -67,7 +82,7 @@ class PhysicsCanvasTest {
             onNodeWithTag("physics-overlay-Outline").assertIsOn()
             onNodeWithTag("physics-overlay-Centre").assertIsOff().performClick().assertIsOn()
             onNodeWithTag("physics-overlay-Grid").assertIsOff()
-            onNodeWithTag("physics-view-done").performScrollTo().performClick()
+            checkAnimatedDismissal("physics-view-done")
             onNodeWithTag("physics-tool-Move").assertIsSelected()
             runOnIdle { assertNull(state.selectedId);assertTrue(state.physicsOpen);assertEquals(scene.node,state.project.node);assertFalse(state.canUndo);state.physicsOpen=false;compact=true }
             onNodeWithTag("project-grid-tool-physics").performClick()
@@ -108,7 +123,7 @@ class PhysicsCanvasTest {
         onNodeWithTag("physics-tool-Pick").assertDoesNotExist()
         onNodeWithTag("physics-pick-tool").performClick()
         onNodeWithTag("physics-tool-Rotate").assertIsSelected()
-        onNodeWithTag("physics-tool-Gravity").performScrollTo().performClick()
+        checkAnimatedDismissal("physics-tool-Gravity")
         onNodeWithTag("physics-fit").performClick()
         runOnIdle { assertEquals(PreviewTool.Gravity, tool); assertEquals(1, fits); wide = true }
         onNodeWithTag("physics-tool-Gravity").assertIsSelected()

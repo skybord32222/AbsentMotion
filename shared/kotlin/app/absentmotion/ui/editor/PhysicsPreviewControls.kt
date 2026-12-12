@@ -23,6 +23,7 @@ import app.absentmotion.platform.Hint
 import app.absentmotion.ui.HoldName
 import app.absentmotion.ui.adaptive.deskLayout
 import app.absentmotion.ui.theme.Am
+import app.absentmotion.ui.theme.Presence
 
 private val PreviewTool.glyph get() = when (this) {
     PreviewTool.Pick -> PhysicsIcons.Pointer
@@ -95,9 +96,11 @@ internal fun PhysicsPreviewStage(
                     Box {
                         val label = stringResource(R.string.home_tab_tools) + " · " + stringResource(tool.label)
                         BarButton(tool.glyph, label, Modifier.size(48.dp).testTag("physics-pick-tool"), enabled) { open = true }
-                        if (open) MenuPopup(DropOrRise, { open = false }) {
-                            Column(Modifier.verticalScroll(rememberScrollState()).padding(4.dp)) {
-                                PhysicsToolChoices(tool, enabled, true) { select(it); open = false }
+                        Presence(open) {
+                            MenuPopup(DropOrRise, { open = false }) {
+                                Column(Modifier.verticalScroll(rememberScrollState()).padding(4.dp)) {
+                                    PhysicsToolChoices(tool, enabled, true) { select(it); open = false }
+                                }
                             }
                         }
                     }
@@ -165,10 +168,12 @@ internal fun PhysicsViewOptions(overlays: Set<Overlay>, change: (Set<Overlay>) -
     Box {
         BarButton(ChromeIcons.Gear, stringResource(R.string.voice_preview) + " · " + stringResource(R.string.desk_menu_view),
             Modifier.size(48.dp).testTag("physics-view-options")) { open = true }
-        if (open) MenuPopup(DropOrRise, { open = false }) {
-            Column(Modifier.verticalScroll(rememberScrollState()).padding(6.dp)) {
-                PhysicsOverlayChecks(overlays, change)
-                PhysicsAction({ open = false }, Modifier.fillMaxWidth().testTag("physics-view-done")) { stringResource(R.string.done) }
+        Presence(open) {
+            MenuPopup(DropOrRise, { open = false }) {
+                Column(Modifier.verticalScroll(rememberScrollState()).padding(6.dp)) {
+                    PhysicsOverlayChecks(overlays, change)
+                    PhysicsAction({ open = false }, Modifier.fillMaxWidth().testTag("physics-view-done")) { stringResource(R.string.done) }
+                }
             }
         }
     }
