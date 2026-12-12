@@ -10,6 +10,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.*
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.unit.dp
 import app.absentmotion.physics.*
 import app.absentmotion.R
@@ -54,11 +56,62 @@ class PhysicsCanvasTest {
             } }
             onNode(hasClickAction() and hasAnyAncestor(hasTestTag("project-tool-physics"))).performClick()
             onNodeWithTag("physics-workspace").assertExists()
+            onNodeWithTag("physics-tool-Pick").assertIsSelected()
+            onNodeWithTag("physics-tool-Move").performScrollTo().performClick().assertIsSelected()
+            onNodeWithTag("physics-tool-Pick").assertIsNotSelected()
+            onNodeWithTag("physics-fit").performScrollTo().performClick()
+            onNodeWithTag("physics-tool-Move").assertIsSelected()
+            onNodeWithTag("physics-loop").assertIsOff().performClick().assertIsOn()
+            onNodeWithTag("physics-view-options").performClick()
+            onNodeWithTag("physics-overlay-Grid").assertIsOn().performClick().assertIsOff()
+            onNodeWithTag("physics-overlay-Outline").assertIsOn()
+            onNodeWithTag("physics-overlay-Centre").assertIsOff().performClick().assertIsOn()
+            onNodeWithTag("physics-overlay-Grid").assertIsOff()
+            onNodeWithTag("physics-view-done").performScrollTo().performClick()
+            onNodeWithTag("physics-tool-Move").assertIsSelected()
             runOnIdle { assertNull(state.selectedId);assertTrue(state.physicsOpen);assertEquals(scene.node,state.project.node);assertFalse(state.canUndo);state.physicsOpen=false;compact=true }
             onNodeWithTag("project-grid-tool-physics").performClick()
             onNodeWithTag("physics-workspace").assertExists()
             runOnIdle { assertNull(state.selectedId);assertTrue(state.physicsOpen);assertFalse(state.canUndo) }
         } finally { executor.shutdownNow();engine.close();if(prior==null)System.clearProperty("am.data") else System.setProperty("am.data",prior);dir.deleteRecursively() }
+    }
+
+    @Test fun toolRailBecomesACompactPickerAndKeepsTheSelectedToolAndOverlayState() = runComposeUiTest {
+        var wide by mutableStateOf(true)
+        var tool by mutableStateOf(PreviewTool.Pick)
+        var overlays by mutableStateOf(setOf(Overlay.Grid))
+        var fits = 0
+        setContent {
+            PhysicsSurface {
+                Column(Modifier.width(if (wide) 480.dp else 280.dp)) {
+                    PhysicsPreviewStage(Modifier.fillMaxWidth().height(380.dp), tool, true, { tool = it }, { fits++ },
+                        canvas = { Box(it) }, transport = { Box(Modifier.size(48.dp)) })
+                    PhysicsPreviewTabs(Overlay.Mesh in overlays) { mesh ->
+                        overlays = if (mesh) overlays + Overlay.Mesh else overlays - Overlay.Mesh
+                    }
+                    PhysicsOverlayChecks(overlays) { overlays = it }
+                }
+            }
+        }
+        val pick = onNodeWithTag("physics-tool-Pick").fetchSemanticsNode().boundsInRoot
+        val pan = onNodeWithTag("physics-tool-Pan").fetchSemanticsNode().boundsInRoot
+        val stage = onNodeWithTag("physics-stage").fetchSemanticsNode().boundsInRoot
+        assertTrue(pick.right <= stage.left && pan.left == pick.left && pan.top >= pick.bottom)
+        onNodeWithTag("physics-tool-Rotate").performClick().assertIsSelected()
+        onNodeWithTag("physics-preview-mesh").assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab))
+            .performClick().assertIsSelected()
+        onNodeWithTag("physics-preview-standard").assertIsNotSelected()
+        onNodeWithTag("physics-overlay-Mesh").assertIsOn().performClick().assertIsOff()
+        onNodeWithTag("physics-preview-standard").assertIsSelected()
+        onNodeWithTag("physics-overlay-Grid").assertIsOn()
+        runOnIdle { wide = false }
+        onNodeWithTag("physics-tool-Pick").assertDoesNotExist()
+        onNodeWithTag("physics-pick-tool").performClick()
+        onNodeWithTag("physics-tool-Rotate").assertIsSelected()
+        onNodeWithTag("physics-tool-Gravity").performScrollTo().performClick()
+        onNodeWithTag("physics-fit").performClick()
+        runOnIdle { assertEquals(PreviewTool.Gravity, tool); assertEquals(1, fits); wide = true }
+        onNodeWithTag("physics-tool-Gravity").assertIsSelected()
     }
 
     @Test fun editorSurfaceUsesReadableInkInEveryBuiltInPalette() = runComposeUiTest {

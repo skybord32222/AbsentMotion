@@ -121,7 +121,6 @@ internal fun PhysicsWorkspace(state: EditorState, close: () -> Unit) {
     var pane by remember { mutableStateOf(PhysicsPane.Bodies) }
     var randomize by remember { mutableStateOf(false) }
     val previewFocus = remember { FocusRequester() }
-    var showTools by remember { mutableStateOf(app.absentmotion.platform.PlatformFeatures.desktop) }
     var animationSheet by remember { mutableStateOf(false) }
     var worldSheet by remember { mutableStateOf(false) }
     var bodySheet by remember { mutableStateOf<Long?>(null) }
@@ -293,28 +292,32 @@ internal fun PhysicsWorkspace(state: EditorState, close: () -> Unit) {
                 Text(stringResource(R.string.physics_tool),Modifier.weight(1f),style=MaterialTheme.typography.titleLarge,maxLines=1)
                 BarButton(ChromeIcons.Undo,stringResource(R.string.play_undo),Modifier.size(48.dp),history.canUndo && !baking) { inputGate.edit { playing=false;history=history.undo() } }
                 BarButton(ChromeIcons.Redo,stringResource(R.string.play_redo),Modifier.size(48.dp),history.canRedo && !baking) { inputGate.edit { playing=false;history=history.redo() } }
-                BarButton(ChromeIcons.Gear,stringResource(R.string.voice_preview)+" · "+stringResource(R.string.home_tab_tools),Modifier.size(48.dp)) { showTools=!showTools }
+                PhysicsViewOptions(overlays) { overlays = it }
             }
             val poses = cache?.first?.get(frame)
             val preview: @Composable (Modifier) -> Unit = { modifier ->
                 Column(modifier) {
-            PhysicsPreviewCanvas(Modifier.fillMaxWidth().weight(1f).then(if(app.absentmotion.platform.PlatformFeatures.desktop) Modifier.focusRequester(previewFocus).pointerInput(previewFocus) { awaitEachGesture { awaitFirstDown(requireUnconsumed=false);previewFocus.requestFocus() } }.onKeyEvent { event ->
-                if(event.type!=KeyEventType.KeyDown || baking || cache==null) false else when(event.key) {
-                    Key.Spacebar -> { if(!playing && frame==last) frame=first;playing=!playing;true }
-                    Key.DirectionLeft,Key.DirectionRight -> { playing=false;frame=previewStep(frame,if(event.key==Key.DirectionLeft) -1 else 1,first..last,loop);true }
-                    Key.MoveHome -> {playing=false;frame=first;true}
-                    else -> false
-                }
-            }.focusable() else Modifier), setup, bodies, poses, cache?.first?.get(frame - 1), scene.fps, frame,
-                remember(layers) { layers.associate { it.id to it.shownName() } }, tool, focus, overlays, zoom, pan,
-                { z, p -> zoom = z; pan = p }, { focus = it }, { playing = false; frame = focus?.let(available::get)?.first ?: first }, ::configure, editing = !baking)
-            Row(Modifier.horizontalScroll(rememberScrollState())) {
-                BarButton(if(playing) ChromeIcons.Pause else ChromeIcons.Play,stringResource(if(playing) R.string.play_pause else R.string.play_play),Modifier.size(48.dp),cache!=null && !baking) { if(!playing && frame==last) frame=first;playing=!playing }
-                BarButton(ChromeIcons.SkipBack,stringResource(R.string.desk_menu_go_start),Modifier.size(48.dp),cache!=null && !baking,hint=stringResource(R.string.desk_menu_go_start)+" (Home)") { playing=false;frame=first }
-                BarButton(DrawingIcons.Prev,stringResource(R.string.draw_previous_frame),Modifier.size(48.dp),cache!=null && !baking) { playing=false;frame=previewStep(frame,-1,first..last,loop) }
-                BarButton(DrawingIcons.Next,stringResource(R.string.draw_next_frame),Modifier.size(48.dp),cache!=null && !baking) { playing=false;frame=previewStep(frame,1,first..last,loop) }
-                PhysicsChoice(selected = loop, onClick = { loop = !loop }, label = { stringResource(R.string.loop) })
-            }
+                    PhysicsPreviewStage(
+                        Modifier.fillMaxWidth().weight(1f), tool, !baking, { tool = it }, { zoom = 1.0; pan = Offset.Zero },
+                        canvas = { stage ->
+                            PhysicsPreviewCanvas(stage.then(if(app.absentmotion.platform.PlatformFeatures.desktop) Modifier.focusRequester(previewFocus).pointerInput(previewFocus) { awaitEachGesture { awaitFirstDown(requireUnconsumed=false);previewFocus.requestFocus() } }.onKeyEvent { event ->
+                                if(event.type!=KeyEventType.KeyDown || baking || cache==null) false else when(event.key) {
+                                    Key.Spacebar -> { if(!playing && frame==last) frame=first;playing=!playing;true }
+                                    Key.DirectionLeft,Key.DirectionRight -> { playing=false;frame=previewStep(frame,if(event.key==Key.DirectionLeft) -1 else 1,first..last,loop);true }
+                                    Key.MoveHome -> {playing=false;frame=first;true}
+                                    else -> false
+                                }
+                            }.focusable() else Modifier), setup, bodies, poses, cache?.first?.get(frame - 1), scene.fps, frame,
+                                remember(layers) { layers.associate { it.id to it.shownName() } }, tool, focus, overlays, zoom, pan,
+                                { z, p -> zoom = z; pan = p }, { focus = it }, { playing = false; frame = focus?.let(available::get)?.first ?: first }, ::configure, editing = !baking)
+                        },
+                    ) {
+                        BarButton(if(playing) ChromeIcons.Pause else ChromeIcons.Play,stringResource(if(playing) R.string.play_pause else R.string.play_play),Modifier.size(48.dp),cache!=null && !baking) { if(!playing && frame==last) frame=first;playing=!playing }
+                        BarButton(ChromeIcons.SkipBack,stringResource(R.string.desk_menu_go_start),Modifier.size(48.dp),cache!=null && !baking,hint=stringResource(R.string.desk_menu_go_start)+" (Home)") { playing=false;frame=first }
+                        BarButton(DrawingIcons.Prev,stringResource(R.string.draw_previous_frame),Modifier.size(48.dp),cache!=null && !baking) { playing=false;frame=previewStep(frame,-1,first..last,loop) }
+                        BarButton(DrawingIcons.Next,stringResource(R.string.draw_next_frame),Modifier.size(48.dp),cache!=null && !baking) { playing=false;frame=previewStep(frame,1,first..last,loop) }
+                        PhysicsCheck(stringResource(R.string.loop), loop, Modifier.testTag("physics-loop")) { loop = it }
+                    }
             PhysicsFrameStatus(frame,last,scene.fps,cache?.second?.get(frame)?.size ?: 0)
             val stored=remember(scene) { scene.layers.flatMap { l -> l.contactTrack().map { l.shownName() to it } }.sortedBy { it.second.frame } }
             var showTrack by remember { mutableStateOf(false) }
@@ -328,26 +331,6 @@ internal fun PhysicsWorkspace(state: EditorState, close: () -> Unit) {
             },confirmButton={PhysicsAction(onClick={showTrack=false}) { stringResource(R.string.cancel)}})
             if (last > first) app.absentmotion.ui.editor.panels.ThinSlider(modifier=Modifier.fillMaxWidth(),value = frame.toFloat(), onValueChange = { playing = false; frame = it.toInt() },
                 valueRange = first.toFloat()..last.toFloat(), enabled = cache != null && !baking)
-            if(showTools) Column(Modifier.heightIn(max=96.dp).verticalScroll(rememberScrollState())) { Row(Modifier.horizontalScroll(rememberScrollState())) {
-                for ((t, label) in listOf(PreviewTool.Pick to R.string.a11y_select_layer, PreviewTool.Pan to R.string.camera_move_pan,
-                    PreviewTool.Move to R.string.a11y_tab_move, PreviewTool.Rotate to R.string.a11y_tab_rotate,
-                    PreviewTool.Launch to R.string.draw_pressure_speed, PreviewTool.Gravity to R.string.physics_gravity, PreviewTool.Anchor to R.string.physics_anchor)) {
-                    PhysicsChoice(selected = tool == t, enabled = !baking, onClick = { tool = t }, label = { stringResource(label) })
-                }
-                PhysicsAction(onClick = { zoom = 1.0; pan = Offset.Zero }) { stringResource(R.string.media_fill_fit) }
-            }
-            Row(Modifier.horizontalScroll(rememberScrollState())) {
-                for ((overlay, label) in listOf(Overlay.Grid to R.string.camera_grid, Overlay.Outline to R.string.caption_outline, Overlay.Centre to R.string.border_center,
-                    Overlay.FieldRadius to R.string.physics_field_radius,Overlay.PulseRadius to R.string.physics_pulse_radius,Overlay.Portals to R.string.physics_portal, Overlay.Mesh to R.string.physics_mesh, Overlay.Names to R.string.desk_name, Overlay.Velocity to R.string.draw_pressure_speed, Overlay.World to R.string.physics_world)) {
-                    PhysicsChoice(selected = overlay in overlays, onClick = { overlays = if (overlay in overlays) overlays - overlay else overlays + overlay }, label = { stringResource(label) })
-                }
-                focus?.takeIf { it in selected }?.let { id ->
-                    PhysicsAction(enabled = !baking, onClick = { playing = false; poseSheet = id }) { stringResource(R.string.caption_position) }
-                    PhysicsAction(enabled = !baking, onClick = { configure(setup.copy(hidden = if (id in setup.hidden) setup.hidden - id else setup.hidden + id)) }) { stringResource(R.string.effects_visibility) }
-                    PhysicsAction(enabled = !baking, onClick = { configure(setup.copy(colours = setup.colours + (id to (((setup.colours[id] ?: 0) + 1) % bodyPalette.size)))) }) { stringResource(R.string.blend_color) }
-                }
-            }
-            }
                 }
             }
             val visibilityLabel=stringResource(R.string.effects_visibility)
@@ -403,6 +386,15 @@ internal fun PhysicsWorkspace(state: EditorState, close: () -> Unit) {
                         if(active?.mesh?.fallback==true && active.settings.at(frame.toDouble()).effectiveMode!=CollisionMode.Disabled) Text(stringResource(R.string.physics_fallback_help))
                         if(active?.frozen==true) Text(stringResource(R.string.physics_shape_frozen))
                         if(id in selected) {
+                            Row(Modifier.horizontalScroll(rememberScrollState()), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                                BarButton(PanelIcons.MoveTransform, stringResource(R.string.caption_position), Modifier.size(48.dp), !baking) { playing = false; poseSheet = id }
+                                BarButton(PanelIcons.Palette, stringResource(R.string.blend_color), Modifier.size(48.dp), !baking) {
+                                    configure(setup.copy(colours = setup.colours + (id to (((setup.colours[id] ?: 0) + 1) % bodyPalette.size))))
+                                }
+                                PhysicsCheck(visibilityLabel, id !in setup.hidden, enabled = !baking) { visible ->
+                                    configure(setup.copy(hidden = if (visible) setup.hidden - id else setup.hidden + id))
+                                }
+                            }
                             val chosen=bodySettings[id]?.geometry ?: ColliderMode.Detailed
                             Row(Modifier.horizontalScroll(rememberScrollState())) {
                                 for(mode in ColliderMode.entries) PhysicsChoice(chosen==mode, {
@@ -445,10 +437,8 @@ internal fun PhysicsWorkspace(state: EditorState, close: () -> Unit) {
                             for((side,label) in listOf(Boundary.Top to R.string.caption_position_top,Boundary.Bottom to R.string.caption_position_bottom,Boundary.Left to R.string.physics_left,Boundary.Right to R.string.physics_right)) {
                                 PhysicsFlag(stringResource(label),side in world.walls,!baking) { on -> configure(setup.copy(world=world.copy(walls=if(on) world.walls+side else world.walls-side))) }
                             }
-                            Text(stringResource(R.string.play_preview_mode))
-                            for((o,label) in listOf(Overlay.Grid to R.string.camera_grid,Overlay.Mesh to R.string.physics_mesh,Overlay.World to R.string.physics_world,Overlay.Velocity to R.string.draw_pressure_speed)) {
-                                PhysicsFlag(stringResource(label),o in overlays) { on->overlays=if(on) overlays+o else overlays-o }
-                            }
+                            Text(stringResource(R.string.voice_preview) + " · " + stringResource(R.string.desk_menu_view))
+                            PhysicsOverlayChecks(overlays) { overlays = it }
                         } else if(id!=null) key(id) {
                             PhysicsFlag(stringResource(R.string.physics_fixed_rotation),b.fixedRotation,!baking && selected[id]==false) { on -> configure(setup.copy(properties=bodySettings+(id to b.copy(fixedRotation=on)))) }
 
@@ -480,10 +470,7 @@ internal fun PhysicsWorkspace(state: EditorState, close: () -> Unit) {
                 }
             },selection=focus?.let(scene::layer)?.shownName(),previewMode={
                 Text(stringResource(R.string.play_preview_mode),style=MaterialTheme.typography.titleMedium)
-                Row(Modifier.horizontalScroll(rememberScrollState())) {
-                    PhysicsChoice(Overlay.Mesh !in overlays,{overlays=overlays-Overlay.Mesh},{stringResource(R.string.voice_preview)})
-                    PhysicsChoice(Overlay.Mesh in overlays,{overlays=overlays+Overlay.Mesh},{stringResource(R.string.physics_mesh)})
-                }
+                PhysicsPreviewTabs(Overlay.Mesh in overlays) { mesh -> overlays = if (mesh) overlays + Overlay.Mesh else overlays - Overlay.Mesh }
             })
             Column(Modifier.fillMaxWidth().heightIn(max=52.dp).verticalScroll(rememberScrollState())) {
             if (limited || bodies.size > 500) Text(stringResource(R.string.physics_complex))

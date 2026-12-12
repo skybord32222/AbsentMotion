@@ -149,6 +149,13 @@ internal object ChromeIcons {
     val ChevronRight = icon("ChevronRight", stroke = "M9 18L15 12L9 6")
 }
 
+internal object PhysicsIcons {
+    val Pointer = icon("Pointer", fill = "M4 2L21 13L13 14L9 21Z")
+    val Hand = icon("Hand", stroke = "M7 13V6A1.5 1.5 0 0 1 10 6V11M10 6V4A1.5 1.5 0 0 1 13 4V11M13 6A1.5 1.5 0 0 1 16 6V12M16 8A1.5 1.5 0 0 1 19 8V15C19 19 16 22 12 22C9 22 7.5 20.8 6 18.5L2.5 13A1.7 1.7 0 0 1 5 11Z")
+    val Gravity = icon("Gravity", stroke = "M12 3V17M6 11L12 17L18 11M4 21H20")
+    val World = icon("World", stroke = "M2 12A10 10 0 1 1 22 12A10 10 0 1 1 2 12ZM2 12H22M12 2C6 7 6 17 12 22C18 17 18 7 12 2Z")
+}
+
 private val PREVIEW_FRAME = "M3 13L3 11A2 2 0 0 1 5 9L7 9M17 9L19 9A2 2 0 0 1 21 11L21 13M21 23L21 25A2 2 0 0 1 19 27L17 27M7 27L5 27A2 2 0 0 1 3 25L3 23M9 14.6L15 14.6" +
             "A1.5 1.5 0 0 1 16.5 16.1L16.5 19.9A1.5 1.5 0 0 1 15 21.4L9 21.4A1.5 1.5 0 0 1 7.5 19.9L7.5 16.1A1.5 1.5 0 0 1 9 14.6Z"
 
