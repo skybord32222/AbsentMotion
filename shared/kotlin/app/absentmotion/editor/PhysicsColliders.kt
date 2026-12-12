@@ -4,7 +4,7 @@ import app.absentmotion.model.*
 import app.absentmotion.physics.*
 import kotlin.math.*
 
-private val nativePhysicsPresets=setOf(".arrow",".teardrop",".multifoil")
+private val nativePhysicsPresets=setOf(".plus",".arrow",".teardrop",".multifoil")
 
 private fun nativePresetContours(layer:Layer,sx:Double,sy:Double):List<Contour> {
     val svg=try { ShapeOutlines.svg(layer,rounded=true) } catch (_:LinkageError) { null } catch (_:IllegalArgumentException) { null }

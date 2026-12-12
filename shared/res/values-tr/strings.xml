@@ -3317,6 +3317,7 @@
     <string name="physics_bounds">Sınırlar</string>
     <string name="physics_hull">Dışbükey zarf</string>
     <string name="physics_detailed">Ayrıntılı</string>
+    <string name="physics_fallback_help">Çarpışma şekli otomatik olarak basitleştirildi. Görünen şeklin dışında çarpışmalar olabilir.</string>
     <string name="physics_shape_fallback">Yaklaşık çarpışma şekli</string>
     <string name="physics_shape_frozen">Girişteki şekil sabit</string>
     <string name="physics_kinematic">Kinematik</string>

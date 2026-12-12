@@ -3317,6 +3317,7 @@
     <string name="physics_bounds">সীমানা</string>
     <string name="physics_hull">উত্তল আবরণ</string>
     <string name="physics_detailed">বিস্তারিত</string>
+    <string name="physics_fallback_help">সংঘর্ষের আকৃতি স্বয়ংক্রিয়ভাবে সরল করা হয়েছে। দৃশ্যমান আকৃতির বাইরেও সংঘর্ষ হতে পারে।</string>
     <string name="physics_shape_fallback">আনুমানিক সংঘর্ষ আকৃতি</string>
     <string name="physics_shape_frozen">প্রবেশের আকৃতি স্থির</string>
     <string name="physics_kinematic">কাইনেম্যাটিক</string>

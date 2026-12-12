@@ -3489,6 +3489,7 @@
     <string name="physics_bounds">الحدود</string>
     <string name="physics_hull">الغلاف المحدب</string>
     <string name="physics_detailed">مفصّل</string>
+    <string name="physics_fallback_help">تم تبسيط شكل التصادم تلقائيًا. قد تحدث تصادمات خارج الشكل المرئي.</string>
     <string name="physics_shape_fallback">مصادم تقريبي</string>
     <string name="physics_shape_frozen">الشكل ثابت عند الدخول</string>
     <string name="physics_kinematic">حركي</string>

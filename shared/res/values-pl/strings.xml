@@ -3403,6 +3403,7 @@
     <string name="physics_bounds">Granice</string>
     <string name="physics_hull">Otoczka wypukła</string>
     <string name="physics_detailed">Szczegółowa</string>
+    <string name="physics_fallback_help">Kształt kolizji został automatycznie uproszczony. Do kolizji może dojść poza widocznym kształtem.</string>
     <string name="physics_shape_fallback">Przybliżona bryła kolizji</string>
     <string name="physics_shape_frozen">Kształt ustalony przy wejściu</string>
     <string name="physics_kinematic">Kinematyczne</string>

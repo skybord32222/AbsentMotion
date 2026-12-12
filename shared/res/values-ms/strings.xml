@@ -3274,6 +3274,7 @@
     <string name="physics_bounds">Batas</string>
     <string name="physics_hull">Selubung cembung</string>
     <string name="physics_detailed">Terperinci</string>
+    <string name="physics_fallback_help">Bentuk perlanggaran dipermudah secara automatik. Perlanggaran boleh berlaku di luar bentuk yang kelihatan.</string>
     <string name="physics_shape_fallback">Pelanggar anggaran</string>
     <string name="physics_shape_frozen">Bentuk tetap ketika masuk</string>
     <string name="physics_kinematic">Kinematik</string>

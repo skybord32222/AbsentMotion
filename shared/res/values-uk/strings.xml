@@ -3403,6 +3403,7 @@
     <string name="physics_bounds">Межі</string>
     <string name="physics_hull">Опукла оболонка</string>
     <string name="physics_detailed">Докладна</string>
+    <string name="physics_fallback_help">Форму зіткнень автоматично спрощено. Зіткнення можливі за межами видимої фігури.</string>
     <string name="physics_shape_fallback">Наближений колайдер</string>
     <string name="physics_shape_frozen">Форму зафіксовано на вході</string>
     <string name="physics_kinematic">Кінематичне</string>

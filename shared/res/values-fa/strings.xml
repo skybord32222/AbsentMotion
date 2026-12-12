@@ -3317,6 +3317,7 @@
     <string name="physics_bounds">حدود</string>
     <string name="physics_hull">پوستهٔ محدب</string>
     <string name="physics_detailed">با جزئیات</string>
+    <string name="physics_fallback_help">شکل برخورد به‌طور خودکار ساده شده است. برخورد ممکن است بیرون از شکل قابل مشاهده رخ دهد.</string>
     <string name="physics_shape_fallback">برخوردگر تقریبی</string>
     <string name="physics_shape_frozen">شکل در زمان ورود ثابت است</string>
     <string name="physics_kinematic">حرکتی</string>

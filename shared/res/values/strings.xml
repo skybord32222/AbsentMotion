@@ -3351,6 +3351,7 @@
     <string name="physics_bounds">Bounds</string>
     <string name="physics_hull">Convex hull</string>
     <string name="physics_detailed">Detailed</string>
+    <string name="physics_fallback_help">The hitbox was simplified automatically. Collisions can occur outside the visible shape.</string>
     <string name="physics_shape_fallback">Approximate collider</string>
     <string name="physics_shape_frozen">Shape frozen at entry</string>
     <string name="physics_kinematic">Kinematic</string>

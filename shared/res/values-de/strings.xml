@@ -3317,6 +3317,7 @@
     <string name="physics_bounds">Begrenzung</string>
     <string name="physics_hull">Konvexe Hülle</string>
     <string name="physics_detailed">Detailliert</string>
+    <string name="physics_fallback_help">Die Kollisionsform wurde automatisch vereinfacht. Kollisionen können außerhalb der sichtbaren Form auftreten.</string>
     <string name="physics_shape_fallback">Näherungsform</string>
     <string name="physics_shape_frozen">Form beim Eintritt fixiert</string>
     <string name="physics_kinematic">Kinematisch</string>

@@ -3317,6 +3317,7 @@
     <string name="physics_bounds">सीमाएँ</string>
     <string name="physics_hull">उत्तल आवरण</string>
     <string name="physics_detailed">विस्तृत</string>
+    <string name="physics_fallback_help">टकराव का आकार अपने आप सरल कर दिया गया है। दिखाई देने वाले आकार के बाहर भी टकराव हो सकता है।</string>
     <string name="physics_shape_fallback">अनुमानित टक्कर आकार</string>
     <string name="physics_shape_frozen">प्रवेश के समय आकार स्थिर</string>
     <string name="physics_kinematic">गतिक निर्देशित</string>

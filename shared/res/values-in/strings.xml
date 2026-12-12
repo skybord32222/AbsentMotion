@@ -3274,6 +3274,7 @@
     <string name="physics_bounds">Batas</string>
     <string name="physics_hull">Selubung cembung</string>
     <string name="physics_detailed">Terperinci</string>
+    <string name="physics_fallback_help">Bentuk tabrakan disederhanakan secara otomatis. Tabrakan dapat terjadi di luar bentuk yang terlihat.</string>
     <string name="physics_shape_fallback">Bentuk tumbukan perkiraan</string>
     <string name="physics_shape_frozen">Bentuk tetap saat masuk</string>
     <string name="physics_kinematic">Kinematik</string>

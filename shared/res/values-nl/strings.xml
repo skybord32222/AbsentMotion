@@ -3317,6 +3317,7 @@
     <string name="physics_bounds">Grenzen</string>
     <string name="physics_hull">Convex omhulsel</string>
     <string name="physics_detailed">Gedetailleerd</string>
+    <string name="physics_fallback_help">De botsingsvorm is automatisch vereenvoudigd. Botsingen kunnen buiten de zichtbare vorm optreden.</string>
     <string name="physics_shape_fallback">Benaderde botsingsvorm</string>
     <string name="physics_shape_frozen">Vorm bij aanvang vastgezet</string>
     <string name="physics_kinematic">Kinematisch</string>

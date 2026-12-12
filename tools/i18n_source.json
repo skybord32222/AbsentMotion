@@ -6165,6 +6165,7 @@
  "physics_dynamic": "Dynamic",
  "physics_export_contacts": "Export contact track",
  "physics_failed": "Physics could not compute this scene. Your animation is unchanged.",
+ "physics_fallback_help": "The hitbox was simplified automatically. Collisions can occur outside the visible shape.",
  "physics_field_accept": "Respond to magnetic fields",
  "physics_field_attract": "Attract",
  "physics_field_radius": "Magnetic range",

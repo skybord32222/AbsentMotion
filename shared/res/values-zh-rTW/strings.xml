@@ -3274,6 +3274,7 @@
     <string name="physics_bounds">邊界框</string>
     <string name="physics_hull">凸包</string>
     <string name="physics_detailed">詳細形狀</string>
+    <string name="physics_fallback_help">碰撞形狀已自動簡化。可見形狀之外也可能發生碰撞。</string>
     <string name="physics_shape_fallback">近似碰撞形狀</string>
     <string name="physics_shape_frozen">使用進場時的形狀</string>
     <string name="physics_kinematic">運動學剛體</string>

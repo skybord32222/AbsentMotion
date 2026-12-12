@@ -39,6 +39,19 @@ import app.absentmotion.physics.*
 import app.absentmotion.platform.sheetDialogProperties
 import kotlinx.coroutines.*
 
+private fun geometryLabel(mode:ColliderMode)=when(mode) { ColliderMode.Bounds -> R.string.physics_bounds; ColliderMode.Hull -> R.string.physics_hull; ColliderMode.Detailed -> R.string.physics_detailed }
+internal fun physicsColliderLabel(active:PhysicsBody?,frame:Int,geometryReady:Boolean,available:Boolean):Int {
+        return when {
+            !geometryReady -> R.string.about_loading
+            !available -> R.string.physics_unavailable
+            active==null || active.settings.at(frame.toDouble()).effectiveMode==CollisionMode.Disabled -> R.string.audio_choice_off
+            active.mesh?.fallback==true -> R.string.physics_shape_fallback
+            active.shape==PhysicsShape.Box -> R.string.shape_name_rectangle
+            active.shape==PhysicsShape.Circle -> R.string.shape_name_circle
+            else -> geometryLabel(active.settings.geometry)
+        }
+    }
+
 @Composable
 internal fun PhysicsWorkspace(state: EditorState, close: () -> Unit) {
     val openCopy = LocalOpenPhysicsCopy.current
@@ -129,6 +142,8 @@ internal fun PhysicsWorkspace(state: EditorState, close: () -> Unit) {
     }
     val scope = rememberCoroutineScope()
     val bodies = remember(selected, bodySettings, setup.poses, available) { selected.mapNotNull { (id, fixed) -> available[id]?.copy(fixed = fixed, settings = bodySettings[id] ?: BodySettings())?.placed(setup.poses[id]) } }
+    val bodiesById = remember(bodies) { bodies.associateBy { it.id } }
+    fun colliderLabel(id:Long)=physicsColliderLabel(bodiesById[id],frame,geometryReady,id in available)
     var cache by remember(bodies, world) { mutableStateOf<Pair<Map<Int, Map<Long, PhysicsPose>>, Map<Int, List<PhysicsContact>>>?>(null) }
     val computed = remember(bodies, world) { java.util.concurrent.atomic.AtomicInteger(0) }
     var missingDest by remember(bodies,world) { mutableStateOf(emptySet<Pair<Long,Long>>()) }
@@ -341,9 +356,11 @@ internal fun PhysicsWorkspace(state: EditorState, close: () -> Unit) {
                     Row(Modifier.fillMaxWidth(), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                         Box(Modifier.size(12.dp).background(setup.previewColour(layer.id,selected[layer.id]==true)))
                         if(layer.id in selected) app.absentmotion.ui.editor.panels.ThinSwitch(layer.id !in setup.hidden, Modifier.semantics { contentDescription=visibilityLabel+" · "+layer.shownName() },enabled=!baking) { visible -> configure(setup.copy(hidden=if(visible) setup.hidden-layer.id else setup.hidden+layer.id)) }
-                        Text((if (focus == layer.id) "● " else "") + layer.shownName(), Modifier.weight(1f).clickable { focus = layer.id })
-                        val geo = available[layer.id]
-                        if (geo?.mesh?.fallback == true || geo?.frozen == true) Text(stringResource(if (geo.mesh?.fallback == true) R.string.physics_shape_fallback else R.string.physics_shape_frozen))
+                        Column(Modifier.weight(1f).clickable { focus = layer.id }) {
+                            Text((if (focus == layer.id) "● " else "") + layer.shownName())
+                            Text(stringResource(R.string.physics_mesh)+": "+stringResource(colliderLabel(layer.id)),style=MaterialTheme.typography.labelSmall)
+                            if (available[layer.id]?.frozen == true) Text(stringResource(R.string.physics_shape_frozen),style=MaterialTheme.typography.labelSmall)
+                        }
                         val mode = selected[layer.id]
                         if (mode != null) PhysicsAction(enabled = !baking, onClick = {
                             playing = false
@@ -373,6 +390,23 @@ internal fun PhysicsWorkspace(state: EditorState, close: () -> Unit) {
                     val id=focus
                     val name=id?.let(scene::layer)?.shownName()
                     Text(if(worldPane) stringResource(R.string.physics_world) else name ?: stringResource(R.string.a11y_select_layer),style=MaterialTheme.typography.titleMedium)
+                    if(!worldPane && id!=null) {
+                        val active=bodiesById[id]
+                        Text(stringResource(R.string.physics_mesh)+": "+stringResource(colliderLabel(id)))
+                        if(active?.mesh?.fallback==true && active.settings.at(frame.toDouble()).effectiveMode!=CollisionMode.Disabled) Text(stringResource(R.string.physics_fallback_help))
+                        if(active?.frozen==true) Text(stringResource(R.string.physics_shape_frozen))
+                        if(id in selected) {
+                            val chosen=bodySettings[id]?.geometry ?: ColliderMode.Detailed
+                            Row(Modifier.horizontalScroll(rememberScrollState())) {
+                                for(mode in ColliderMode.entries) PhysicsChoice(chosen==mode, {
+                                    configure(setup.copy(properties=bodySettings+(id to (bodySettings[id] ?: BodySettings()).copy(geometry=mode))))
+                                },{stringResource(geometryLabel(mode))},enabled=!baking)
+                            }
+                            PhysicsChoice(Overlay.Mesh in overlays,{
+                                overlays=if(Overlay.Mesh in overlays) overlays-Overlay.Mesh else overlays+Overlay.Mesh
+                            },{stringResource(R.string.physics_mesh)},enabled=active!=null)
+                        }
+                    }
                     if(worldPane || id!=null && id in selected) {
                         val b=bodySettings[id] ?: BodySettings()
                         val specs=if(worldPane) listOf(PhysicsProperty.Gravity,PhysicsProperty.Direction) else listOf(PhysicsProperty.Density,PhysicsProperty.Friction,PhysicsProperty.Bounce,PhysicsProperty.LinearDrag,PhysicsProperty.AngularDrag,PhysicsProperty.BodyGravity)

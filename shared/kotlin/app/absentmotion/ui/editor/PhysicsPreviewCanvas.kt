@@ -137,7 +137,7 @@ internal fun PhysicsPreviewCanvas(
             val centre = point(p.x,p.y)
             val w = body.width.toFloat()*scale; val h = body.height.toFloat()*scale
             val color = setup.previewColour(body.id,body.fixed)
-            val outline = Overlay.Outline in overlays || selected == body.id
+            val outline = Overlay.Outline in overlays || Overlay.Mesh in overlays || selected == body.id
             val line = if (selected == body.id) Color.White else Color.Black
             if(body.shape == PhysicsShape.Mesh && body.mesh!=null) rotate(p.angle.toFloat(),centre) {
                 for(part in body.mesh.parts) {

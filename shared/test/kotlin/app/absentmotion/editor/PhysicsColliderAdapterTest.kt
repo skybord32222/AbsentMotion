@@ -82,6 +82,29 @@ class PhysicsColliderAdapterTest {
             }
         } finally { ShapeOutlines.native=old }
     }
+    @Test fun insertedPlusUsesItsNativeConcaveSilhouetteThroughBake() {
+        val plus=layer(6,".plus",90f,60f).withProp("size","vec2",40f,30f).withProp("stemSize","float",12f)
+        val original=scene(plus); val previous=ShapeOutlines.native
+        try {
+            ShapeOutlines.native={xml,_,rounded ->
+                val input=Scene.parse(xml).layer(6)!!
+                assertEquals(".plus",input.shape);assertEquals(12f,input.prop("stemSize")!!.first(),0f);assertTrue(rounded)
+                "M-6 -30L6 -30L6 -6L40 -6L40 6L6 6L6 30L-6 30L-6 6L-40 6L-40 -6L-6 -6Z"
+            }
+            val body=physicsBody(original,plus,0,10,false)!!;val mesh=body.mesh!!
+            assertFalse(mesh.fallback);assertTrue(mesh.contains(39.0,0.0));assertTrue(mesh.contains(0.0,-29.0))
+            for(x in listOf(-20.0,20.0)) for(y in listOf(-15.0,15.0)) assertFalse(mesh.contains(x,y))
+            assertEquals(12.0*(80+60)-144,mesh.parts.sumOf(::polyArea),0.01)
+            val samples=mutableMapOf<Int,Map<Long,PhysicsPose>>()
+            simulatePhysics(listOf(body),0,10,30) { f,poses->samples[f]=poses }
+            val baked=Scene.parse(bakePhysics(original,samples,setOf(6L)).toXml())
+            val layer=baked.layer(6)!!
+            assertEquals(plus.shape,layer.shape);assertEquals(plus.prop("stemSize")!!.toList(),layer.prop("stemSize")!!.toList())
+            for((f,frame) in samples) { val p=baked.place(layer,baked.frameTime(f));val expected=frame.getValue(6)
+                assertEquals(expected.x,p.x.toDouble(),0.05);assertEquals(expected.y,p.y.toDouble(),0.05);assertEquals(expected.angle,p.rot.toDouble(),0.05)
+            }
+        } finally {ShapeOutlines.native=previous}
+    }
     @Test fun curvedNativePresetsKeepTheirRecessesAndHandleMissingOutline() {
         val old=ShapeOutlines.native
         try {

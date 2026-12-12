@@ -3274,6 +3274,7 @@
     <string name="physics_bounds">경계</string>
     <string name="physics_hull">볼록 껍질</string>
     <string name="physics_detailed">상세</string>
+    <string name="physics_fallback_help">충돌 영역이 자동으로 단순화되었습니다. 보이는 모양 밖에서도 충돌할 수 있습니다.</string>
     <string name="physics_shape_fallback">근사 충돌체</string>
     <string name="physics_shape_frozen">진입 시 모양 고정</string>
     <string name="physics_kinematic">운동학적</string>

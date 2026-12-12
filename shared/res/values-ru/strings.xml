@@ -3403,6 +3403,7 @@
     <string name="physics_bounds">Границы</string>
     <string name="physics_hull">Выпуклая оболочка</string>
     <string name="physics_detailed">Подробная</string>
+    <string name="physics_fallback_help">Форма столкновений автоматически упрощена. Столкновения возможны за пределами видимой фигуры.</string>
     <string name="physics_shape_fallback">Приближённая форма</string>
     <string name="physics_shape_frozen">Форма зафиксирована при входе</string>
     <string name="physics_kinematic">Кинематический</string>

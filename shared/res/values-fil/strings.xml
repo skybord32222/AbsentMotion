@@ -3317,6 +3317,7 @@
     <string name="physics_bounds">Hangganan</string>
     <string name="physics_hull">Convex hull</string>
     <string name="physics_detailed">Detalyado</string>
+    <string name="physics_fallback_help">Awtomatikong pinasimple ang hugis ng banggaan. Maaaring magkaroon ng banggaan sa labas ng nakikitang hugis.</string>
     <string name="physics_shape_fallback">Tinatayang collider</string>
     <string name="physics_shape_frozen">Hugis sa pagpasok</string>
     <string name="physics_kinematic">Kinematiko</string>

@@ -12,12 +12,29 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.*
 import androidx.compose.ui.unit.dp
 import app.absentmotion.physics.*
+import app.absentmotion.R
 import app.absentmotion.ui.editor.*
 import org.junit.Assert.*
 import org.junit.Test
 
 @OptIn(ExperimentalTestApi::class)
 class PhysicsCanvasTest {
+    @Test fun colliderStatusReflectsTheBuiltMeshRatherThanOnlyTheRequestedMode() {
+        val mesh=physicsMesh(listOf(PhysicsContour(listOf(PVertex(0.0,0.0),PVertex(10.0,0.0),PVertex(0.0,10.0)))),ColliderMode.Detailed,2)!!
+        val b=PhysicsBody(7,PhysicsShape.Mesh,10.0,10.0,0.0,0.0,0.0,0,10,false,mesh=mesh)
+        fun status(body:PhysicsBody?)=physicsColliderLabel(body,0,true,true)
+        assertEquals(R.string.about_loading,physicsColliderLabel(null,0,false,false))
+        assertEquals(R.string.physics_unavailable,physicsColliderLabel(null,0,true,false))
+        assertEquals(R.string.audio_choice_off,status(null))
+        assertEquals(R.string.physics_detailed,status(b))
+        assertEquals(R.string.physics_bounds,status(b.copy(settings=BodySettings(geometry=ColliderMode.Bounds))))
+        assertEquals(R.string.physics_hull,status(b.copy(settings=BodySettings(geometry=ColliderMode.Hull))))
+        val auto=b.copy(mesh=mesh.copy(fallback=true),frozen=true)
+        assertEquals(R.string.physics_shape_fallback,status(auto))
+        assertEquals(R.string.audio_choice_off,status(auto.copy(settings=BodySettings(mode=CollisionMode.Disabled))))
+        assertEquals(R.string.shape_name_circle,status(b.copy(shape=PhysicsShape.Circle,mesh=null)))
+    }
+
     @Test fun projectToolsListAndPhoneGridOpenAnEmptyCompositionWithoutSelectingALayer() = runComposeUiTest {
         val dir=java.nio.file.Files.createTempDirectory("physics-project-tools").toFile()
         val prior=System.getProperty("am.data")

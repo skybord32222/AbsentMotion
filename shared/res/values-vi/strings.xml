@@ -3274,6 +3274,7 @@
     <string name="physics_bounds">Khung giới hạn</string>
     <string name="physics_hull">Bao lồi</string>
     <string name="physics_detailed">Chi tiết</string>
+    <string name="physics_fallback_help">Hình va chạm đã được tự động đơn giản hóa. Va chạm có thể xảy ra bên ngoài hình nhìn thấy.</string>
     <string name="physics_shape_fallback">Vùng va chạm xấp xỉ</string>
     <string name="physics_shape_frozen">Cố định hình dạng lúc bắt đầu</string>
     <string name="physics_kinematic">Động học</string>

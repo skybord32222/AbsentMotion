@@ -3317,6 +3317,7 @@
     <string name="physics_bounds">حدود</string>
     <string name="physics_hull">محدب غلاف</string>
     <string name="physics_detailed">تفصیلی</string>
+    <string name="physics_fallback_help">ٹکراؤ کی شکل خودکار طور پر سادہ کر دی گئی ہے۔ نظر آنے والی شکل کے باہر بھی ٹکراؤ ہو سکتا ہے۔</string>
     <string name="physics_shape_fallback">تخمینی ٹکراؤ شکل</string>
     <string name="physics_shape_frozen">داخلے کی شکل مقرر ہے</string>
     <string name="physics_kinematic">حرکیاتی</string>

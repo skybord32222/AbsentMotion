@@ -3360,6 +3360,7 @@
     <string name="physics_bounds">Limites</string>
     <string name="physics_hull">Enveloppe convexe</string>
     <string name="physics_detailed">Détaillé</string>
+    <string name="physics_fallback_help">La forme de collision a été simplifiée automatiquement. Des collisions peuvent se produire hors de la forme visible.</string>
     <string name="physics_shape_fallback">Collision approximative</string>
     <string name="physics_shape_frozen">Forme figée à l’entrée</string>
     <string name="physics_kinematic">Cinématique</string>
