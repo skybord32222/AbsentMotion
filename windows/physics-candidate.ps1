@@ -2,7 +2,8 @@ $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $true
 $root = (Resolve-Path "$PSScriptRoot/..").Path
 Set-Location $root
-if ($env:GITHUB_REF -notlike 'refs/tags/physics-candidate-*') { throw 'Candidate tag required' }
+$preflight = $env:GITHUB_EVENT_NAME -eq 'workflow_dispatch' -and $env:GITHUB_REF -eq 'refs/heads/main'
+if (!$preflight -and $env:GITHUB_REF -notlike 'refs/tags/physics-candidate-*') { throw 'Candidate tag required' }
 if ((git rev-parse HEAD) -ne $env:GITHUB_SHA) { throw 'Checkout does not match tag' }
 $env:JAVA_HOME = $env:JAVA_HOME_21_X64
 if (!(Test-Path "$env:JAVA_HOME/bin/jpackage.exe")) {throw 'JDK 21 with jpackage required'}
@@ -19,6 +20,8 @@ if (!(Get-Command nasm -ErrorAction Ignore)) {
 foreach ($tool in 'clang-cl','clang','llvm-ar','nasm','cmake','ninja','cl','python') { Get-Command $tool | Out-Null }
 function CheckoutPin($dir,$url,$sha) {
     git init -q $dir
+    git -C $dir config --local core.autocrlf false
+    git -C $dir config --local core.eol lf
     git -C $dir fetch -q --depth=1 $url $sha
     git -C $dir checkout -q --detach FETCH_HEAD
     if ((git -C $dir rev-parse HEAD) -ne $sha) { throw "Wrong pin: $dir" }
@@ -28,8 +31,7 @@ CheckoutPin $env:SKIA_DIR https://skia.googlesource.com/skia 95ee33d7ec7791ab9c0
 $gn = "$env:RUNNER_TEMP/gn"
 CheckoutPin $gn https://gn.googlesource.com/gn b2afae122eeb6ce09c52d63f67dc53fc517dbdc8
 Push-Location $gn
-git apply --check "$root/windows/gn-msvc-string.patch"
-git apply "$root/windows/gn-msvc-string.patch"
+python "$root/windows/apply-physics-patch.py" "$root/windows/gn-msvc-string.patch"
 python build/gen.py --no-last-commit-position
 @('#ifndef OUT_LAST_COMMIT_POSITION_H_', '#define OUT_LAST_COMMIT_POSITION_H_', '#define LAST_COMMIT_POSITION_NUM 0', '#define LAST_COMMIT_POSITION "0 (b2afae122eeb)"', '#endif') | Set-Content out/last_commit_position.h -Encoding ascii
 ninja -C out gn.exe
@@ -38,7 +40,7 @@ $gnExe = (Resolve-Path -LiteralPath "out/gn.exe").Path
 Pop-Location
 python tools/skia_sync.py $env:SKIA_DIR
 Push-Location $env:SKIA_DIR
-foreach ($patch in (Get-ChildItem "$root/tools/skia-patches/*.patch" | Sort-Object Name)) { git apply $patch.FullName }
+foreach ($patch in (Get-ChildItem "$root/tools/skia-patches/*.patch" | Sort-Object Name)) { python "$root/windows/apply-physics-patch.py" $patch.FullName }
 $out = 'out/win-ft-x64'
 New-Item -ItemType Directory -Force $out | Out-Null
 $vc = $vs.Replace([char]92,[char]47)+'/VC'
