@@ -286,7 +286,7 @@ internal fun PhysicsWorkspace(state: EditorState, close: () -> Unit) {
                 if(event.type!=KeyEventType.KeyDown || baking || cache==null) false else when(event.key) {
                     Key.Spacebar -> { if(!playing && frame==last) frame=first;playing=!playing;true }
                     Key.DirectionLeft,Key.DirectionRight -> { playing=false;frame=previewStep(frame,if(event.key==Key.DirectionLeft) -1 else 1,first..last,loop);true }
-                    Key.Home -> {playing=false;frame=first;true}
+                    Key.MoveHome -> {playing=false;frame=first;true}
                     else -> false
                 }
             }.focusable() else Modifier), setup, bodies, poses, cache?.first?.get(frame - 1), scene.fps, frame,
