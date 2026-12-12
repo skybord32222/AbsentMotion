@@ -28,6 +28,8 @@ CheckoutPin $env:SKIA_DIR https://skia.googlesource.com/skia 95ee33d7ec7791ab9c0
 $gn = "$env:RUNNER_TEMP/gn"
 CheckoutPin $gn https://gn.googlesource.com/gn b2afae122eeb6ce09c52d63f67dc53fc517dbdc8
 Push-Location $gn
+git apply --check "$root/windows/gn-msvc-string.patch"
+git apply "$root/windows/gn-msvc-string.patch"
 python build/gen.py --no-last-commit-position
 @('#ifndef OUT_LAST_COMMIT_POSITION_H_', '#define OUT_LAST_COMMIT_POSITION_H_', '#define LAST_COMMIT_POSITION_NUM 0', '#define LAST_COMMIT_POSITION "0 (b2afae122eeb)"', '#endif') | Set-Content out/last_commit_position.h -Encoding ascii
 ninja -C out gn.exe

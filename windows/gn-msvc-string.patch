@@ -1,0 +1,8 @@
+diff --git a/src/gn/escape.h b/src/gn/escape.h
+index 57a723f..f536517 100644
+--- a/src/gn/escape.h
++++ b/src/gn/escape.h
+@@ -8,2 +8,3 @@
+ #include <iosfwd>
++#include <string>
+ #include <string_view>
