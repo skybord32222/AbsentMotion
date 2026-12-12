@@ -46,29 +46,28 @@ private val PreviewTool.label get() = when (this) {
 }
 
 @Composable
-private fun PhysicsToolChoices(tool: PreviewTool, enabled: Boolean, labeled: Boolean, select: (PreviewTool) -> Unit) {
-    Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+private fun PhysicsToolChoices(tool: PreviewTool, enabled: Boolean, rail: Boolean, select: (PreviewTool) -> Unit) {
+    val tools: @Composable () -> Unit = {
         for (item in PreviewTool.entries) {
             val active = tool == item
             val ink = if (active) Am.OnAccent else Am.OnDark
             val name = stringResource(item.label)
-            val size = if (labeled) Modifier.fillMaxWidth().heightIn(min = 48.dp) else Modifier.size(40.dp)
             Hint(name) {
-                Row(
-                    size.testTag("physics-tool-" + item.name).clip(RoundedCornerShape(6.dp))
-                        .background(if (active) Am.Accent else Am.Button).alpha(if (enabled) 1f else DimAlpha)
+                Box(
+                    Modifier.size(if (rail) 40.dp else 48.dp).testTag("physics-tool-" + item.name)
+                        .clip(RoundedCornerShape(6.dp)).background(if (active) Am.Accent else Am.Button)
+                        .alpha(if (enabled) 1f else DimAlpha)
                         .selectable(active, enabled = enabled, role = Role.RadioButton) { select(item) },
-                    verticalAlignment = Alignment.CenterVertically,
+                    contentAlignment = Alignment.Center,
                 ) {
-                    Box(Modifier.size(if (labeled) 48.dp else 40.dp), contentAlignment = Alignment.Center) {
-                        Image(item.glyph, if (labeled) null else name, Modifier.size(22.dp), colorFilter = ColorFilter.tint(ink))
-                        if (!labeled) HoldName(name)
-                    }
-                    if (labeled) Text(name, color = ink)
+                    Image(item.glyph, name, Modifier.size(22.dp), colorFilter = ColorFilter.tint(ink))
+                    HoldName(name)
                 }
             }
         }
     }
+    if (rail) Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(3.dp)) { tools() }
+    else Row(Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(2.dp)) { tools() }
 }
 
 @Composable
@@ -82,7 +81,7 @@ internal fun PhysicsPreviewStage(
             Row(Modifier.weight(1f).fillMaxWidth()) {
                 if (rail) {
                     Column(Modifier.fillMaxHeight().background(Am.PanelInset).verticalScroll(rememberScrollState()).padding(4.dp)) {
-                        PhysicsToolChoices(tool, enabled, false, select)
+                        PhysicsToolChoices(tool, enabled, true, select)
                         Spacer(Modifier.padding(vertical = 7.dp).width(40.dp).height(1.dp).background(Am.MenuLine))
                         BarButton(ChromeIcons.Fullscreen, stringResource(R.string.media_fill_fit),
                             Modifier.size(40.dp).testTag("physics-fit"), onClick = fit)
@@ -90,25 +89,17 @@ internal fun PhysicsPreviewStage(
                 }
                 canvas(Modifier.weight(1f).fillMaxHeight().testTag("physics-stage"))
             }
-            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), verticalAlignment = Alignment.CenterVertically) {
-                if (!rail) {
-                    var open by remember { mutableStateOf(false) }
-                    Box {
-                        val label = stringResource(R.string.home_tab_tools) + " · " + stringResource(tool.label)
-                        BarButton(tool.glyph, label, Modifier.size(48.dp).testTag("physics-pick-tool"), enabled) { open = true }
-                        Presence(open) {
-                            MenuPopup(DropOrRise, { open = false }) {
-                                Column(Modifier.verticalScroll(rememberScrollState()).padding(4.dp)) {
-                                    PhysicsToolChoices(tool, enabled, true) { select(it); open = false }
-                                }
-                            }
-                        }
-                    }
+            if (!rail) {
+                Row(Modifier.fillMaxWidth().background(Am.PanelInset).horizontalScroll(rememberScrollState()),
+                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
+                    PhysicsToolChoices(tool, enabled, false, select)
+                    Spacer(Modifier.padding(horizontal = 4.dp).width(1.dp).height(28.dp).background(Am.MenuLine))
                     BarButton(ChromeIcons.Fullscreen, stringResource(R.string.media_fill_fit),
                         Modifier.size(48.dp).testTag("physics-fit"), onClick = fit)
                 }
-                transport()
             }
+            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                verticalAlignment = Alignment.CenterVertically, content = transport)
         }
     }
 }
@@ -170,7 +161,7 @@ internal fun PhysicsViewOptions(overlays: Set<Overlay>, change: (Set<Overlay>) -
             Modifier.size(48.dp).testTag("physics-view-options")) { open = true }
         Presence(open) {
             MenuPopup(DropOrRise, { open = false }) {
-                Column(Modifier.verticalScroll(rememberScrollState()).padding(6.dp)) {
+                Column(Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState()).padding(6.dp)) {
                     PhysicsOverlayChecks(overlays, change)
                     PhysicsAction({ open = false }, Modifier.fillMaxWidth().testTag("physics-view-done")) { stringResource(R.string.done) }
                 }

@@ -3326,4 +3326,7 @@
     <string name="physics_bodies">Vật thể</string>
     <string name="physics_properties">Thuộc tính</string>
     <string name="physics_randomize">Ngẫu nhiên hóa</string>
+    <string name="physics_scope_layer">Thay đổi ở đây chỉ áp dụng cho lớp này.</string>
+    <string name="physics_scope_off">Bật vật lý để chỉnh sửa lớp này.</string>
+    <string name="physics_scope_world">Các cài đặt này áp dụng cho toàn cảnh. Chọn một vật thể để chỉnh sửa riêng.</string>
 </resources>

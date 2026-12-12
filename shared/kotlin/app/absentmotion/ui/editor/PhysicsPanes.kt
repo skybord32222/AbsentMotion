@@ -7,6 +7,10 @@ import androidx.compose.ui.semantics.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.ui.draw.alpha
+import app.absentmotion.ui.adaptive.deskLayout
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -23,14 +27,14 @@ import androidx.compose.ui.text.style.TextOverflow
 import app.absentmotion.ui.camera.CameraIcons
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.Alignment
-import app.absentmotion.physics.PhysicsProperty
+import app.absentmotion.physics.*
 import app.absentmotion.ui.theme.Am
 import app.absentmotion.R
 
 internal enum class PhysicsPane(val label:Int) { Bodies(R.string.physics_bodies),Properties(R.string.physics_properties),World(R.string.physics_world) }
 
 @Composable
-private fun PhysicsTabStrip(count: Int, content: @Composable RowScope.(Boolean) -> Unit) {
+internal fun PhysicsTabStrip(count: Int, content: @Composable RowScope.(Boolean) -> Unit) {
     BoxWithConstraints(Modifier.fillMaxWidth().background(Am.Field, RoundedCornerShape(8.dp)).padding(3.dp)) {
         val showIcons = maxWidth / count >= 116.dp
         Row(Modifier.fillMaxWidth().selectableGroup(), horizontalArrangement = Arrangement.spacedBy(2.dp)) { content(showIcons) }
@@ -38,7 +42,7 @@ private fun PhysicsTabStrip(count: Int, content: @Composable RowScope.(Boolean) 
 }
 
 @Composable
-private fun RowScope.PhysicsTab(tag: String, label: String, glyph: ImageVector?, active: Boolean, select: () -> Unit) {
+internal fun RowScope.PhysicsTab(tag: String, label: String, glyph: ImageVector?, active: Boolean, select: () -> Unit) {
     val ink = if (active) Am.OnAccent else Am.OnDark
     Row(
         Modifier.weight(1f).testTag(tag).clip(RoundedCornerShape(6.dp))
@@ -50,6 +54,48 @@ private fun RowScope.PhysicsTab(tag: String, label: String, glyph: ImageVector?,
     ) {
         if (glyph != null) Image(glyph, null, Modifier.size(18.dp), colorFilter = ColorFilter.tint(ink))
         Text(label, color = ink, style = MaterialTheme.typography.labelLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
+    }
+}
+
+@Composable
+internal fun <T> PhysicsSegments(
+    tag: String, options: List<T>, selected: T, enabled: Boolean,
+    label: @Composable (T) -> String, choose: (T) -> Unit,
+) {
+    if (options.isEmpty()) return
+    val group = Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).background(Am.Field)
+        .padding(3.dp).selectableGroup().alpha(if (enabled) 1f else DimAlpha)
+    val cell: @Composable (T, Modifier) -> Unit = { item, modifier ->
+        val active = item == selected
+        Box(modifier.testTag("physics-$tag-$item").clip(RoundedCornerShape(6.dp))
+            .background(if (active) Am.Accent else Am.Field)
+            .selectable(active, enabled = enabled, role = Role.RadioButton) { choose(item) }
+            .heightIn(min = if (deskLayout) 34.dp else 48.dp).padding(4.dp), contentAlignment = Alignment.Center) {
+            Text(label(item), color = if (active) Am.OnAccent else Am.OnDark,
+                style = MaterialTheme.typography.labelLarge, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+        }
+    }
+    if (options.size > 6) {
+        val scroll = rememberLazyListState()
+        LaunchedEffect(selected, options) {
+            val index = options.indexOf(selected)
+            if (index >= 0 && scroll.layoutInfo.visibleItemsInfo.none { it.index == index }) scroll.scrollToItem(index)
+        }
+        LazyRow(group, state = scroll, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+            items(options.size) { cell(options[it], Modifier.widthIn(min = 72.dp, max = 196.dp)) }
+        }
+    } else BoxWithConstraints(group) {
+        val perRow = when {
+            options.all { it is Int } -> options.size
+            options.size <= 3 -> options.size
+            options.size == 4 || maxWidth < 264.dp -> 2
+            else -> 3
+        }
+        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            for (line in options.chunked(perRow)) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                for (item in line) cell(item, Modifier.weight(1f))
+            }
+        }
     }
 }
 
@@ -103,7 +149,8 @@ internal fun PhysicsPanes(modifier:Modifier, pane:PhysicsPane, select:(PhysicsPa
                 }
                 panel(Modifier.weight(1f).fillMaxHeight())
             } else Column(m) {
-                preview(Modifier.fillMaxWidth().weight(1.15f))
+                val typing = WindowInsets.ime.getBottom(androidx.compose.ui.platform.LocalDensity.current) > 0
+                preview(Modifier.fillMaxWidth().then(if (typing) Modifier.height(0.dp) else Modifier.weight(1.15f)))
                 panel(Modifier.fillMaxWidth().weight(1f))
             }
         }
@@ -115,11 +162,11 @@ internal fun PhysicsPanes(modifier:Modifier, pane:PhysicsPane, select:(PhysicsPa
 }
 
 @Composable
-internal fun PhysicsFlag(label:String,checked:Boolean,enabled:Boolean=true,change:(Boolean)->Unit) {
+internal fun PhysicsFlag(label:String,checked:Boolean,enabled:Boolean=true,modifier:Modifier=Modifier,change:(Boolean)->Unit) {
     Row(Modifier.fillMaxWidth().heightIn(min=if(app.absentmotion.platform.PlatformFeatures.desktop) 30.dp else 48.dp),
         verticalAlignment=Alignment.CenterVertically) {
         Text(label,Modifier.weight(1f))
-        app.absentmotion.ui.editor.panels.ThinSwitch(checked,modifier=Modifier.semantics { contentDescription=label },enabled=enabled,onChange=change)
+        app.absentmotion.ui.editor.panels.ThinSwitch(checked,modifier=modifier.semantics { contentDescription=label },enabled=enabled,onChange=change)
     }
 }
 
@@ -142,18 +189,27 @@ internal fun PhysicsVector(direction:Double, magnitude:Double,unit:String) {
 internal fun PhysicsInspectorValue(prop:PhysicsProperty,value:Double,enabled:Boolean,commit:(Double)->Unit) {
     val unit=when(prop) {
         PhysicsProperty.Gravity->"m/s²";PhysicsProperty.Direction->"°";PhysicsProperty.Density->"kg/m²"
-        PhysicsProperty.LinearDrag,PhysicsProperty.AngularDrag->"s⁻¹";PhysicsProperty.BodyGravity->"×";else->""
+        PhysicsProperty.LinearDrag,PhysicsProperty.AngularDrag,PhysicsProperty.Tension,PhysicsProperty.FluidDrag,PhysicsProperty.FluidLift->"s⁻¹"
+        PhysicsProperty.BodyGravity->"×"; PhysicsProperty.Damping->"ζ"; PhysicsProperty.MagneticStrength->"m/s²"
+        PhysicsProperty.MagneticRange->"px"; PhysicsProperty.FluidDensity->"kg/m²"; else->""
     }
-    PhysicsNumberEdit(stringResource(prop.label())+" "+unit,value,prop.low..prop.high,enabled,commit=commit)
+    val default = if (prop.world) WorldSettings().value(prop) else BodySettings().value(prop)
+    PhysicsNumberEdit(stringResource(prop.label())+" "+unit,value,prop.low..prop.high,enabled,default=default,commit=commit)
 }
 
 @Composable
-internal fun PhysicsNumberEdit(label:String,value:Double,range:ClosedFloatingPointRange<Double>,enabled:Boolean,whole:Boolean=false,commit:(Double)->Unit) {
+internal fun PhysicsNumberEdit(label:String,value:Double,range:ClosedFloatingPointRange<Double>,enabled:Boolean,whole:Boolean=false,default:Double?=null,commit:(Double)->Unit) {
     var typed by remember(label,value) { mutableStateOf(value.toString()) }
     val next=typed.toDoubleOrNull()?.takeIf { it.isFinite() && it in range && (!whole || it==it.toInt().toDouble()) }
     Row(verticalAlignment=Alignment.CenterVertically) {
         PhysicsField(typed,{typed=it},Modifier.weight(1f),enabled=enabled,singleLine=true,isError=next==null,
             label={Text(label)})
-        if(typed!=value.toString()) PhysicsAction(enabled=enabled && next!=null,onClick={next?.let(commit)}) { stringResource(R.string.physics_set_base)}
+        if (typed != value.toString()) {
+            PhysicsAction(enabled = enabled && next != null, modifier = Modifier.widthIn(max = 110.dp), onClick = {
+                next?.let { typed = it.toString(); commit(it) }
+            }) { stringResource(R.string.physics_set_base) }
+        } else if (default != null && value != default) {
+            BarButton(ChromeIcons.Undo, stringResource(R.string.audiofx_reset), Modifier.size(48.dp), enabled) { commit(default) }
+        }
     }
 }

@@ -3541,4 +3541,7 @@
     <string name="physics_bodies">الأجسام</string>
     <string name="physics_properties">الخصائص</string>
     <string name="physics_randomize">توزيع عشوائي</string>
+    <string name="physics_scope_layer">تؤثر التغييرات هنا في هذه الطبقة فقط.</string>
+    <string name="physics_scope_off">فعّل الفيزياء لتعديل هذه الطبقة.</string>
+    <string name="physics_scope_world">تؤثر هذه الإعدادات في المشهد بأكمله. اختر جسمًا لتعديله بشكل منفصل.</string>
 </resources>

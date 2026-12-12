@@ -3326,4 +3326,7 @@
     <string name="physics_bodies">物体</string>
     <string name="physics_properties">属性</string>
     <string name="physics_randomize">随机化</string>
+    <string name="physics_scope_layer">这里的更改只影响当前图层。</string>
+    <string name="physics_scope_off">启用物理模拟后即可编辑此图层。</string>
+    <string name="physics_scope_world">这些设置影响整个场景。选中物体可单独编辑其属性。</string>
 </resources>

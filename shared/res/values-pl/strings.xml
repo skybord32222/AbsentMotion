@@ -3455,4 +3455,7 @@
     <string name="physics_bodies">Ciała</string>
     <string name="physics_properties">Właściwości</string>
     <string name="physics_randomize">Losuj</string>
+    <string name="physics_scope_layer">Zmiany dotyczą tylko tej warstwy.</string>
+    <string name="physics_scope_off">Włącz fizykę, aby edytować tę warstwę.</string>
+    <string name="physics_scope_world">Te ustawienia dotyczą całej sceny. Wybierz obiekt, aby edytować go osobno.</string>
 </resources>

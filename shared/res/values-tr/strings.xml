@@ -3369,4 +3369,7 @@
     <string name="physics_bodies">Cisimler</string>
     <string name="physics_properties">Özellikler</string>
     <string name="physics_randomize">Rastgele değerler</string>
+    <string name="physics_scope_layer">Değişiklikler yalnızca bu katmanı etkiler.</string>
+    <string name="physics_scope_off">Bu katmanı düzenlemek için fiziği açın.</string>
+    <string name="physics_scope_world">Bu ayarlar sahnenin tamamını etkiler. Ayrı düzenlemek için bir cisim seçin.</string>
 </resources>

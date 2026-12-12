@@ -3326,4 +3326,7 @@
     <string name="physics_bodies">Benda</string>
     <string name="physics_properties">Properti</string>
     <string name="physics_randomize">Acak</string>
+    <string name="physics_scope_layer">Perubahan di sini hanya berlaku untuk lapisan ini.</string>
+    <string name="physics_scope_off">Aktifkan fisika untuk mengedit lapisan ini.</string>
+    <string name="physics_scope_world">Pengaturan ini berlaku untuk seluruh adegan. Pilih objek untuk mengeditnya secara terpisah.</string>
 </resources>

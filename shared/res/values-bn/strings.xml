@@ -3369,4 +3369,7 @@
     <string name="physics_bodies">বস্তু</string>
     <string name="physics_properties">বৈশিষ্ট্য</string>
     <string name="physics_randomize">এলোমেলো করুন</string>
+    <string name="physics_scope_layer">এখানকার পরিবর্তন শুধু এই লেয়ারে প্রযোজ্য।</string>
+    <string name="physics_scope_off">এই লেয়ার সম্পাদনা করতে পদার্থবিদ্যা চালু করুন।</string>
+    <string name="physics_scope_world">এই সেটিংস পুরো দৃশ্যে প্রযোজ্য। আলাদাভাবে সম্পাদনা করতে একটি বস্তু বেছে নিন।</string>
 </resources>

@@ -3369,4 +3369,7 @@
     <string name="physics_bodies">पिंड</string>
     <string name="physics_properties">गुण</string>
     <string name="physics_randomize">यादृच्छिक करें</string>
+    <string name="physics_scope_layer">यहाँ किए बदलाव सिर्फ़ इस लेयर पर लागू होंगे।</string>
+    <string name="physics_scope_off">इस लेयर में बदलाव करने के लिए फ़िज़िक्स चालू करें।</string>
+    <string name="physics_scope_world">ये सेटिंग पूरे दृश्य पर लागू होती हैं। किसी पिंड को अलग से बदलने के लिए उसे चुनें।</string>
 </resources>

@@ -3326,4 +3326,7 @@
     <string name="physics_bodies">바디</string>
     <string name="physics_properties">속성</string>
     <string name="physics_randomize">무작위 설정</string>
+    <string name="physics_scope_layer">변경 사항은 이 레이어에만 적용됩니다.</string>
+    <string name="physics_scope_off">이 레이어를 편집하려면 물리 효과를 켜세요.</string>
+    <string name="physics_scope_world">이 설정은 장면 전체에 적용됩니다. 개별 편집하려면 물체를 선택하세요.</string>
 </resources>

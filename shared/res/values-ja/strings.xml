@@ -3326,4 +3326,7 @@
     <string name="physics_bodies">ボディ</string>
     <string name="physics_properties">プロパティ</string>
     <string name="physics_randomize">ランダム化</string>
+    <string name="physics_scope_layer">ここでの変更はこのレイヤーだけに適用されます。</string>
+    <string name="physics_scope_off">このレイヤーを編集するには物理演算をオンにしてください。</string>
+    <string name="physics_scope_world">シーン全体の設定です。個別に編集するには物体を選択してください。</string>
 </resources>

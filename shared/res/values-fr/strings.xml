@@ -3412,4 +3412,7 @@
     <string name="physics_bodies">Corps</string>
     <string name="physics_properties">Propriétés</string>
     <string name="physics_randomize">Valeurs aléatoires</string>
+    <string name="physics_scope_layer">Les modifications concernent uniquement ce calque.</string>
+    <string name="physics_scope_off">Activez la physique pour modifier ce calque.</string>
+    <string name="physics_scope_world">Ces réglages concernent toute la scène. Sélectionnez un corps pour le modifier séparément.</string>
 </resources>

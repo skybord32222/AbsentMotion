@@ -3326,4 +3326,7 @@
     <string name="physics_bodies">物體</string>
     <string name="physics_properties">屬性</string>
     <string name="physics_randomize">隨機化</string>
+    <string name="physics_scope_layer">這裡的變更只影響目前的圖層。</string>
+    <string name="physics_scope_off">啟用物理模擬後即可編輯此圖層。</string>
+    <string name="physics_scope_world">這些設定會影響整個場景。選取物體即可單獨編輯其屬性。</string>
 </resources>

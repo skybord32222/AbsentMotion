@@ -1,7 +1,6 @@
 package app.absentmotion.ui.editor
 
 import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.MaterialTheme
@@ -11,11 +10,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
 import app.absentmotion.R
 import app.absentmotion.library.*
 import app.absentmotion.physics.*
-import app.absentmotion.platform.sheetDialogProperties
 import kotlinx.coroutines.*
 
 internal fun PhysicsProperty.label()=when(this) {
@@ -89,29 +86,31 @@ internal fun PhysicsAnimationSheet(
         configure(changed)
     }
     fun pasteWorld(w:WorldSettings)=configure(setup.copy(world=w.copy(width=setup.world.width,height=setup.world.height)))
-    Dialog(onDismissRequest={close(now)},properties=sheetDialogProperties()) {
-        PhysicsSurface(Modifier.fillMaxSize()) { Column(Modifier.systemBarsPadding().padding(12.dp)) {
-            Text(stringResource(if(variationOnly) R.string.physics_randomize else R.string.physics_keys_batch),style=MaterialTheme.typography.titleLarge)
-            Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
-                if(!variationOnly) Row {
-                    PhysicsChoice(world,{world=true},{ stringResource(R.string.physics_world)})
-                    PhysicsChoice(!world,{world=false},{ stringResource(R.string.physics_tool)})
+    PhysicsPrompt(onDismissRequest = { close(now) },
+        title = { Text(stringResource(if (variationOnly) R.string.physics_randomize else R.string.physics_keys_batch)) },
+        confirmButton = { PhysicsAction({ close(now) }, Modifier.testTag("physics-dialog-done"), primary = true) { stringResource(R.string.done) } },
+        text = {
+            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                if (!variationOnly) PhysicsTabStrip(2) {
+                    PhysicsTab("physics-keys-world", stringResource(R.string.physics_world), null, world) { world = true }
+                    PhysicsTab("physics-keys-bodies", stringResource(R.string.physics_bodies), null, !world) { world = false }
                 }
                 if(!world) {
                     Row(Modifier.horizontalScroll(rememberScrollState())) {
                         PhysicsAction(onClick={selection=ids}) { stringResource(R.string.home_select_all)}
                         PhysicsAction(onClick={selection=emptySet()}) { "∅"}
                         PhysicsAction(onClick={selection=ids.filterTo(hashSetOf()){ setup.enabled[it]==true }}) { stringResource(R.string.physics_static)}
-                        for(mode in BodyBehavior.entries) PhysicsAction(onClick={selection=ids.filterTo(hashSetOf()){setup.enabled[it]==false && (setup.properties[it] ?: BodySettings()).behavior==mode}}) { mode.name}
+                        for(mode in BodyBehavior.entries) PhysicsAction(onClick={selection=ids.filterTo(hashSetOf()){setup.enabled[it]==false && (setup.properties[it] ?: BodySettings()).behavior==mode}}) { stringResource(behaviorLabel(mode)) }
                         for(group in 0..4) PhysicsAction(onClick={selection=ids.filterTo(hashSetOf()){(setup.properties[it] ?: BodySettings()).group==group}}) { ('A'+group).toString()}
                     }
                     Row(Modifier.horizontalScroll(rememberScrollState())) {
-                        for(id in ids.sorted()) PhysicsChoice(id in selected,{selection=if(id in selected) selected-id else selected+id},{ names[id] ?: id.toString()})
+                        for (id in ids.sorted()) PhysicsCheck(names[id] ?: id.toString(), id in selected, Modifier.testTag("physics-target-$id")) {
+                            selection = if (it) selected + id else selected - id
+                        }
                     }
                 }
-                Row(Modifier.horizontalScroll(rememberScrollState())) {
-                    for(p in PhysicsProperty.entries.filter { it.world==world && (!variationOnly || !it.discrete) }) PhysicsChoice(p==property,{property=p},{ stringResource(p.label())})
-                }
+                PhysicsSegments("property", PhysicsProperty.entries.filter { it.world == world && (!variationOnly || !it.discrete) },
+                    property, true, { stringResource(it.label()) }) { property = it }
                 PhysicsField(frameText,{frameText=it},label={Text(stringResource(R.string.layer_tool_frame)+" ${range.first}–${range.last}")},singleLine=true,isError=f==null,modifier=Modifier.testTag("physics-key-frame"))
                 if(!variationOnly) {
                 if(common==null && values.isNotEmpty()) Text(stringResource(R.string.physics_mixed))
@@ -119,10 +118,11 @@ internal fun PhysicsAnimationSheet(
                 PhysicsField(valueText,{valueText=it},label={Text(stringResource(property.label())+" [${property.low}, ${property.high}]")},modifier=Modifier.testTag("physics-key-value"),singleLine=true,isError=valueText.isNotEmpty() && numeric==null)
                 if(property==PhysicsProperty.Mode) Text(CollisionMode.entries.mapIndexed { i,c -> "$i: ${c.name}" }.joinToString(" · "))
                 if(property==PhysicsProperty.Group) Text("0=A · 1=B · 2=C · 3=D · 4=E")
-                if(!property.discrete) Row {
-                    for((c,label) in listOf(PhysicsCurve.Linear to R.string.easing_linear,PhysicsCurve.Smooth to R.string.smooth_clip,PhysicsCurve.Hold to R.string.audio_param_hold))
-                        PhysicsChoice(c==curve,{curve=c},{ stringResource(label)})
-                }
+                if (!property.discrete) PhysicsSegments("curve", PhysicsCurve.entries, curve, true, { stringResource(when (it) {
+                    PhysicsCurve.Linear -> R.string.easing_linear
+                    PhysicsCurve.Smooth -> R.string.smooth_clip
+                    PhysicsCurve.Hold -> R.string.audio_param_hold
+                }) }) { curve = it }
                 Row(Modifier.horizontalScroll(rememberScrollState())) {
                     val ready=f!=null && (world || targets.isNotEmpty())
                     PhysicsAction(enabled=ready && numeric!=null,onClick={
@@ -158,7 +158,7 @@ internal fun PhysicsAnimationSheet(
                 }
                 if(!variationOnly) {
                 Text(stringResource(R.string.presets),style=MaterialTheme.typography.titleMedium)
-                Row {
+                FlowRow {
                     PhysicsAction(enabled=world || selected.size==1,onClick={if(world)worldClip=setup.world else clip=setup.properties[selected.single()] ?: BodySettings()}) { stringResource(R.string.desk_export_copy)}
                     PhysicsAction(enabled=if(world) worldClip!=null else clip!=null && selected.isNotEmpty(),onClick={if(world)pasteWorld(worldClip!!) else paste(clip!!)}) { stringResource(R.string.downloader_paste)}
                 }
@@ -169,14 +169,12 @@ internal fun PhysicsAnimationSheet(
                     val preset=if(world) PhysicsPreset(name.trim(),world=setup.world) else PhysicsPreset(name.trim(),body=source)
                     persist {store.save(preset)}
                 }) { stringResource(R.string.tools_save)}
-                for(p in presets.filter { (it.world!=null)==world }) Row {
-                    PhysicsAction(enabled=world || selected.isNotEmpty(),onClick={if(world)pasteWorld(p.world!!) else paste(p.body!!)}) { p.name}
+                for(p in presets.filter { (it.world!=null)==world }) Row(Modifier.fillMaxWidth()) {
+                    PhysicsAction(modifier=Modifier.weight(1f),enabled=world || selected.isNotEmpty(),onClick={if(world)pasteWorld(p.world!!) else paste(p.body!!)}) { p.name}
                     PhysicsAction(enabled=!loading,onClick={persist {store.delete(p)}}) { stringResource(R.string.delete)}
                 }
                 }
                 if(notice!=0)Text(stringResource(notice))
             }
-            PhysicsAction(onClick={close(now)}) { stringResource(R.string.apply)}
-        } }
-    }
+        })
 }

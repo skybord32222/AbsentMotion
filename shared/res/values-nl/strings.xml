@@ -3369,4 +3369,7 @@
     <string name="physics_bodies">Objecten</string>
     <string name="physics_properties">Eigenschappen</string>
     <string name="physics_randomize">Willekeurige waarden</string>
+    <string name="physics_scope_layer">Wijzigingen gelden alleen voor deze laag.</string>
+    <string name="physics_scope_off">Schakel fysica in om deze laag te bewerken.</string>
+    <string name="physics_scope_world">Deze instellingen gelden voor de hele scène. Selecteer een object om het apart te bewerken.</string>
 </resources>

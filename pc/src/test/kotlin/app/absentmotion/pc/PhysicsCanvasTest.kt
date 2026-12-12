@@ -8,6 +8,7 @@ import androidx.compose.ui.graphics.toAwtImage
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.*
 import androidx.compose.ui.semantics.Role
@@ -91,7 +92,7 @@ class PhysicsCanvasTest {
         } finally { executor.shutdownNow();engine.close();if(prior==null)System.clearProperty("am.data") else System.setProperty("am.data",prior);dir.deleteRecursively() }
     }
 
-    @Test fun toolRailBecomesACompactPickerAndKeepsTheSelectedToolAndOverlayState() = runComposeUiTest {
+    @Test fun toolRailMovesUnderTheCanvasAndKeepsTheSelectedToolAndOverlayState() = runComposeUiTest {
         var wide by mutableStateOf(true)
         var tool by mutableStateOf(PreviewTool.Pick)
         var overlays by mutableStateOf(setOf(Overlay.Grid))
@@ -120,13 +121,110 @@ class PhysicsCanvasTest {
         onNodeWithTag("physics-preview-standard").assertIsSelected()
         onNodeWithTag("physics-overlay-Grid").assertIsOn()
         runOnIdle { wide = false }
-        onNodeWithTag("physics-tool-Pick").assertDoesNotExist()
-        onNodeWithTag("physics-pick-tool").performClick()
+        val compactPick = onNodeWithTag("physics-tool-Pick").fetchSemanticsNode().boundsInRoot
+        val compactPan = onNodeWithTag("physics-tool-Pan").fetchSemanticsNode().boundsInRoot
+        val compactStage = onNodeWithTag("physics-stage").fetchSemanticsNode().boundsInRoot
+        assertTrue(compactPick.top >= compactStage.bottom && compactPan.top == compactPick.top && compactPan.left >= compactPick.right)
+        assertTrue(compactPick.width >= 48f && compactPick.height >= 48f)
         onNodeWithTag("physics-tool-Rotate").assertIsSelected()
-        checkAnimatedDismissal("physics-tool-Gravity")
-        onNodeWithTag("physics-fit").performClick()
+        onNodeWithTag("physics-tool-Gravity").performScrollTo().performClick().assertIsSelected()
+        onNodeWithTag("physics-fit").performScrollTo().performClick()
         runOnIdle { assertEquals(PreviewTool.Gravity, tool); assertEquals(1, fits); wide = true }
         onNodeWithTag("physics-tool-Gravity").assertIsSelected()
+    }
+
+    @Test fun phoneProjectToolEditsOneBodyAndReturnsToWorldSettings() = checkInspector(true)
+
+    @Test fun desktopProjectToolEditsOneBodyAndReturnsToWorldSettings() = checkInspector(false)
+
+    private fun checkInspector(phone: Boolean) = runSkikoComposeUiTest(size = if (phone) Size(310f, 620f) else Size(1140f, 720f)) {
+        val dir = java.nio.file.Files.createTempDirectory("physics-inspector").toFile()
+        val prior = System.getProperty("am.data")
+        System.setProperty("am.data", dir.absolutePath)
+        val executor = java.util.concurrent.Executors.newSingleThreadScheduledExecutor()
+        val engine = app.absentmotion.engine.EngineThread(0).apply { close() }
+        try {
+            val file = listOf("testdata/physics/drop-and-bake.xml", "../testdata/physics/drop-and-bake.xml").map { java.io.File(it) }.first { it.isFile }
+            val scene = app.absentmotion.model.Scene.parse(file.readText())
+            val store = app.absentmotion.library.ProjectStore(dir.resolve("data"))
+            val id = store.create(scene)
+            val saver = app.absentmotion.library.ProjectSaver(id, store, app.absentmotion.library.Recovery(dir.resolve("recover")), {}, executor)
+            val state = app.absentmotion.editor.EditorState(id, scene, store, engine, app.absentmotion.library.AppSettings(android.content.Context()), saver)
+            setContent {
+                Column { if (phone) ProjectToolsGrid(state, Modifier.fillMaxSize()) else DeskProjectTools(state, null) }
+                PhysicsToolHost(state)
+            }
+            val entry = if (phone) "project-grid-tool-physics" else "project-tool-physics"
+            if (phone) onNodeWithTag(entry).performClick()
+            else onNode(hasClickAction() and hasAnyAncestor(hasTestTag(entry))).performClick()
+            onNodeWithTag("physics-workspace").assertExists()
+            val stage = onNodeWithTag("physics-stage").fetchSemanticsNode().boundsInRoot
+            val tool = onNodeWithTag("physics-tool-Pick").fetchSemanticsNode().boundsInRoot
+            assertTrue(stage.height > 60f && if (phone) tool.top >= stage.bottom else tool.right <= stage.left)
+            fun click(tag: String) {
+                val node = onNodeWithTag(tag)
+                if (!tag.startsWith("physics-tab-") && tag != "physics-dialog-done") node.performScrollTo()
+                node.performClick()
+            }
+            if (phone) click("physics-tab-Properties")
+            onNodeWithTag("physics-scope-world").assertExists()
+            if (phone) click("physics-tab-Bodies")
+            waitUntil(timeoutMillis = 5000) { onAllNodesWithTag("physics-enable-1").fetchSemanticsNodes().isNotEmpty() }
+            click("physics-enable-1")
+            if (phone) click("physics-tab-Properties")
+            onNodeWithTag("physics-thumbnail-1").assertExists()
+            onNodeWithTag("physics-basic").assertIsSelected()
+            click("physics-behavior-Driven")
+            onNodeWithTag("physics-behavior-Driven").assertIsSelected()
+                .assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.RadioButton))
+            click("physics-advanced")
+            click("physics-group-2")
+            click("physics-mask-1")
+            onNodeWithTag("physics-mask-1").assertIsOff()
+            onNodeWithTag("physics-mask-2").assertIsOn()
+            onNodeWithTag("physics-group-2").assertIsSelected()
+            click("physics-reset-all")
+            onNodeWithTag("physics-reset-cancel").performClick()
+            onNodeWithTag("physics-group-2").assertIsSelected()
+            click("physics-basic")
+            onNodeWithTag("physics-behavior-Driven").assertIsSelected()
+            if (phone) click("physics-tab-Bodies")
+            click("physics-enable-2")
+            if (phone) click("physics-tab-Properties")
+            onNodeWithTag("physics-thumbnail-2").assertExists()
+            onNodeWithTag("physics-thumbnail-1").assertDoesNotExist()
+            onNodeWithTag("physics-behavior-Dynamic").assertIsSelected()
+            click("physics-advanced")
+            onNodeWithTag("physics-group-0").assertIsSelected()
+            onNodeWithTag("physics-mask-1").assertIsOn()
+            onNodeWithTag("physics-stage").performTouchInput { click(Offset(4f, 4f)) }
+            onNodeWithTag("physics-scope-world").assertExists()
+            onNodeWithTag("physics-thumbnail-2").assertDoesNotExist()
+            click("physics-wall-Bottom")
+            click("physics-tab-World")
+            onNodeWithTag("physics-wall-Bottom").assertIsOn()
+            click("physics-keys")
+            val bounds = onNodeWithTag("physics-dialog").fetchSemanticsNode().boundsInRoot
+            assertTrue(bounds.width <= 560f && bounds.height <= 620f && bounds.width < if (phone) 310f else 1140f)
+            click("physics-dialog-done")
+            onNodeWithTag("physics-dialog").assertDoesNotExist()
+            runOnIdle { assertFalse(state.canUndo); assertEquals(scene.node, state.project.node) }
+        } finally {
+            executor.shutdownNow(); engine.close()
+            if (prior == null) System.clearProperty("am.data") else System.setProperty("am.data", prior)
+            dir.deleteRecursively()
+        }
+    }
+
+    @Test fun secondaryDialogCanScrollToTheFooterWithKeyboardSizedSpace() = runSkikoComposeUiTest(size = Size(300f, 180f)) {
+        var open by mutableStateOf(true)
+        setContent {
+            if (open) PhysicsPrompt({ open = false }, { androidx.compose.material3.Text("Title") }, {
+                Column { repeat(12) { androidx.compose.material3.Text("Row $it", Modifier.height(48.dp)) } }
+            }, { PhysicsAction({ open = false }, Modifier.testTag("close-dialog")) { "Done" } })
+        }
+        onNodeWithTag("close-dialog").performScrollTo().assertIsDisplayed().performClick()
+        onNodeWithTag("physics-dialog").assertDoesNotExist()
     }
 
     @Test fun editorSurfaceUsesReadableInkInEveryBuiltInPalette() = runComposeUiTest {

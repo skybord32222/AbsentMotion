@@ -3455,4 +3455,7 @@
     <string name="physics_bodies">Тіла</string>
     <string name="physics_properties">Властивості</string>
     <string name="physics_randomize">Випадкові значення</string>
+    <string name="physics_scope_layer">Зміни стосуються лише цього шару.</string>
+    <string name="physics_scope_off">Увімкніть фізику, щоб змінити цей шар.</string>
+    <string name="physics_scope_world">Ці налаштування діють на всю сцену. Виберіть тіло, щоб змінити його окремо.</string>
 </resources>

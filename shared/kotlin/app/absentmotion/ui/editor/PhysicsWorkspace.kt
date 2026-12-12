@@ -40,7 +40,7 @@ import app.absentmotion.physics.*
 import app.absentmotion.platform.sheetDialogProperties
 import kotlinx.coroutines.*
 
-private fun geometryLabel(mode:ColliderMode)=when(mode) { ColliderMode.Bounds -> R.string.physics_bounds; ColliderMode.Hull -> R.string.physics_hull; ColliderMode.Detailed -> R.string.physics_detailed }
+internal fun geometryLabel(mode:ColliderMode)=when(mode) { ColliderMode.Bounds -> R.string.physics_bounds; ColliderMode.Hull -> R.string.physics_hull; ColliderMode.Detailed -> R.string.physics_detailed }
 internal fun physicsColliderLabel(active:PhysicsBody?,frame:Int,geometryReady:Boolean,available:Boolean):Int {
         return when {
             !geometryReady -> R.string.about_loading
@@ -123,8 +123,7 @@ internal fun PhysicsWorkspace(state: EditorState, close: () -> Unit) {
     val previewFocus = remember { FocusRequester() }
     val tick = rememberHaptic(state)
     var animationSheet by remember { mutableStateOf(false) }
-    var worldSheet by remember { mutableStateOf(false) }
-    var bodySheet by remember { mutableStateOf<Long?>(null) }
+    var animationFocus by remember { mutableStateOf<Long?>(null) }
     var frame by remember { mutableIntStateOf(first) }
     var playing by remember { mutableStateOf(false) }
     var baking by remember { mutableStateOf(false) }
@@ -287,7 +286,7 @@ internal fun PhysicsWorkspace(state: EditorState, close: () -> Unit) {
         }
     }
     Dialog(onDismissRequest = ::requestExit, properties = sheetDialogProperties()) {
-        PhysicsSurface(Modifier.fillMaxSize().testTag("physics-workspace")) { Column(Modifier.fillMaxSize().background(Am.Panel).systemBarsPadding().padding(12.dp)) {
+        PhysicsSurface(Modifier.fillMaxSize().testTag("physics-workspace")) { Column(Modifier.fillMaxSize().background(Am.Panel).windowInsetsPadding(WindowInsets.safeDrawing).padding(horizontal = 8.dp, vertical = 4.dp)) {
             Row(Modifier.fillMaxWidth().background(Am.Panel), verticalAlignment=androidx.compose.ui.Alignment.CenterVertically) {
                 BarButton(ChromeIcons.Back,stringResource(R.string.home_back),Modifier.size(48.dp),onClick=::requestExit)
                 Text(stringResource(R.string.physics_tool),Modifier.weight(1f),style=MaterialTheme.typography.titleLarge,maxLines=1)
@@ -298,6 +297,10 @@ internal fun PhysicsWorkspace(state: EditorState, close: () -> Unit) {
             val poses = cache?.first?.get(frame)
             val preview: @Composable (Modifier) -> Unit = { modifier ->
                 Column(modifier) {
+                    val stored = remember(scene) {
+                        scene.layers.flatMap { l -> l.contactTrack().map { l.shownName() to it } }.sortedBy { it.second.frame }
+                    }
+                    var showTrack by remember { mutableStateOf(false) }
                     PhysicsPreviewStage(
                         Modifier.fillMaxWidth().weight(1f), tool, !baking, { tool = it }, { zoom = 1.0; pan = Offset.Zero },
                         canvas = { stage ->
@@ -319,12 +322,12 @@ internal fun PhysicsWorkspace(state: EditorState, close: () -> Unit) {
                         BarButton(DrawingIcons.Prev,stringResource(R.string.draw_previous_frame),Modifier.size(48.dp),cache!=null && !baking) { playing=false;frame=previewStep(frame,-1,first..last,loop) }
                         BarButton(DrawingIcons.Next,stringResource(R.string.draw_next_frame),Modifier.size(48.dp),cache!=null && !baking) { playing=false;frame=previewStep(frame,1,first..last,loop) }
                         PhysicsCheck(stringResource(R.string.loop), loop, Modifier.testTag("physics-loop")) { loop = it }
+                        if (stored.isNotEmpty()) PhysicsAction({ playing = false; showTrack = true }) {
+                            stringResource(R.string.physics_contacts) + " (" + stored.size + ")"
+                        }
                     }
             PhysicsFrameStatus(frame,last,scene.fps,cache?.second?.get(frame)?.size ?: 0)
-            val stored=remember(scene) { scene.layers.flatMap { l -> l.contactTrack().map { l.shownName() to it } }.sortedBy { it.second.frame } }
-            var showTrack by remember { mutableStateOf(false) }
-            if(stored.isNotEmpty()) PhysicsAction(onClick={ playing=false;showTrack=true }) { stringResource(R.string.physics_contacts)+" ("+stored.size+")" }
-            if(showTrack) PhysicsPrompt(onDismissRequest={showTrack=false},title={Text(stringResource(R.string.physics_contacts))},text={
+            if(showTrack) PhysicsPrompt(scrollBody=false,onDismissRequest={showTrack=false},title={Text(stringResource(R.string.physics_contacts))},text={
                 LazyColumn { items(stored) { (name,mark) ->
                     PhysicsAction(onClick={ frame=mark.frame.coerceIn(first,last); showTrack=false },enabled=mark.frame in first..last) { "#"+mark.frame+" · "+name+" · "+stringResource(if(mark.began) R.string.physics_contact_begin else R.string.physics_contact_end)+" · "+
                             (mark.partner?.let { scene.layer(it)?.shownName() ?: it.toString() } ?: mark.wall?.name)
@@ -341,7 +344,7 @@ internal fun PhysicsWorkspace(state: EditorState, close: () -> Unit) {
                 items(layers, key = { it.id }) { layer ->
                     Row(Modifier.fillMaxWidth().padding(vertical=2.dp).background(if(focus==layer.id) Am.Field else Am.PanelInset).padding(horizontal=4.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                         Box(Modifier.size(12.dp).background(setup.previewColour(layer.id,selected[layer.id]==true)))
-                        Column(Modifier.weight(1f).clickable { focus = layer.id }) {
+                        Column(Modifier.weight(1f).testTag("physics-select-" + layer.id).clickable { focus = layer.id; pane = PhysicsPane.Properties }) {
                             Text(layer.shownName(),color=if(focus==layer.id) Am.AccentLit else Am.OnDark)
                             Text(stringResource(R.string.physics_mesh)+": "+stringResource(colliderLabel(layer.id)),style=MaterialTheme.typography.labelSmall)
                             if (available[layer.id]?.frozen == true) Text(stringResource(R.string.physics_shape_frozen),style=MaterialTheme.typography.labelSmall)
@@ -354,13 +357,9 @@ internal fun PhysicsWorkspace(state: EditorState, close: () -> Unit) {
                             }
                         }
                         val mode = selected[layer.id]
-                        if (mode != null) PhysicsAction(enabled = !baking, onClick = {
-                            playing = false
-                            bodySheet = layer.id
-                        }) { stringResource(R.string.settings) }
                         if (!geometryReady) Text("…")
                         else if (layer.id !in available) Text(stringResource(R.string.physics_unavailable))
-                        else PhysicsAction(enabled = !baking, onClick = {
+                        else PhysicsAction(modifier = Modifier.testTag("physics-enable-" + layer.id), enabled = !baking, onClick = {
                             playing = false
                             focus = layer.id
                             configure(if (layer.id in dead) setup.copy(dead = dead - layer.id)
@@ -378,80 +377,84 @@ internal fun PhysicsWorkspace(state: EditorState, close: () -> Unit) {
             }
             }
             PhysicsPanes(Modifier.fillMaxWidth().weight(1f),pane,{pane=it},preview,listing,inspect={ modifier,worldPane ->
-                Column(modifier.background(Am.PanelInset).verticalScroll(rememberScrollState()).padding(8.dp)) {
-                    val id=focus
-                    val name=id?.let(scene::layer)?.shownName()
-                    Text(if(worldPane) stringResource(R.string.physics_world) else name ?: stringResource(R.string.a11y_select_layer),style=MaterialTheme.typography.titleMedium)
-                    if(!worldPane && id!=null) {
-                        val active=bodiesById[id]
-                        Text(stringResource(R.string.physics_mesh)+": "+stringResource(colliderLabel(id)))
-                        if(active?.mesh?.fallback==true && active.settings.at(frame.toDouble()).effectiveMode!=CollisionMode.Disabled) Text(stringResource(R.string.physics_fallback_help))
-                        if(active?.frozen==true) Text(stringResource(R.string.physics_shape_frozen))
-                        if(id in selected) {
-                            Row(Modifier.horizontalScroll(rememberScrollState()), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                                BarButton(PanelIcons.MoveTransform, stringResource(R.string.caption_position), Modifier.size(48.dp), !baking) { playing = false; poseSheet = id }
-                                BarButton(PanelIcons.Palette, stringResource(R.string.blend_color), Modifier.size(48.dp), !baking) {
-                                    configure(setup.copy(colours = setup.colours + (id to (((setup.colours[id] ?: 0) + 1) % bodyPalette.size))))
-                                }
-                                PhysicsCheck(visibilityLabel, id !in setup.hidden, enabled = !baking) { visible ->
-                                    configure(setup.copy(hidden = if (visible) setup.hidden - id else setup.hidden + id))
+                val layer = if (worldPane) null else focus?.let(scene::layer)
+                val id = layer?.id
+                val participating = id in selected
+                key(id, participating) {
+                    var advanced by remember { mutableStateOf(false) }
+                    val scroll = key(advanced) { rememberScrollState() }
+                    Column(modifier.background(Am.PanelInset).verticalScroll(scroll).padding(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                        if (layer == null) {
+                            Text(stringResource(R.string.physics_world) + " · " + world.width.toInt() + " × " + world.height.toInt() + " px",
+                                Modifier.testTag("physics-scope-world"), style = MaterialTheme.typography.titleMedium)
+                            Text(stringResource(R.string.physics_scope_world), style = MaterialTheme.typography.bodySmall, color = Am.OnDarkDim)
+                            PhysicsDetailTabs(advanced) { advanced = it }
+                            PhysicsWorldFields(world, advanced, !baking) { configure(setup.copy(world = it)) }
+                            if (worldPane && !advanced) {
+                                Text(stringResource(R.string.voice_preview) + " · " + stringResource(R.string.desk_menu_view))
+                                PhysicsOverlayChecks(overlays) { overlays = it }
+                            }
+                        } else if (id != null) {
+                            Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Text(layer.shownName(), Modifier.weight(1f, fill = false), maxLines = 2,
+                                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, style = MaterialTheme.typography.titleMedium)
+                                LayerThumbnail(layer, state.engine, Modifier.size(32.dp).testTag("physics-thumbnail-$id"))
+                            }
+                            val hint = when {
+                                participating -> R.string.physics_scope_layer
+                                !geometryReady -> R.string.about_loading
+                                id !in available -> R.string.physics_unavailable
+                                else -> R.string.physics_scope_off
+                            }
+                            Text(stringResource(hint), style = MaterialTheme.typography.bodySmall, color = Am.OnDarkDim)
+                            if (!participating && id in available) {
+                                PhysicsAction({ configure(setup.copy(enabled = selected + (id to false), dead = dead - id)) },
+                                    enabled = !baking) { stringResource(R.string.audiofx_turn_on) }
+                            }
+                            if (participating) {
+                                val active = bodiesById[id]
+                                val fixed = selected[id] == true
+                                val body = bodySettings[id] ?: BodySettings()
+                                fun setBody(next: BodySettings) = configure(setup.copy(properties = bodySettings + (id to next)))
+                                PhysicsDetailTabs(advanced) { advanced = it }
+                                Text(stringResource(R.string.physics_mesh) + ": " + stringResource(colliderLabel(id)))
+                                if (active?.mesh?.fallback == true && active.settings.at(frame.toDouble()).effectiveMode != CollisionMode.Disabled)
+                                    Text(stringResource(R.string.physics_fallback_help))
+                                if (active?.frozen == true) Text(stringResource(R.string.physics_shape_frozen))
+                                if (!advanced) {
+                                    Row(Modifier.horizontalScroll(rememberScrollState()), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                                        BarButton(PanelIcons.MoveTransform, stringResource(R.string.caption_position), Modifier.size(48.dp).testTag("physics-position"), !baking && active != null) { playing = false; poseSheet = id }
+                                        BarButton(PanelIcons.Palette, stringResource(R.string.blend_color), Modifier.size(48.dp), !baking) {
+                                            configure(setup.copy(colours = setup.colours + (id to (((setup.colours[id] ?: 0) + 1) % bodyPalette.size))))
+                                        }
+                                        PhysicsCheck(visibilityLabel, id !in setup.hidden, enabled = !baking) { visible ->
+                                            configure(setup.copy(hidden = if (visible) setup.hidden - id else setup.hidden + id))
+                                        }
+                                    }
+                                    val sensors = remember(bodies, id) {
+                                        bodies.filter { it.id != id && it.settings.effectiveMode == CollisionMode.Sensor }
+                                            .associate { it.id to (scene.layer(it.id)?.shownName() ?: it.id.toString()) }
+                                    }
+                                    PhysicsBodyBasics(body, fixed, !baking, active?.mesh, sensors, { mode ->
+                                        configure(setup.copy(enabled = selected + (id to (mode == null)),
+                                            properties = if (mode == null) bodySettings else bodySettings + (id to body.copy(behavior = mode))))
+                                    }, ::setBody)
+                                } else {
+                                    val destinations = remember(bodies) { bodies.associate { it.id to (scene.layer(it.id)?.shownName() ?: it.id.toString()) } }
+                                    PhysicsBodyAdvanced(body, fixed, !baking, destinations, ::setBody)
                                 }
                             }
-                            val chosen=bodySettings[id]?.geometry ?: ColliderMode.Detailed
-                            Row(Modifier.horizontalScroll(rememberScrollState())) {
-                                for(mode in ColliderMode.entries) PhysicsChoice(chosen==mode, {
-                                    configure(setup.copy(properties=bodySettings+(id to (bodySettings[id] ?: BodySettings()).copy(geometry=mode))))
-                                },{stringResource(geometryLabel(mode))},enabled=!baking)
-                            }
-                            PhysicsFlag(stringResource(R.string.physics_mesh),Overlay.Mesh in overlays,enabled=active!=null) { overlays=if(it) overlays+Overlay.Mesh else overlays-Overlay.Mesh }
+                        }
+                        FlowRow {
+                            PhysicsAction(modifier = Modifier.testTag("physics-keys"), enabled = !baking, onClick = {
+                                playing = false; randomize = false; animationFocus = id; animationSheet = true
+                            }) { stringResource(R.string.physics_keys_batch) }
+                            if (!worldPane) PhysicsAction(modifier = Modifier.testTag("physics-randomize"), enabled = !baking && selected.isNotEmpty(), onClick = {
+                                playing = false; randomize = true; animationFocus = id; animationSheet = true
+                            }) { stringResource(R.string.physics_randomize) }
                         }
                     }
-                    if(worldPane || id!=null && id in selected) {
-                        val b=bodySettings[id] ?: BodySettings()
-                        if(!worldPane && id!=null) {
-                            Row(Modifier.horizontalScroll(rememberScrollState())) {
-                                for((mode,label) in listOf(BodyBehavior.Dynamic to R.string.physics_dynamic,BodyBehavior.Kinematic to R.string.physics_kinematic,
-                                    null to R.string.physics_static,BodyBehavior.Triggered to R.string.physics_triggered,BodyBehavior.Dormant to R.string.physics_dormant,BodyBehavior.Driven to R.string.physics_driven)) {
-                                    PhysicsChoice(if(mode==null) selected[id]==true else selected[id]==false && b.behavior==mode,{
-                                        configure(setup.copy(enabled=selected+(id to (mode==null)),properties=if(mode==null) bodySettings else bodySettings+(id to b.copy(behavior=mode))))
-                                    },{stringResource(label)},enabled=!baking)
-                                }
-                            }
-                        }
-                        val specs=if(worldPane) listOf(PhysicsProperty.Gravity,PhysicsProperty.Direction) else listOf(PhysicsProperty.Density,PhysicsProperty.Friction,PhysicsProperty.Bounce,PhysicsProperty.LinearDrag,PhysicsProperty.AngularDrag,PhysicsProperty.BodyGravity)
-                        PhysicsVector(if(worldPane) world.direction else b.direction,
-                            if(worldPane) world.gravity else b.speed,if(worldPane) "m/s²" else "m/s")
-                        key(worldPane,id) {
-                            for(prop in specs) {
-                                val v=if(worldPane) world.value(prop) else b.value(prop)
-                                PhysicsInspectorValue(prop,v,!baking) { next ->
-                                    playing=false
-                                    if(worldPane) configure(setup.copy(world=world.set(prop,next)))
-                                    else if(id!=null) configure(setup.copy(properties=bodySettings+(id to b.set(prop,next))))
-                                }
-                            }
-                        }
-                        if(worldPane) {
-                            Text("${world.width.toInt()} × ${world.height.toInt()} px")
-                            PhysicsNumberEdit(stringResource(R.string.physics_substeps),world.substeps.toDouble(),1.0..16.0,!baking,whole=true) { n -> configure(setup.copy(world=world.copy(substeps=n.toInt()))) }
-                            PhysicsNumberEdit(stringResource(R.string.physics_divider)+" ×",world.divider,0.01..100.0,!baking) { n -> configure(setup.copy(world=world.copy(divider=n))) }
-                            Text(stringResource(R.string.physics_walls))
-                            for((side,label) in listOf(Boundary.Top to R.string.caption_position_top,Boundary.Bottom to R.string.caption_position_bottom,Boundary.Left to R.string.physics_left,Boundary.Right to R.string.physics_right)) {
-                                PhysicsFlag(stringResource(label),side in world.walls,!baking) { on -> configure(setup.copy(world=world.copy(walls=if(on) world.walls+side else world.walls-side))) }
-                            }
-                            Text(stringResource(R.string.voice_preview) + " · " + stringResource(R.string.desk_menu_view))
-                            PhysicsOverlayChecks(overlays) { overlays = it }
-                        } else if(id!=null) key(id) {
-                            PhysicsFlag(stringResource(R.string.physics_fixed_rotation),b.fixedRotation,!baking && selected[id]==false) { on -> configure(setup.copy(properties=bodySettings+(id to b.copy(fixedRotation=on)))) }
-
-                            PhysicsNumberEdit(stringResource(R.string.draw_pressure_speed)+" m/s",b.speed,0.0..1000.0,!baking) { v -> playing=false;configure(setup.copy(properties=bodySettings+(id to b.copy(speed=v)))) }
-                            PhysicsNumberEdit(stringResource(R.string.track_direction)+" °",b.direction,-36000.0..36000.0,!baking) { v -> playing=false;configure(setup.copy(properties=bodySettings+(id to b.copy(direction=v)))) }
-                        }
-                        PhysicsAction(enabled=!baking,onClick={ playing=false;if(worldPane) worldSheet=true else bodySheet=id }) { stringResource(if(worldPane) R.string.physics_world else R.string.physics_properties)+" · "+stringResource(R.string.settings_section_advanced)}
-
-                    }
-                    PhysicsAction(enabled=!baking,onClick={playing=false;randomize=false;animationSheet=true}) { stringResource(R.string.physics_keys_batch)}
-                    if(!worldPane) PhysicsAction(enabled=!baking && selected.isNotEmpty(),onClick={playing=false;randomize=true;animationSheet=true}) { stringResource(R.string.physics_randomize)}
                 }
             },actions={ wide ->
                 Column(Modifier.fillMaxWidth().background(Am.Panel).padding(4.dp)) {
@@ -464,8 +467,10 @@ internal fun PhysicsWorkspace(state: EditorState, close: () -> Unit) {
                             PhysicsFlag(stringResource(R.string.physics_save_setup),saveSettings,!baking && (!saved.warning || saved.record!=null)) {saveSettings=it;dirty=true}
                         }
                     }
-                    PhysicsAction(enabled=!baking,onClick={playing=false;outputSheet=true}) {stringResource(R.string.physics_bake_options)+" · $from…$until"}
-                    Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(6.dp)) {
+                    if (wide) PhysicsAction(enabled=!baking,onClick={playing=false;outputSheet=true},modifier=Modifier.testTag("physics-output")) {stringResource(R.string.physics_bake_options)+" · $from…$until"}
+                    Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(6.dp), verticalAlignment=androidx.compose.ui.Alignment.CenterVertically) {
+                        if (!wide) BarButton(DrawingIcons.Tune, stringResource(R.string.physics_bake_options),
+                            Modifier.size(48.dp).testTag("physics-output"), !baking) { playing=false; outputSheet=true }
                         PhysicsAction(onClick=::requestExit,modifier=Modifier.weight(1f)){stringResource(R.string.cancel)}
                         PhysicsAction(primary=true,enabled=canApply,onClick=::performApply,modifier=Modifier.weight(1f)){stringResource(R.string.apply)}
                     }
@@ -505,13 +510,13 @@ internal fun PhysicsWorkspace(state: EditorState, close: () -> Unit) {
         val px = params[2].toDoubleOrNull()?.takeIf { it.isFinite() && it in 0.0..100.0 }
         val deg = params[3].toDoubleOrNull()?.takeIf { it.isFinite() && it in 0.0..360.0 }
         PhysicsPrompt(onDismissRequest = { outputSheet = false }, title = { Text(stringResource(R.string.physics_bake_options)) },
-            text = { Column(Modifier.verticalScroll(rememberScrollState())) {
+            text = { Column {
                 for ((label, flag, action) in listOf(
                     Triple(R.string.physics_save_setup, persist, { b: Boolean -> persist = b && (!saved.warning || saved.record != null) }),
                     Triple(R.string.palette_copy, duplicate, { b: Boolean -> duplicate = b }),
                     Triple(R.string.physics_optimise, reduce, { b: Boolean -> reduce = b }),
                     Triple(R.string.export_motion_blur, enableBlur, { b: Boolean -> enableBlur = b }))) {
-                    Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) { app.absentmotion.ui.editor.panels.ThinSwitch(flag,onChange=action); Text(stringResource(label)) }
+                    PhysicsFlag(stringResource(label), flag, label != R.string.physics_save_setup || !saved.warning || saved.record != null, change = action)
                 }
                 PhysicsAction(onClick = {
                     val ids = draft.inputs.keys + selected.keys
@@ -545,19 +550,7 @@ internal fun PhysicsWorkspace(state: EditorState, close: () -> Unit) {
                 poseSheet = null
             }) { stringResource(R.string.apply) } }, dismissButton = { PhysicsAction(onClick = { poseSheet = null }) { stringResource(R.string.cancel) } })
     }
-    val editId = bodySheet
-    if (worldSheet || editId != null) {
-        fun dismissSettings() { worldSheet = false; bodySheet = null }
-        PhysicsSettingsSheet(
-            if (editId == null) stringResource(R.string.physics_world) else layers.first { it.id == editId }.shownName(),
-            if (editId == null) null else bodySettings[editId] ?: BodySettings(), world, selected[editId] == true, ::dismissSettings, bodies.filter { it.id!=editId && it.settings.effectiveMode==CollisionMode.Sensor }.associate { it.id to (scene.layer(it.id)?.shownName() ?: it.id.toString()) }, bodies.associate { it.id to (scene.layer(it.id)?.shownName() ?: it.id.toString()) }, available[editId]?.mesh,
-        ) { body, changedWorld ->
-            if (editId != null && body != null) configure(setup.copy(properties = bodySettings + (editId to body)))
-            else configure(setup.copy(world = changedWorld))
-            dismissSettings()
-        }
-    }
-    if(animationSheet) PhysicsAnimationSheet(setup,layers.associate { it.id to it.shownName() },focus,frame,first..last,state.store.physicsPresets,::configure,variationOnly=randomize) { next ->
+    if(animationSheet) PhysicsAnimationSheet(setup,layers.associate { it.id to it.shownName() },animationFocus,frame,first..last,state.store.physicsPresets,::configure,variationOnly=randomize) { next ->
         animationSheet=false;frame=next
     }
 

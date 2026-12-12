@@ -3455,4 +3455,7 @@
     <string name="physics_bodies">Тела</string>
     <string name="physics_properties">Свойства</string>
     <string name="physics_randomize">Случайные значения</string>
+    <string name="physics_scope_layer">Изменения касаются только этого слоя.</string>
+    <string name="physics_scope_off">Включите физику, чтобы изменить этот слой.</string>
+    <string name="physics_scope_world">Настройки действуют на всю сцену. Выберите тело, чтобы изменить его отдельно.</string>
 </resources>

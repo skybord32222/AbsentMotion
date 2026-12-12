@@ -13,6 +13,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.semantics.*
@@ -41,11 +42,6 @@ internal fun PhysicsAction(onClick:()->Unit, modifier:Modifier=Modifier, enabled
 }
 
 @Composable
-internal fun PhysicsChoice(selected:Boolean,onClick:()->Unit,label:@Composable ()->String,modifier:Modifier=Modifier,enabled:Boolean=true) {
-    RampChip(label(),enabled,selected,modifier.padding(2.dp).height(if(PlatformFeatures.desktop) 32.dp else 48.dp).semantics { this.selected=selected },onClick=onClick)
-}
-
-@Composable
 internal fun PhysicsField(value:String,onValueChange:(String)->Unit,modifier:Modifier=Modifier,enabled:Boolean=true,singleLine:Boolean=true,isError:Boolean=false,
     label:@Composable ()->Unit,trailingIcon:(@Composable ()->Unit)?=null,supportingText:(@Composable ()->Unit)?=null) {
     val shape=RoundedCornerShape(5.dp)
@@ -64,15 +60,24 @@ internal fun PhysicsField(value:String,onValueChange:(String)->Unit,modifier:Mod
 }
 
 @Composable
-internal fun PhysicsPrompt(onDismissRequest:()->Unit,title:@Composable ()->Unit,text:@Composable ()->Unit,
-    confirmButton:@Composable ()->Unit,dismissButton:(@Composable ()->Unit)?=null) {
-    Dialog(onDismissRequest=onDismissRequest) {
-        PhysicsSurface(Modifier.widthIn(max=560.dp).fillMaxWidth().heightIn(max=620.dp).clip(RoundedCornerShape(12.dp))) {
-            Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
-                title()
-                Box(Modifier.weight(1f,fill=false)) { text() }
-                dismissButton?.invoke()
-                confirmButton()
+internal fun PhysicsPrompt(onDismissRequest: () -> Unit, title: @Composable () -> Unit, text: @Composable () -> Unit,
+    confirmButton: @Composable () -> Unit, dismissButton: (@Composable () -> Unit)? = null, scrollBody: Boolean = true) {
+    Dialog(onDismissRequest = onDismissRequest) {
+        BoxWithConstraints(Modifier.windowInsetsPadding(WindowInsets.safeDrawing).padding(12.dp)
+            .widthIn(max = 560.dp).heightIn(max = 620.dp)) {
+            val short = maxHeight < 260.dp && scrollBody
+            val scroll = Modifier.verticalScroll(rememberScrollState())
+            PhysicsSurface(Modifier.fillMaxWidth().testTag("physics-dialog").clip(RoundedCornerShape(12.dp))) {
+                Column(Modifier.fillMaxWidth().then(if (short) scroll else Modifier).padding(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    CompositionLocalProvider(LocalTextStyle provides MaterialTheme.typography.titleMedium.withUiFont()) { title() }
+                    Box(Modifier.fillMaxWidth().then(if (short) Modifier else Modifier.weight(1f, fill = false))
+                        .then(if (!short && scrollBody) scroll else Modifier)) { text() }
+                    FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                        dismissButton?.invoke()
+                        confirmButton()
+                    }
+                }
             }
         }
     }

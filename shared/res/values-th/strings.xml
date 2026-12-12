@@ -3326,4 +3326,7 @@
     <string name="physics_bodies">วัตถุ</string>
     <string name="physics_properties">คุณสมบัติ</string>
     <string name="physics_randomize">สุ่มค่า</string>
+    <string name="physics_scope_layer">การเปลี่ยนแปลงนี้มีผลกับเลเยอร์นี้เท่านั้น</string>
+    <string name="physics_scope_off">เปิดฟิสิกส์เพื่อแก้ไขเลเยอร์นี้</string>
+    <string name="physics_scope_world">การตั้งค่านี้มีผลกับทั้งฉาก เลือกวัตถุเพื่อแก้ไขแยกต่างหาก</string>
 </resources>

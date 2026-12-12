@@ -3412,4 +3412,7 @@
     <string name="physics_bodies">Corpi</string>
     <string name="physics_properties">Proprietà</string>
     <string name="physics_randomize">Valori casuali</string>
+    <string name="physics_scope_layer">Le modifiche riguardano solo questo livello.</string>
+    <string name="physics_scope_off">Attiva la fisica per modificare questo livello.</string>
+    <string name="physics_scope_world">Queste impostazioni riguardano tutta la scena. Seleziona un corpo per modificarlo separatamente.</string>
 </resources>

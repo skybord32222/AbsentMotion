@@ -3412,4 +3412,7 @@
     <string name="physics_bodies">Corpos</string>
     <string name="physics_properties">Propriedades</string>
     <string name="physics_randomize">Aleatorizar</string>
+    <string name="physics_scope_layer">As alterações afetam apenas esta camada.</string>
+    <string name="physics_scope_off">Ative a física para editar esta camada.</string>
+    <string name="physics_scope_world">Estas configurações afetam toda a cena. Selecione um corpo para editá-lo separadamente.</string>
 </resources>
