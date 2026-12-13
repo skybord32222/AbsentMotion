@@ -1,6 +1,7 @@
 package app.absentmotion.ui.editor
 
 import app.absentmotion.platform.readAtMost
+import app.absentmotion.ui.AppDialog
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.semantics.Role
@@ -25,7 +26,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.Icon
 import androidx.compose.ui.graphics.Color
@@ -100,6 +100,7 @@ import android.provider.OpenableColumns
 import android.util.Log
 import android.widget.Toast
 import app.absentmotion.model.canAnimate
+import app.absentmotion.model.effects
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.ui.platform.LocalContext
@@ -112,6 +113,7 @@ import app.absentmotion.media.MAX_MODEL_BYTES
 import app.absentmotion.media.MODEL_HIGH_DETAIL_BUDGET
 import app.absentmotion.media.MODEL_TRIANGLE_BUDGET
 import app.absentmotion.media.ModelDetail
+import app.absentmotion.media.modelByteLimit
 import app.absentmotion.media.triangles
 import app.absentmotion.media.modelFiles
 import app.absentmotion.media.modelFileName
@@ -158,7 +160,7 @@ internal fun rememberObjectImport(state: EditorState): ObjectImport {
     }
     asking?.let { count ->
         val simplified = stringResource(R.string.model_simplified, "$count", "$MODEL_HIGH_DETAIL_BUDGET")
-        AlertDialog(
+        AppDialog(
             onDismissRequest = { asking = null }, title = { Text(stringResource(R.string.model_detail_ask_title)) },
             text = { Text(stringResource(R.string.model_detail_ask_body, triangles(count), triangles(MODEL_TRIANGLE_BUDGET), triangles(MODEL_HIGH_DETAIL_BUDGET))) },
             dismissButton = { DialogPill(stringResource(R.string.model_detail_keep, triangles(MODEL_TRIANGLE_BUDGET)), primary = false, editor = true) { asking = null } },
@@ -281,6 +283,7 @@ private suspend fun importModel(context: Context, state: EditorState, picked: Li
                     }
                 }
             }
+            if (File(folder, names[main]).length() > modelByteLimit()) throw ModelTooLarge()
             val uri = File(folder, names[main]).toURI().toString()
             val (bytes, open) = modelFiles(resolver, uri)
             val mesh = parseModel(names[main], bytes, open)
@@ -358,9 +361,13 @@ internal fun MultiBar(state: EditorState, modifier: Modifier) {
                         state.presetsOpen = true
                     }
                     val style = copiedLayerForStyle != null
-                    for (part in StylePart.entries) MenuRow(stringResource(PasteLabels.getValue(part)), enabled = style) {
-                        moreMenu = false
-                        styleToast(context, state.pasteStyleOnChosen(setOf(part)))
+                    val styleEffects = copiedLayerForStyle?.effects?.isNotEmpty() == true
+                    for (part in StylePart.entries) {
+                        val fromClipboard = part == StylePart.Effects && copied.isNotEmpty()
+                        MenuRow(stringResource(PasteLabels.getValue(part)), enabled = if (part == StylePart.Effects) fromClipboard || styleEffects else style) {
+                            moreMenu = false
+                            if (fromClipboard) pasteEffectsOnSelection(state, context) else styleToast(context, state.pasteStyleOnChosen(setOf(part)))
+                        }
                     }
                     MenuRow(stringResource(R.string.structure_paste_style), enabled = style) {
                         moreMenu = false

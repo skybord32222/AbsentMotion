@@ -124,7 +124,7 @@ class EditorState(
     fun exitTo(depth: Int) { while (groupPath.size > depth.coerceAtLeast(0)) exitGroup() }
 
     fun enterGroup(id: Long) {
-        val group = scene.layer(id)?.takeIf { it.isPlainGroup && !it.locked } ?: return
+        val group = scene.layer(id)?.takeIf { it.isEditableGroup && !it.locked } ?: return
         val inner = group.nested ?: return
         endGesture()
         playing = false
@@ -187,7 +187,13 @@ class EditorState(
         get() = selection
         set(value) {
             if (value != null && value != selection && scene.layer(value)?.locked == true) return hint(R.string.layer_locked_hint)
-            if (value != selection) { Glide.interrupt(); if (liveRecording != null) endGesture() }
+            if (value != selection) {
+                Glide.interrupt()
+                if (liveRecording != null) endGesture()
+                val oldKind = selection?.let { scene.layer(it)?.kind }
+                val newKind = value?.let { scene.layer(it)?.kind }
+                if (oldKind != newKind) transformTab = 0
+            }
             selection = value
         }
 
@@ -245,6 +251,10 @@ class EditorState(
 
     var panel by mutableStateOf(EditorPanel.Tools)
 
+    var transformTab by mutableIntStateOf(0)
+
+    var quickEffectsOpen by mutableStateOf(false)
+
     var exportOpen by mutableStateOf(false)
     internal var tutorialAnimation by mutableStateOf<Long?>(null)
 
@@ -257,6 +267,16 @@ class EditorState(
     var physicsOpen by mutableStateOf(false)
     var toolOpen by mutableStateOf(0)
     var userTool by mutableStateOf<String?>(null)
+    var userPanel by mutableStateOf<String?>(null)
+    var splitLayer by mutableStateOf<Long?>(null)
+    var smoothSlowmoLayer by mutableStateOf<Long?>(null)
+
+    fun openUserTool(key: String, panel: Boolean) {
+        if (panel) {
+            userPanel = key
+            addOpen = false
+        } else userTool = key
+    }
 
     internal var enhanceCompare by mutableStateOf<app.absentmotion.ui.editor.effects.CompareImages?>(null)
     private var browserOpen by mutableStateOf(false)
@@ -405,6 +425,10 @@ class EditorState(
 
     var loopOpen by mutableStateOf(false)
 
+    var beatMarkersOpen by mutableStateOf(false)
+
+    var beatLinkOpen by mutableStateOf(false)
+
     var easingHint by mutableStateOf(false)
     var easingBetween by mutableStateOf(false)
 
@@ -422,13 +446,10 @@ class EditorState(
         if (!lookOnly) engine.setScene(scene)
     }
 
-    private fun normalizeEdit(before:Scene,direct:Scene):Scene {
-        val flags = direct.node.editFlags()
+    private fun normalizeEdit(before: Scene, direct: Scene, flags: Int): Scene {
         var changed = direct
         if (flags and EDIT_FLAG_GROUPS != 0) changed = changed.withMattesFollowing(before)
         if (flags and EDIT_FLAG_OUTLINE != 0) changed = changed.withOutlinesFollowing(before)
-        if (flags and EDIT_FLAG_FACE != 0) changed = changed.withFacePathsFollowing()
-        if (flags and EDIT_FLAG_STAB != 0) changed = changed.withStabPathsFollowing()
         return changed
     }
 
@@ -438,7 +459,8 @@ class EditorState(
         check(!lookOnly && !playing && liveRecording == null && !history.gesturing && root.node === expected.node && groupPath == path)
         val before = scene
         check(lockRefusal(before, direct, path.indices.any { root.focused(path.take(it))?.layer(path[it])?.locked == true }) == null)
-        return expected.withFocused(path, normalizeEdit(before,direct))
+        val flags = direct.node.editFlags()
+        return expected.withFocused(path, normalizeEdit(before, direct, flags).withTrackPathsFollowing(flags))
     }
 
     internal fun installPhysicsCandidate(expected: Scene, path: List<Long>, candidate: Scene, install: () -> Unit) {
@@ -453,14 +475,22 @@ class EditorState(
         Glide.interrupt()
         val previous = liveRecording
         if (previous != null && (step != previous.key || pivot != previous.pivotId)) endGesture()
+        if (staleKey != null && step != staleKey) followStalePaths()
         val before = scene
         val direct = change(before)
-        val changed = normalizeEdit(before,direct)
+        val flags = direct.node.editFlags()
+        var changed = normalizeEdit(before, direct, flags)
+        if (flags and (EDIT_FLAG_FACE or EDIT_FLAG_STAB) != 0) {
+            if (step != null && !playing) staleKey = step
+            else {
+                staleKey = null
+                changed = changed.withTrackPathsFollowing(flags)
+            }
+        }
         if (direct.node !== before.node) lockRefusal(before, direct, groupPath.indices.any { root.focused(groupPath.take(it))?.layer(groupPath[it])?.locked == true })?.let { return hint(it) }
         if (playing) {
             val recording = liveRecording ?: LiveRecording(before, step, settings.overwriteRecording, pivot, ::normalizedPoint)
-            val fresh = if (step == null) emptySet() else before.layers.associateBy { it.id }.let { was -> direct.layers.filter { was[it.id]?.node?.let { old -> old !== it.node && old != it.node } == true }.map { it.id }.toSet() }
-            if (recording.capture(before, changed, frame, fresh)) {
+            if (recording.capture(before, changed, frame)) {
                 liveRecording = recording
                 record(recording.render(changed, false))
                 if (step == null) endGesture()
@@ -477,6 +507,23 @@ class EditorState(
     }
 
     private var batchKey: Any? = null
+    private var staleKey: Any? = null
+
+    private fun Scene.withTrackPathsFollowing(flags: Int): Scene {
+        var next = this
+        if (flags and EDIT_FLAG_FACE != 0) next = next.withFacePathsFollowing()
+        if (flags and EDIT_FLAG_STAB != 0) next = next.withStabPathsFollowing()
+        return next
+    }
+
+    private fun followStalePaths() {
+        val key = staleKey ?: return
+        staleKey = null
+        if (history.lastEditKey != key) return
+        val now = scene
+        val followed = now.withTrackPathsFollowing(now.node.editFlags())
+        if (followed != now) history.edit(key, root.withFocused(groupPath, followed))
+    }
 
     suspend fun oneStep(block: suspend () -> Unit) {
         val key = Any()
@@ -497,6 +544,7 @@ class EditorState(
 
     fun endGesture() {
         finishRecording()
+        followStalePaths()
         val pending = drafted != null
         val ended = history.endGesture()
         if (pending || ended) {
@@ -622,7 +670,10 @@ class EditorState(
             keyTarget = null
         }
         val kept = if (groupPath.size < oldPath.size) frameAfterLeaving(oldRoot, oldPath, previous, now, frame) else keptFrame(previous, now, frame)
-        if (kept != frame) frame = kept
+        if (kept != frame) {
+            frameState = kept
+            atEnd = false
+        }
         if (!save) {
             if (drafted == null) Choreographer.getInstance().postFrameCallback(sendDraft)
             drafted = next
@@ -666,12 +717,15 @@ internal fun keptFrame(previous: Scene, next: Scene, frame: Int): Int =
     (if (next.fps != previous.fps) next.frameAt(previous.frameStart(frame)) else frame).coerceIn(0, maxOf(next.lastFrame, 0))
 
 internal class EditHistory(private val current: () -> Scene, private val show: (Scene, save: Boolean) -> Unit) {
-    private data class Entry(val scene: Scene, @StringRes val note: Int?)
+    private data class Entry(val scene: Scene, @StringRes val note: Int?) {
+        init { scene.node.dropSceneCache() }
+    }
     private val undoStack = ArrayDeque<Entry>()
     private val redoStack = ArrayDeque<Entry>()
     var lastActionNote: Int? = null
         private set
-    private var lastEditKey: Any? = null
+    var lastEditKey: Any? = null
+        private set
     private var redoBeforeGesture: List<Entry> = emptyList()
     private var droppedBeforeGesture: Entry? = null
 

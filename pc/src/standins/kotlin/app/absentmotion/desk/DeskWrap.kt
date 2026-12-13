@@ -7,6 +7,7 @@ import java.awt.Rectangle
 import java.awt.Toolkit
 import java.awt.event.InputEvent
 import java.awt.event.MouseEvent
+import java.awt.event.WindowEvent
 
 class EdgeWrap(private val screens: () -> List<Rectangle>, private val warp: (Int, Int) -> Boolean) {
     var on = true
@@ -44,6 +45,8 @@ class EdgeWrap(private val screens: () -> List<Rectangle>, private val warp: (In
     fun after(e: MouseEvent) {
         if (e.id == MouseEvent.MOUSE_RELEASED && e.modifiersEx and BUTTONS == 0) reset()
     }
+
+    fun cancel() = reset()
 
     private fun reset() {
         armed = false
@@ -103,6 +106,7 @@ object DeskWrap {
         if (GraphicsEnvironment.isHeadless() || !app.absentmotion.platform.PlatformFeatures.dragPastEdge) return
         Toolkit.getDefaultToolkit().systemEventQueue.push(object : EventQueue() {
             override fun dispatchEvent(event: AWTEvent) {
+                if (event is WindowEvent && (event.id == WindowEvent.WINDOW_LOST_FOCUS || event.id == WindowEvent.WINDOW_DEACTIVATED)) edges.cancel()
                 if (event is MouseEvent) edges.before(event)
                 super.dispatchEvent(event)
                 if (event is MouseEvent) edges.after(event)

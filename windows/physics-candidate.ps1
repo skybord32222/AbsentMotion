@@ -52,7 +52,7 @@ if (!$icu) {throw 'Pinned Skia build did not generate ICU data'}
 New-Item -ItemType Directory -Force out/win-x64 | Out-Null
 Copy-Item $icu.FullName out/win-x64/icudtl.dat
 Pop-Location
-if ((git -C third_party/FFamp rev-parse HEAD) -ne 'f243d13f3e100dee88b62ca9f99107a27719d93d') {throw 'Unexpected FFamp pin'}
+if ((git -C third_party/FFamp rev-parse HEAD) -ne 'd49c7e14347bd746aac4a5d96df143f3b72ef5ea') {throw 'Unexpected FFamp pin'}
 $env:FFAMP_DEPS = "$env:RUNNER_TEMP/ffamp-deps"
 $bash = "$env:ProgramFiles/Git/bin/bash.exe"
 & $bash -c 'set -eu; for t in tar curl sed sha256sum python clang-cl clang llvm-ar cmake ninja nasm cl; do command -v "$t" >/dev/null; done; python -m pip --version'

@@ -60,6 +60,7 @@ internal fun physicsColliderLabel(active:PhysicsBody?,frame:Int,geometryReady:Bo
 @Composable
 internal fun PhysicsWorkspace(state: EditorState, close: () -> Unit) {
     val openCopy = LocalOpenPhysicsCopy.current
+    val presets = remember(state.store) { app.absentmotion.library.PhysicsPresetStore(state.store.physicsPresetFile) }
     var toCopy by remember { mutableStateOf(true) }
     val scene = remember { state.scene }
     val saved = remember(scene) { scene.physicsRecord() }
@@ -582,7 +583,7 @@ internal fun PhysicsWorkspace(state: EditorState, close: () -> Unit) {
                 poseSheet = null
             }) { stringResource(R.string.apply) } }, dismissButton = { PhysicsAction(onClick = { poseSheet = null }) { stringResource(R.string.cancel) } })
     }
-    if(animationSheet) PhysicsAnimationSheet(setup,layers.associate { it.id to it.shownName() },animationFocus,frame,first..last,state.store.physicsPresets,::configure,variationOnly=randomize, openWorld = pane == PhysicsPane.World) { next ->
+    if(animationSheet) PhysicsAnimationSheet(setup,layers.associate { it.id to it.shownName() },animationFocus,frame,first..last,presets,::configure,variationOnly=randomize, openWorld = pane == PhysicsPane.World) { next ->
         animationSheet=false;frame=next
     }
 

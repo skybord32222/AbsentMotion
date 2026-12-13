@@ -91,12 +91,15 @@ class AudioEngine(context: Context) {
 
     fun release() {
         releasing = true
-        session?.halt()
+        val running = session
+        running?.halt()
         mix.master(0f, 0f)
         mix.restart()
         main.removeCallbacks(releaseIdle)
-        closeStreams()
-        closeOutput()
+        if (running == null || !running.isAlive) {
+            closeStreams()
+            closeOutput()
+        }
     }
 
     fun close() {
@@ -120,7 +123,7 @@ class AudioEngine(context: Context) {
         val rate = DeskOutput.nativeRate
         val clock = DeskClock(startMs, rate).apply { submittedFrames = 0 }
         private val rack = FxRack(rate)
-        private val limiter = SafeLimiter(rate)
+        private val limiter = FullScale
 
         init { priority = MAX_PRIORITY; isDaemon = true }
 
@@ -164,7 +167,7 @@ class AudioEngine(context: Context) {
                 }
             } catch (e: Exception) {
                 if (stopRequested) return
-                Log.w("AMAudio", "Audio stream failed", e)
+                Log.e("AMAudio", "Audio stream failed", e)
                 clock.failed = true
                 if (clock.wallStart == 0L) clock.wallStart = System.nanoTime()
                 output.close()

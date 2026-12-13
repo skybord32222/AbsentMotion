@@ -54,6 +54,43 @@ data class CaptionStyle(
     val outline: Boolean = true, val position: CaptionPosition = CaptionPosition.Bottom, val maxWords: Int = 4,
     val english: Boolean = false, val highPrecision: Boolean = false,
     val outlineColor: Int = StyleColors.Black, val outlineThickness: Int = 6,
+    val language: String = "auto",
+) {
+    val effectiveLanguage: String get() = if (language != "auto") language else if (english) "en" else "auto"
+}
+
+internal val CAPTION_LANGUAGES: List<Pair<String, String>> = listOf(
+    "auto" to "Auto",
+    "en" to "English",
+    "es" to "Español",
+    "fr" to "Français",
+    "de" to "Deutsch",
+    "it" to "Italiano",
+    "pt" to "Português",
+    "ru" to "Русский",
+    "ja" to "日本語",
+    "ko" to "한국어",
+    "zh" to "中文",
+    "ar" to "العربية",
+    "hi" to "हिन्दी",
+    "tr" to "Türkçe",
+    "pl" to "Polski",
+    "nl" to "Nederlands",
+    "sv" to "Svenska",
+    "uk" to "Українська",
+    "vi" to "Tiếng Việt",
+    "th" to "ไทย",
+    "id" to "Bahasa Indonesia",
+    "ms" to "Bahasa Melayu",
+    "tl" to "Tagalog",
+    "fa" to "فارسی",
+    "bn" to "বাংলা",
+    "ur" to "اردو",
+    "he" to "עברית",
+    "el" to "Ελληνικά",
+    "cs" to "Čeština",
+    "ro" to "Română",
+    "hu" to "Magyar",
 )
 
 private const val MAX_CAPTION_MS = 3000
@@ -239,7 +276,7 @@ internal suspend fun recogniseCaptions(
             fun step(local: Float, label: Int) = progress((k + local) / windows.size, AppText.get(label))
             val from = maxOf(startMs, keepFrom - CAPTION_OVERLAP_MS)
             val pcm = withContext(Dispatchers.IO) { speechPcm(mix, from, keepTo) { step(0.15f * it, R.string.ai_reading_audio) } }
-            words += Whisper.transcribe(CaptionModel.file(context, style.highPrecision), CaptionModel.heads(style.highPrecision), pcm, style.english) { step(0.15f + 0.85f * it / 100f, R.string.ai_recognising_speech) }
+            words += Whisper.transcribe(CaptionModel.file(context, style.highPrecision), CaptionModel.heads(style.highPrecision), pcm, style.effectiveLanguage) { step(0.15f + 0.85f * it / 100f, R.string.ai_recognising_speech) }
                 .filter { it.startMs + from >= keepFrom && it.startMs + from < keepTo }
                 .map { it.copy(startMs = it.startMs + from, endMs = min(it.endMs + from, endMs)) }
         }
@@ -511,13 +548,17 @@ internal object Whisper {
     private external fun nativeCancel(handle: Long)
     private external fun nativeClose(handle: Long)
     private external fun nativeRun(handle: Long, pcm: FloatArray, english: Boolean, listener: IntConsumer): ByteArray?
+    private external fun nativeRunLanguage(handle: Long, pcm: FloatArray, language: String, listener: IntConsumer): ByteArray?
 
-    suspend fun transcribe(model: File, heads: Int, pcm: FloatArray, english: Boolean, progress: (Int) -> Unit): List<Word> = withContext(Dispatchers.Default) {
+    suspend fun transcribe(model: File, heads: Int, pcm: FloatArray, english: Boolean, progress: (Int) -> Unit): List<Word> =
+        transcribe(model, heads, pcm, if (english) "en" else "auto", progress)
+
+    suspend fun transcribe(model: File, heads: Int, pcm: FloatArray, language: String, progress: (Int) -> Unit): List<Word> = withContext(Dispatchers.Default) {
         val handle = nativeOpen(model.path, heads)
         check(handle != 0L) { AppText.get(R.string.ai_caption_model_load_failed) }
         try {
             val stop = launch(start = CoroutineStart.UNDISPATCHED) { try { awaitCancellation() } finally { nativeCancel(handle) } }
-            val text = try { nativeRun(handle, pcm, english) { progress(it) } } finally { withContext(NonCancellable) { stop.cancelAndJoin() } }
+            val text = try { nativeRunLanguage(handle, pcm, language) { progress(it) } } finally { withContext(NonCancellable) { stop.cancelAndJoin() } }
             ensureActive()
             val raw = checkNotNull(text) { AppText.get(R.string.ai_speech_failed) }.toString(Charsets.UTF_8).lineSequence().mapNotNull { line ->
                 val parts = line.split('\t', limit = 4)
@@ -540,11 +581,13 @@ internal object CaptionModel {
     private const val PRECISE_NAME = "ggml-large-v3-turbo-q8_0.bin"
     private const val PRECISE_BYTES = 874_188_075L
     private const val PRECISE_SHA256 = "317eb69c11673c9de1e1f0d459b253999804ec71ac4c23c17ecf5fbe24e259a1"
+    private const val PRECISE_RAM = 5L shl 30
     private val OLD_NAMES = listOf("ggml-base-q5_1.bin", "ggml-base-q8_0.bin")
 
     fun name(highPrecision: Boolean) = if (highPrecision) PRECISE_NAME else NAME
     fun bytes(highPrecision: Boolean) = if (highPrecision) PRECISE_BYTES else BYTES
     fun heads(highPrecision: Boolean) = if (highPrecision) 2 else 1
+    fun preciseFits(context: Context) = aiRam(context).let { it <= 0L || it >= PRECISE_RAM }
     private fun hash(highPrecision: Boolean) = if (highPrecision) PRECISE_SHA256 else SHA256
 
     fun file(context: Context, highPrecision: Boolean = false) = File(context.filesDir, "models/${name(highPrecision)}")

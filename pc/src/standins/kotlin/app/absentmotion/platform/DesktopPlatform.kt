@@ -147,7 +147,7 @@ fun <I, O> rememberLauncherForActivityResult(contract: androidx.activity.result.
     androidx.activity.compose.rememberLauncherForActivityResult(contract, onResult)
 
 internal fun android.media.MediaFormat.intOr(key: String, default: Int): Int = if (containsKey(key)) getInteger(key) else default
-internal fun android.media.MediaFormat.numberOf(key: String): Number? = if (!containsKey(key)) null else runCatching<Number> { getInteger(key) }.getOrNull()
+internal fun android.media.MediaFormat.numberOf(key: String): Number? = getNumber(key)
 internal val android.media.MediaCodecInfo.hardware: Boolean get() = false
 internal val android.media.MediaCodecInfo.alias: Boolean get() = false
 internal val android.content.pm.PackageInfo.versionCodeLong: Long get() = versionCode.toLong()
@@ -167,7 +167,7 @@ fun rememberVideosPicker(onResult: (List<Uri>) -> Unit): MediaPicker {
 @Composable
 fun rememberMediaPicker(videoOnly: Boolean = false, imageOnly: Boolean = false, onResult: (Uri?) -> Unit): MediaPicker {
     val latest by rememberUpdatedState(onResult)
-    return remember { MediaPicker { latest(DeskFiles.chooseOne(media = true, videoOnly = videoOnly, imageOnly = imageOnly)) } }
+    return remember(videoOnly, imageOnly) { MediaPicker { latest(DeskFiles.chooseOne(media = true, videoOnly = videoOnly, imageOnly = imageOnly)) } }
 }
 
 class DocumentPicker(private val launchBlock: () -> Unit) { fun launch() = launchBlock() }
@@ -255,19 +255,28 @@ fun exportEngine(engine: app.absentmotion.engine.EngineThread): app.absentmotion
 
 fun exportDone(result: app.absentmotion.export.ExportResult) = app.absentmotion.export.DeskExports.saved(result)
 
+fun exportGpuPaused(): Boolean = false
+
 const val platformSdk: Int = Int.MAX_VALUE
 
 object PlatformFeatures {
+    const val proxies = true
     const val desktop = true
+    const val desktopAi = true
     const val ai = true
     val aiFaces = app.absentmotion.desk.DeskOs.mac
-    val dragPastEdge = app.absentmotion.desk.DeskOs.mac || app.absentmotion.desk.DeskOs.windows
+    val dragPastEdge = app.absentmotion.desk.DeskOs.mac || app.absentmotion.desk.DeskOs.windows || app.absentmotion.desk.DeskOs.x11
+    const val timelineSideButtons = true
     const val camera = true
     const val tools = true
+    const val physics = true
     const val userFiles = true
     const val linkFolders = true
+    const val deviceSend = true
     val ffamp: Boolean by lazy { runCatching { app.absentmotion.media.FfampNative.divxDecoder() }.isSuccess }
     val opticalFlow: Boolean by lazy { app.absentmotion.media.FfampEngine.opticalFlow() }
+    const val exportFolders = true
+    const val graphicsChoice = false
 }
 
 fun textFieldFocused(): Boolean = app.absentmotion.desk.DeskTyping.active > 0
@@ -445,6 +454,8 @@ internal suspend fun desktopRewriteVideo(context: android.content.Context, job: 
 
 internal suspend fun desktopClipSmooth(context: android.content.Context, engine: app.absentmotion.engine.EngineThread, layer: app.absentmotion.model.Layer, media: app.absentmotion.model.MediaDeclaration, fps: Int, smoothing: app.absentmotion.export.Smoothing, progress: app.absentmotion.ai.AiProgress): app.absentmotion.ai.AiMedia = app.absentmotion.ai.desktopClipSmooth(context, layer, media, fps, smoothing, engine, progress)
 
+internal suspend fun desktopSlowmo(context: android.content.Context, engine: app.absentmotion.engine.EngineThread?, uri: String, media: app.absentmotion.model.MediaDeclaration, fromMs: Int, spanMs: Int, options: app.absentmotion.ai.SlowmoOptions, upright: Boolean, progress: app.absentmotion.ai.AiProgress): app.absentmotion.ai.AiMedia = app.absentmotion.ai.desktopSlowmo(context, uri, media, fromMs, spanMs, options, upright, engine, progress)
+
 internal fun desktopFaces(argb: IntArray, width: Int, height: Int, turn: Int): List<app.absentmotion.ai.FaceBox> = app.absentmotion.ai.desktopFaces(argb, width, height, turn)
 
 internal fun systemSubjects(argb: IntArray, width: Int, height: Int, orientation: Int): ByteArray? = app.absentmotion.ai.macSubjects(argb, width, height, orientation)
@@ -535,3 +546,60 @@ internal suspend fun copyPictureToClipboard(context: Context, picture: java.io.F
     }
     runCatching { java.awt.Toolkit.getDefaultToolkit().systemClipboard.setContents(transfer, null) }.isSuccess
 }
+
+fun takeQrPhoto(onPhoto: (android.net.Uri) -> Unit): Boolean = false
+
+fun clipboardPicture(context: android.content.Context): android.net.Uri? = runCatching {
+    val board = java.awt.Toolkit.getDefaultToolkit().systemClipboard
+    if (board.isDataFlavorAvailable(java.awt.datatransfer.DataFlavor.javaFileListFlavor)) {
+        val files = board.getData(java.awt.datatransfer.DataFlavor.javaFileListFlavor) as List<*>
+        val picture = files.filterIsInstance<java.io.File>().firstOrNull { it.extension.lowercase() in setOf("png", "jpg", "jpeg", "webp", "gif", "bmp", "heic") }
+        if (picture != null) return android.net.Uri.fromFile(picture)
+    }
+    if (!board.isDataFlavorAvailable(java.awt.datatransfer.DataFlavor.imageFlavor)) return null
+    val image = board.getData(java.awt.datatransfer.DataFlavor.imageFlavor) as java.awt.Image
+    val w = image.getWidth(null)
+    val h = image.getHeight(null)
+    if (w <= 0 || h <= 0) return null
+    val copy = java.awt.image.BufferedImage(w, h, java.awt.image.BufferedImage.TYPE_INT_ARGB)
+    copy.createGraphics().apply { drawImage(image, 0, 0, null); dispose() }
+    val out = java.io.File(context.cacheDir, "clipboard-picture.png")
+    javax.imageio.ImageIO.write(copy, "png", out)
+    android.net.Uri.fromFile(out)
+}.getOrNull()
+
+internal fun encodeFrames(context: android.content.Context, out: java.io.File, width: Int, height: Int, fps: Float, count: Int, stopped: () -> Boolean, frame: (Int) -> IntArray): Boolean {
+    val w = maxOf(2, width and 1.inv())
+    val h = maxOf(2, height and 1.inv())
+    val settings = app.absentmotion.export.ExportSettings(minOf(w, h), kotlin.math.round(fps).toInt().coerceIn(1, 120), app.absentmotion.export.Codec.H264)
+    val encoder = app.absentmotion.export.DeskEncoders.video(app.absentmotion.export.Codec.H264).firstOrNull { app.absentmotion.export.DeskEncoders.works(it, settings, w, h) } ?: return false
+    val log = java.io.File.createTempFile("encode", ".log")
+    val sink = try {
+        app.absentmotion.media.MediaEngine.current.videoExport(encoder, settings, w, h, null, out, log)
+    } catch (t: Throwable) {
+        log.delete()
+        throw t
+    }
+    try {
+        val bytes = ByteArray(w * h * 4)
+        for (i in 0 until count) {
+            if (stopped()) return false
+            val argb = frame(i)
+            for (y in 0 until h) for (x in 0 until w) {
+                val c = argb[y * width + x]
+                val at = (y * w + x) * 4
+                bytes[at] = (c shr 16).toByte()
+                bytes[at + 1] = (c shr 8).toByte()
+                bytes[at + 2] = c.toByte()
+                bytes[at + 3] = (c ushr 24).toByte()
+            }
+            sink.output.write(bytes)
+        }
+        return sink.finish()
+    } finally {
+        sink.close()
+        log.delete()
+    }
+}
+
+fun <T> withAutoReleasePool(block: () -> T): T = block()

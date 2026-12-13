@@ -53,6 +53,17 @@ class PhysicsCanvasTest {
         assertEquals(R.string.shape_name_circle,status(b.copy(shape=PhysicsShape.Circle,mesh=null)))
     }
 
+    @Test fun physicsAndFrameGrabAreProjectOnlyAndKeepCustomToolOrder() {
+        val defaults = app.absentmotion.ui.home.DefaultProjectToolOrder
+        assertEquals("physics", defaults.first())
+        assertEquals("framegrab", defaults[defaults.indexOf("slowmo") + 1])
+        val saved = listOf("trim", "physics", "framegrab", "physics")
+        assertEquals(listOf("trim", "physics", "framegrab"), app.absentmotion.ui.home.toolOrder(saved, project = true).take(3))
+        assertEquals(1, app.absentmotion.ui.home.toolOrder(saved, project = true).count { it == "physics" })
+        assertTrue(app.absentmotion.ui.home.toolOrder(saved).none { it == "physics" || it == "framegrab" })
+        assertEquals(setOf("physics", "framegrab"), app.absentmotion.ui.home.toolSet(listOf("physics", "framegrab")))
+    }
+
     @Test fun projectToolsListAndPhoneGridOpenAnEmptyCompositionWithoutSelectingALayer() = runComposeUiTest {
         val dir=java.nio.file.Files.createTempDirectory("physics-project-tools").toFile()
         val prior=System.getProperty("am.data")
