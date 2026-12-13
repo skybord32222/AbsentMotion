@@ -1,6 +1,7 @@
 name: Physics Windows candidate
 on:
   workflow_dispatch:
+  workflow_call:
   push:
     tags: ['physics-candidate-*']
 permissions:
@@ -20,8 +21,7 @@ jobs:
       - name: Build and smoke-test isolated portable candidate
         shell: pwsh
         run: ./windows/physics-candidate.ps1
-      - if: github.event_name == 'push'
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: physics-windows-x64-unsigned
           path: physics-windows-x64.zip
