@@ -3372,4 +3372,14 @@
     <string name="physics_scope_layer">এখানকার পরিবর্তন শুধু এই লেয়ারে প্রযোজ্য।</string>
     <string name="physics_scope_off">এই লেয়ার সম্পাদনা করতে পদার্থবিদ্যা চালু করুন।</string>
     <string name="physics_scope_world">এই সেটিংস পুরো দৃশ্যে প্রযোজ্য। আলাদাভাবে সম্পাদনা করতে একটি বস্তু বেছে নিন।</string>
+    <string name="physics_batch_title">একসঙ্গে সম্পাদনা</string>
+    <string name="physics_scope_batch">একটি স্তর সম্পাদনা করতে সেটি বেছে নিন। একসঙ্গে সম্পাদনা করতে পদার্থবিদ্যা চালু থাকা একাধিক বস্তু বেছে নিন।</string>
+    <string name="physics_bake_help">সিমুলেশন প্রয়োগ করলে বেছে নেওয়া পরিসরে অবস্থান ও ঘূর্ণনের সম্পাদনাযোগ্য কিফ্রেম যোগ হয়।</string>
+    <string name="physics_initial_value">প্রাথমিক</string>
+    <string name="physics_current_value">বর্তমান</string>
+    <string name="physics_min">সর্বনিম্ন</string>
+    <string name="physics_max">সর্বোচ্চ</string>
+    <string name="physics_ping_pong">দিক পাল্টান</string>
+    <string name="physics_expand_panel">প্যানেল বড় করুন</string>
+    <string name="physics_collapse_panel">প্যানেল ছোট করুন</string>
 </resources>

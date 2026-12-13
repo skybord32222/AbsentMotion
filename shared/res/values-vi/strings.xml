@@ -3329,4 +3329,14 @@
     <string name="physics_scope_layer">Thay đổi ở đây chỉ áp dụng cho lớp này.</string>
     <string name="physics_scope_off">Bật vật lý để chỉnh sửa lớp này.</string>
     <string name="physics_scope_world">Các cài đặt này áp dụng cho toàn cảnh. Chọn một vật thể để chỉnh sửa riêng.</string>
+    <string name="physics_batch_title">Chỉnh sửa hàng loạt</string>
+    <string name="physics_scope_batch">Chọn một lớp để chỉnh sửa hoặc chọn nhiều vật thể đã bật vật lý để chỉnh sửa cùng lúc.</string>
+    <string name="physics_bake_help">Khi áp dụng mô phỏng, các khung hình chính về vị trí và góc xoay có thể chỉnh sửa sẽ được thêm vào khoảng đã chọn.</string>
+    <string name="physics_initial_value">Ban đầu</string>
+    <string name="physics_current_value">Hiện tại</string>
+    <string name="physics_min">Tối thiểu</string>
+    <string name="physics_max">Tối đa</string>
+    <string name="physics_ping_pong">Đổi chiều luân phiên</string>
+    <string name="physics_expand_panel">Mở rộng bảng</string>
+    <string name="physics_collapse_panel">Thu gọn bảng</string>
 </resources>

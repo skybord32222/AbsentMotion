@@ -3544,4 +3544,14 @@
     <string name="physics_scope_layer">تؤثر التغييرات هنا في هذه الطبقة فقط.</string>
     <string name="physics_scope_off">فعّل الفيزياء لتعديل هذه الطبقة.</string>
     <string name="physics_scope_world">تؤثر هذه الإعدادات في المشهد بأكمله. اختر جسمًا لتعديله بشكل منفصل.</string>
+    <string name="physics_batch_title">تعديل جماعي</string>
+    <string name="physics_scope_batch">اختر طبقة لتعديلها، أو اختر عدة أجسام مفعّلة الفيزياء لتعديلها معًا.</string>
+    <string name="physics_bake_help">عند تطبيق المحاكاة، تُضاف إطارات مفتاحية قابلة للتعديل للموضع والدوران ضمن النطاق المحدد.</string>
+    <string name="physics_initial_value">الأصلية</string>
+    <string name="physics_current_value">الحالية</string>
+    <string name="physics_min">الأدنى</string>
+    <string name="physics_max">الأقصى</string>
+    <string name="physics_ping_pong">تبديل الاتجاه</string>
+    <string name="physics_expand_panel">توسيع اللوحة</string>
+    <string name="physics_collapse_panel">طي اللوحة</string>
 </resources>

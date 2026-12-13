@@ -3372,4 +3372,14 @@
     <string name="physics_scope_layer">Wijzigingen gelden alleen voor deze laag.</string>
     <string name="physics_scope_off">Schakel fysica in om deze laag te bewerken.</string>
     <string name="physics_scope_world">Deze instellingen gelden voor de hele scène. Selecteer een object om het apart te bewerken.</string>
+    <string name="physics_batch_title">Groepsbewerking</string>
+    <string name="physics_scope_batch">Selecteer een laag om te bewerken of kies meerdere objecten met ingeschakelde fysica om ze samen te bewerken.</string>
+    <string name="physics_bake_help">Als je de simulatie toepast, worden er in het gekozen bereik bewerkbare keyframes voor positie en rotatie toegevoegd.</string>
+    <string name="physics_initial_value">Beginwaarde</string>
+    <string name="physics_current_value">Huidige waarde</string>
+    <string name="physics_min">Min.</string>
+    <string name="physics_max">Max.</string>
+    <string name="physics_ping_pong">Richting afwisselen</string>
+    <string name="physics_expand_panel">Paneel vergroten</string>
+    <string name="physics_collapse_panel">Paneel verkleinen</string>
 </resources>

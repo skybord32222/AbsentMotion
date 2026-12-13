@@ -133,11 +133,15 @@ class PhysicsCanvasTest {
         onNodeWithTag("physics-tool-Gravity").assertIsSelected()
     }
 
-    @Test fun phoneProjectToolEditsOneBodyAndReturnsToWorldSettings() = checkInspector(true)
+    @Test fun phoneToolKeepsLayerBatchAndWorldPropertiesDistinct() = checkInspector(true)
 
-    @Test fun desktopProjectToolEditsOneBodyAndReturnsToWorldSettings() = checkInspector(false)
+    @Test fun desktopToolKeepsLayerBatchAndWorldPropertiesDistinct() = checkInspector(false)
 
-    private fun checkInspector(phone: Boolean) = runSkikoComposeUiTest(size = if (phone) Size(310f, 620f) else Size(1140f, 720f)) {
+    @Test fun narrowDesktopKeepsDesktopControlsWithoutMobileExpansion() = checkInspector(false, Size(368f, 768f))
+
+    @Test fun phoneAt368FitsEveryToolAndSeparatesArtworkFromNames() = checkInspector(true, Size(368f, 768f))
+
+    private fun checkInspector(phone: Boolean, size: Size = if (phone) Size(310f, 620f) else Size(1140f, 720f)) = runSkikoComposeUiTest(size = size) {
         val dir = java.nio.file.Files.createTempDirectory("physics-inspector").toFile()
         val prior = System.getProperty("am.data")
         System.setProperty("am.data", dir.absolutePath)
@@ -152,8 +156,10 @@ class PhysicsCanvasTest {
             val state = app.absentmotion.editor.EditorState(id, scene, store, engine, app.absentmotion.library.AppSettings(android.content.Context()), saver)
             setContent {
                 Column { if (phone) ProjectToolsGrid(state, Modifier.fillMaxSize()) else DeskProjectTools(state, null) }
-                PhysicsToolHost(state)
+                if (phone) CompositionLocalProvider(LocalPhysicsCompact provides true) { PhysicsToolHost(state) }
+                else PhysicsToolHost(state)
             }
+            val stacked = size.width < 920f
             val entry = if (phone) "project-grid-tool-physics" else "project-tool-physics"
             if (phone) onNodeWithTag(entry).performClick()
             else onNode(hasClickAction() and hasAnyAncestor(hasTestTag(entry))).performClick()
@@ -166,20 +172,80 @@ class PhysicsCanvasTest {
                 if (!tag.startsWith("physics-tab-") && tag != "physics-dialog-done") node.performScrollTo()
                 node.performClick()
             }
-            if (phone) click("physics-tab-Properties")
-            onNodeWithTag("physics-scope-world").assertExists()
-            if (phone) click("physics-tab-Bodies")
+            val expand = onNodeWithTag("physics-panel-toggle")
+            if (phone) {
+                val tabs = onNodeWithTag("physics-tab-World").fetchSemanticsNode().boundsInRoot
+                val toggle = expand.assertIsDisplayed().fetchSemanticsNode().boundsInRoot
+                assertTrue(toggle.left >= tabs.right && toggle.width >= 48f && toggle.height >= 48f)
+                expand.assert(SemanticsMatcher.keyIsDefined(SemanticsProperties.ContentDescription))
+            } else expand.assertDoesNotExist()
+            if (stacked) click("physics-tab-Properties")
+            onNodeWithTag("physics-scope-batch").assertIsDisplayed()
+            onNodeWithTag("physics-scope-world").assertDoesNotExist()
+            onNodeWithTag("physics-wall-Bottom").assertDoesNotExist()
+            onNodeWithTag("physics-randomize").assertIsNotEnabled()
+            if (stacked) click("physics-tab-Bodies")
             waitUntil(timeoutMillis = 5000) { onAllNodesWithTag("physics-enable-1").fetchSemanticsNodes().isNotEmpty() }
-            click("physics-enable-1")
-            if (phone) click("physics-tab-Properties")
+            if (phone) {
+                val thumb = onNodeWithTag("physics-layer-icon-1", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+                val title = onNodeWithTag("physics-layer-title-1", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+                assertTrue(title.left - thumb.right >= 8f)
+                val tab = onNodeWithTag("physics-tab-Bodies").fetchSemanticsNode().boundsInRoot
+                assertEquals(48f, tab.height)
+                if (size.width == 368f) {
+                    val last = onNodeWithTag("physics-tool-Anchor").fetchSemanticsNode().boundsInRoot
+                    assertEquals(48f, last.width)
+                    assertEquals(tool.top, last.top)
+                    val fit = onNodeWithTag("physics-fit").fetchSemanticsNode().boundsInRoot
+                    assertTrue(fit.width >= 48f && fit.top >= last.bottom)
+                }
+            }
+            fun modeInk(): Int {
+                val chip = onNodeWithTag("physics-enable-1").captureToImage().toAwtImage()
+                return chip.getRGB(7, chip.height / 2)
+            }
+            val off = modeInk()
+            val mode = onNodeWithTag("physics-enable-1")
+            fun cycle() = mode.performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
+            cycle()
+            val dynamic = modeInk()
+            cycle()
+            val fixed = modeInk()
+            cycle()
+            val dead = modeInk()
+            assertEquals(4, setOf(off, dynamic, fixed, dead).size)
+            cycle()
+            assertEquals(off, modeInk())
+            cycle()
+            assertEquals(dynamic, modeInk())
+            if (stacked) click("physics-tab-Properties")
             onNodeWithTag("physics-thumbnail-1").assertExists()
+            onNodeWithTag("physics-scope-batch").assertDoesNotExist()
+            onNodeWithTag("physics-scope-world").assertDoesNotExist()
             onNodeWithTag("physics-basic").assertIsSelected()
             click("physics-behavior-Driven")
             onNodeWithTag("physics-behavior-Driven").assertIsSelected()
                 .assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.RadioButton))
             click("physics-advanced")
             click("physics-group-2")
+            if (phone) {
+                val label = expand.fetchSemanticsNode().config[SemanticsProperties.ContentDescription]
+                expand.performTouchInput { click() }
+                onNodeWithTag("physics-stage").assertDoesNotExist()
+                assertNotEquals(label, expand.fetchSemanticsNode().config[SemanticsProperties.ContentDescription])
+                onNodeWithTag("physics-tab-Properties").assertIsSelected()
+                onNodeWithTag("physics-thumbnail-1").assertExists()
+                onNodeWithTag("physics-advanced").assertIsSelected()
+                onNodeWithTag("physics-apply").assertIsDisplayed()
+                onNodeWithTag("physics-cancel").assertIsDisplayed()
+            }
             click("physics-mask-1")
+            if (phone) {
+                expand.performTouchInput { click() }
+                assertEquals(stage, onNodeWithTag("physics-stage").fetchSemanticsNode().boundsInRoot)
+                onNodeWithTag("physics-advanced").assertIsSelected()
+                onNodeWithTag("physics-thumbnail-1").assertExists()
+            }
             onNodeWithTag("physics-mask-1").assertIsOff()
             onNodeWithTag("physics-mask-2").assertIsOn()
             onNodeWithTag("physics-group-2").assertIsSelected()
@@ -188,9 +254,9 @@ class PhysicsCanvasTest {
             onNodeWithTag("physics-group-2").assertIsSelected()
             click("physics-basic")
             onNodeWithTag("physics-behavior-Driven").assertIsSelected()
-            if (phone) click("physics-tab-Bodies")
+            if (stacked) click("physics-tab-Bodies")
             click("physics-enable-2")
-            if (phone) click("physics-tab-Properties")
+            if (stacked) click("physics-tab-Properties")
             onNodeWithTag("physics-thumbnail-2").assertExists()
             onNodeWithTag("physics-thumbnail-1").assertDoesNotExist()
             onNodeWithTag("physics-behavior-Dynamic").assertIsSelected()
@@ -198,14 +264,51 @@ class PhysicsCanvasTest {
             onNodeWithTag("physics-group-0").assertIsSelected()
             onNodeWithTag("physics-mask-1").assertIsOn()
             onNodeWithTag("physics-stage").performTouchInput { click(Offset(4f, 4f)) }
-            onNodeWithTag("physics-scope-world").assertExists()
+            onNodeWithTag("physics-scope-batch").assertIsDisplayed()
             onNodeWithTag("physics-thumbnail-2").assertDoesNotExist()
+            onNodeWithTag("physics-keys").assertIsDisplayed()
+            onNodeWithTag("physics-randomize").assertIsEnabled()
+            click("physics-keys")
+            onNodeWithTag("physics-keys-bodies").assertIsSelected()
+            onNodeWithTag("physics-target-1").assertIsOff()
+            onNodeWithTag("physics-target-2").assertIsOff()
+            click("physics-dialog-done")
+            click("physics-randomize")
+            onNodeWithTag("physics-random-low").assertExists()
+            click("physics-dialog-done")
+            click("physics-tab-World")
+            onNodeWithTag("physics-scope-world").assertIsDisplayed()
+            onNodeWithTag("physics-scope-batch").assertDoesNotExist()
             click("physics-wall-Bottom")
+            onNodeWithTag("physics-wall-Bottom").assertIsOn()
+            if (phone) {
+                val edges = Boundary.entries.map { edge ->
+                    val control = onNodeWithTag("physics-wall-$edge")
+                    control.assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Checkbox))
+                    control.assert(SemanticsMatcher.keyIsDefined(SemanticsProperties.ContentDescription))
+                    control.fetchSemanticsNode().boundsInRoot
+                }
+                assertEquals(1, edges.map { it.top }.distinct().size)
+                assertEquals(4, edges.map { it.left }.distinct().size)
+                assertTrue(edges.all { it.width >= 48f && it.height >= 48f })
+                for (side in listOf(Boundary.Left, Boundary.Right, Boundary.Top)) {
+                    onNodeWithTag("physics-wall-$side").assertIsOff().performTouchInput { click() }.assertIsOn()
+                    onNodeWithTag("physics-wall-Bottom").assertIsOn()
+                    onNodeWithTag("physics-wall-$side").performTouchInput { click() }.assertIsOff()
+                }
+            } else {
+                val bottom = onNodeWithTag("physics-wall-Bottom").fetchSemanticsNode().boundsInRoot
+                val top = onNodeWithTag("physics-wall-Top").fetchSemanticsNode().boundsInRoot
+                assertTrue(bottom.top > top.top)
+            }
+            click("physics-tab-Properties")
+            onNodeWithTag("physics-scope-batch").assertIsDisplayed()
             click("physics-tab-World")
             onNodeWithTag("physics-wall-Bottom").assertIsOn()
             click("physics-keys")
+            onNodeWithTag("physics-keys-world").assertIsSelected()
             val bounds = onNodeWithTag("physics-dialog").fetchSemanticsNode().boundsInRoot
-            assertTrue(bounds.width <= 560f && bounds.height <= 620f && bounds.width < if (phone) 310f else 1140f)
+            assertTrue(bounds.width <= 560f && bounds.height <= 620f && bounds.width < size.width)
             click("physics-dialog-done")
             onNodeWithTag("physics-dialog").assertDoesNotExist()
             runOnIdle { assertFalse(state.canUndo); assertEquals(scene.node, state.project.node) }
@@ -214,6 +317,49 @@ class PhysicsCanvasTest {
             if (prior == null) System.clearProperty("am.data") else System.setProperty("am.data", prior)
             dir.deleteRecursively()
         }
+    }
+
+    @Test fun modeButtonsKeepDistinctFillsAndReadableLabelsAcrossAllThemes() {
+        val labels = listOf(R.string.audio_choice_off, R.string.physics_dynamic, R.string.physics_static,
+            R.string.physics_dead, R.string.physics_kinematic, R.string.physics_triggered, R.string.physics_dormant, R.string.physics_driven)
+        for ((name, palette) in app.absentmotion.ui.theme.Palette.BuiltIn) {
+            val colours = labels.map { physicsModeFill(it, palette) }
+            assertEquals(name, labels.size, colours.distinct().size)
+            val (grey, orange, blue) = colours
+            assertTrue(name, grey.red == grey.green && grey.green == grey.blue)
+            assertTrue(name, orange.red > orange.green && orange.green > orange.blue)
+            assertTrue(name, blue.blue > blue.green && blue.green > blue.red)
+            for (fill in colours) assertTrue(name, app.absentmotion.ui.theme.Accents.contrast(physicsModeInk(fill), fill) >= 4.5f)
+        }
+    }
+
+    @Test fun compactWallIconsUseThemeInkAndMarkEachEnabledEdge() = runComposeUiTest {
+        val old = app.absentmotion.ui.theme.Am.palette
+        var walls by mutableStateOf(emptySet<Boundary>())
+        try {
+            setContent {
+                CompositionLocalProvider(LocalPhysicsCompact provides true) {
+                    PhysicsSurface(Modifier.width(288.dp)) { PhysicsWalls(walls, true) { walls = it } }
+                }
+            }
+            for ((name, palette) in app.absentmotion.ui.theme.Palette.BuiltIn) {
+                runOnIdle { app.absentmotion.ui.theme.Am.palette = palette }
+                for (side in Boundary.entries) {
+                    val node = onNodeWithTag("physics-wall-$side")
+                    fun ink(colour: Color): Int {
+                        val pixels = node.captureToImage().toAwtImage()
+                        return (0 until pixels.width).sumOf { x -> (0 until pixels.height).count { y -> Color(pixels.getRGB(x, y)) == colour } }
+                    }
+                    node.assertIsOff()
+                    val resting = ink(palette.OnDark)
+                    assertTrue("$name: $side off", resting > 0)
+                    node.performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick).assertIsOn()
+                    assertTrue("$name: $side on", ink(palette.AccentLit) > 0)
+                    node.performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick).assertIsOff()
+                    assertEquals(resting, ink(palette.OnDark))
+                }
+            }
+        } finally { app.absentmotion.ui.theme.Am.palette = old }
     }
 
     @Test fun secondaryDialogCanScrollToTheFooterWithKeyboardSizedSpace() = runSkikoComposeUiTest(size = Size(300f, 180f)) {
@@ -269,6 +415,44 @@ class PhysicsCanvasTest {
         onNodeWithTag("physics-tab-Properties").assertIsSelected()
         onNodeWithTag("physics-tab-World").performClick();onNodeWithTag("world-inspector").assertExists()
         onNodeWithTag("sticky-actions").assertExists()
+    }
+
+    @Test fun expandedPanelRetainsItsContentAcrossPhoneRotationAndRestoresTheSplit() = runSkikoComposeUiTest(size = Size(740f, 740f)) {
+        var rotated by mutableStateOf(false)
+        var pane by mutableStateOf(PhysicsPane.Properties)
+        var mounted = 0
+        setContent {
+            CompositionLocalProvider(LocalPhysicsCompact provides true) {
+                val size = if (rotated) Modifier.size(740.dp, 255.dp) else Modifier.size(340.dp, 680.dp)
+                PhysicsPanes(size, pane, { pane = it }, { Box(it.testTag("preview")) }, { Box(it.testTag("list")) },
+                    { m, world ->
+                        remember { ++mounted }
+                        Box(m.testTag(if (world) "world" else "props"))
+                    }, actions = { Box(Modifier.height(48.dp).fillMaxWidth().testTag("actions")) })
+            }
+        }
+        val toggle = onNodeWithTag("physics-panel-toggle")
+        val props = onNodeWithTag("props")
+        val initial = props.fetchSemanticsNode().boundsInRoot
+        toggle.performClick()
+        assertTrue(props.fetchSemanticsNode().boundsInRoot.height > initial.height)
+        runOnIdle { rotated = true }
+        onNodeWithTag("preview").assertDoesNotExist()
+        onNodeWithTag("actions").assertIsDisplayed()
+        assertTrue(props.fetchSemanticsNode().boundsInRoot.width > 700f)
+        toggle.performClick()
+        onNodeWithTag("preview").assertIsDisplayed()
+        assertTrue(props.fetchSemanticsNode().boundsInRoot.width < 400f)
+        runOnIdle { rotated = false }
+        assertEquals(initial, props.fetchSemanticsNode().boundsInRoot)
+        runOnIdle { assertEquals(1, mounted) }
+        toggle.performClick()
+        onNodeWithTag("physics-tab-World").performClick()
+        onNodeWithTag("world").assertIsDisplayed()
+        onNodeWithTag("physics-tab-Bodies").performClick()
+        onNodeWithTag("list").assertIsDisplayed()
+        toggle.performClick()
+        onNodeWithTag("physics-tab-Bodies").assertIsSelected()
     }
 
     @Test fun compactTabsKeepPreviewSizeAndDoNotRemountSessionState() = runComposeUiTest {

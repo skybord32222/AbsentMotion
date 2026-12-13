@@ -3372,4 +3372,14 @@
     <string name="physics_scope_layer">Änderungen betreffen nur diese Ebene.</string>
     <string name="physics_scope_off">Aktiviere die Physik für diese Ebene, um sie zu bearbeiten.</string>
     <string name="physics_scope_world">Diese Einstellungen gelten für die ganze Szene. Wähle einen Körper aus, um ihn einzeln zu bearbeiten.</string>
+    <string name="physics_batch_title">Stapelbearbeitung</string>
+    <string name="physics_scope_batch">Wähle eine Ebene aus oder bearbeite mehrere Körper mit aktivierter Physik zusammen.</string>
+    <string name="physics_bake_help">Beim Anwenden der Simulation entstehen im gewählten Bereich bearbeitbare Keyframes für Position und Drehung.</string>
+    <string name="physics_initial_value">Anfangswert</string>
+    <string name="physics_current_value">Aktuell</string>
+    <string name="physics_min">Min.</string>
+    <string name="physics_max">Max.</string>
+    <string name="physics_ping_pong">Richtung wechseln</string>
+    <string name="physics_expand_panel">Bereich vergrößern</string>
+    <string name="physics_collapse_panel">Bereich verkleinern</string>
 </resources>

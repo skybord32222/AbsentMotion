@@ -3415,4 +3415,14 @@
     <string name="physics_scope_layer">Le modifiche riguardano solo questo livello.</string>
     <string name="physics_scope_off">Attiva la fisica per modificare questo livello.</string>
     <string name="physics_scope_world">Queste impostazioni riguardano tutta la scena. Seleziona un corpo per modificarlo separatamente.</string>
+    <string name="physics_batch_title">Modifica in gruppo</string>
+    <string name="physics_scope_batch">Seleziona un livello da modificare oppure più corpi con la fisica attiva per modificarli insieme.</string>
+    <string name="physics_bake_help">Applicando la simulazione si aggiungono fotogrammi chiave modificabili di posizione e rotazione nell’intervallo scelto.</string>
+    <string name="physics_initial_value">Iniziale</string>
+    <string name="physics_current_value">Attuale</string>
+    <string name="physics_min">Min</string>
+    <string name="physics_max">Max</string>
+    <string name="physics_ping_pong">Alterna direzione</string>
+    <string name="physics_expand_panel">Espandi pannello</string>
+    <string name="physics_collapse_panel">Riduci pannello</string>
 </resources>

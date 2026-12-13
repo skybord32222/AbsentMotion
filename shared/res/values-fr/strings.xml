@@ -3415,4 +3415,14 @@
     <string name="physics_scope_layer">Les modifications concernent uniquement ce calque.</string>
     <string name="physics_scope_off">Activez la physique pour modifier ce calque.</string>
     <string name="physics_scope_world">Ces réglages concernent toute la scène. Sélectionnez un corps pour le modifier séparément.</string>
+    <string name="physics_batch_title">Modification par lot</string>
+    <string name="physics_scope_batch">Sélectionnez un calque pour le modifier, ou plusieurs corps dont la physique est activée pour les modifier ensemble.</string>
+    <string name="physics_bake_help">Appliquer la simulation ajoute des images clés de position et de rotation modifiables dans la plage choisie.</string>
+    <string name="physics_initial_value">Initiale</string>
+    <string name="physics_current_value">Actuelle</string>
+    <string name="physics_min">Min.</string>
+    <string name="physics_max">Max.</string>
+    <string name="physics_ping_pong">Alterner le sens</string>
+    <string name="physics_expand_panel">Agrandir le panneau</string>
+    <string name="physics_collapse_panel">Réduire le panneau</string>
 </resources>

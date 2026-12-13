@@ -3458,4 +3458,14 @@
     <string name="physics_scope_layer">Зміни стосуються лише цього шару.</string>
     <string name="physics_scope_off">Увімкніть фізику, щоб змінити цей шар.</string>
     <string name="physics_scope_world">Ці налаштування діють на всю сцену. Виберіть тіло, щоб змінити його окремо.</string>
+    <string name="physics_batch_title">Групове редагування</string>
+    <string name="physics_scope_batch">Виберіть шар для редагування або кілька тіл з увімкненою фізикою, щоб змінити їх разом.</string>
+    <string name="physics_bake_help">Коли ви застосуєте симуляцію, у вибраному діапазоні з’являться редаговані ключові кадри положення й обертання.</string>
+    <string name="physics_initial_value">Початкове</string>
+    <string name="physics_current_value">Поточне</string>
+    <string name="physics_min">Мін.</string>
+    <string name="physics_max">Макс.</string>
+    <string name="physics_ping_pong">Чергувати напрямок</string>
+    <string name="physics_expand_panel">Розгорнути панель</string>
+    <string name="physics_collapse_panel">Згорнути панель</string>
 </resources>

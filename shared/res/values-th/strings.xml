@@ -3329,4 +3329,14 @@
     <string name="physics_scope_layer">การเปลี่ยนแปลงนี้มีผลกับเลเยอร์นี้เท่านั้น</string>
     <string name="physics_scope_off">เปิดฟิสิกส์เพื่อแก้ไขเลเยอร์นี้</string>
     <string name="physics_scope_world">การตั้งค่านี้มีผลกับทั้งฉาก เลือกวัตถุเพื่อแก้ไขแยกต่างหาก</string>
+    <string name="physics_batch_title">แก้ไขพร้อมกัน</string>
+    <string name="physics_scope_batch">เลือกเลเยอร์เพื่อแก้ไขทีละรายการ หรือเลือกวัตถุหลายชิ้นที่เปิดใช้ฟิสิกส์เพื่อแก้ไขพร้อมกัน</string>
+    <string name="physics_bake_help">เมื่อนำผลการจำลองไปใช้ ระบบจะเพิ่มคีย์เฟรมตำแหน่งและการหมุนที่แก้ไขได้ในช่วงที่เลือก</string>
+    <string name="physics_initial_value">ค่าเริ่มต้น</string>
+    <string name="physics_current_value">ค่าปัจจุบัน</string>
+    <string name="physics_min">ต่ำสุด</string>
+    <string name="physics_max">สูงสุด</string>
+    <string name="physics_ping_pong">สลับทิศทาง</string>
+    <string name="physics_expand_panel">ขยายแผง</string>
+    <string name="physics_collapse_panel">ย่อแผง</string>
 </resources>

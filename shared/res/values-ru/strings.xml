@@ -3458,4 +3458,14 @@
     <string name="physics_scope_layer">Изменения касаются только этого слоя.</string>
     <string name="physics_scope_off">Включите физику, чтобы изменить этот слой.</string>
     <string name="physics_scope_world">Настройки действуют на всю сцену. Выберите тело, чтобы изменить его отдельно.</string>
+    <string name="physics_batch_title">Групповое редактирование</string>
+    <string name="physics_scope_batch">Выберите слой для редактирования или несколько тел с включённой физикой, чтобы изменить их вместе.</string>
+    <string name="physics_bake_help">При применении симуляции в выбранный диапазон добавятся редактируемые ключевые кадры положения и поворота.</string>
+    <string name="physics_initial_value">Начальное</string>
+    <string name="physics_current_value">Текущее</string>
+    <string name="physics_min">Мин.</string>
+    <string name="physics_max">Макс.</string>
+    <string name="physics_ping_pong">Чередовать направление</string>
+    <string name="physics_expand_panel">Развернуть панель</string>
+    <string name="physics_collapse_panel">Свернуть панель</string>
 </resources>

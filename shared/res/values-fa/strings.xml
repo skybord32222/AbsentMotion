@@ -3372,4 +3372,14 @@
     <string name="physics_scope_layer">تغییرات اینجا فقط روی این لایه اثر می‌گذارد.</string>
     <string name="physics_scope_off">برای ویرایش این لایه، فیزیک را فعال کنید.</string>
     <string name="physics_scope_world">این تنظیمات روی کل صحنه اثر می‌گذارد. برای ویرایش جداگانه، یک جسم را انتخاب کنید.</string>
+    <string name="physics_batch_title">ویرایش گروهی</string>
+    <string name="physics_scope_batch">یک لایه را برای ویرایش انتخاب کنید یا چند جسم را که فیزیک آن‌ها فعال است با هم ویرایش کنید.</string>
+    <string name="physics_bake_help">با اعمال شبیه‌سازی، فریم‌های کلیدی قابل ویرایش برای موقعیت و چرخش به بازهٔ انتخابی اضافه می‌شوند.</string>
+    <string name="physics_initial_value">اولیه</string>
+    <string name="physics_current_value">کنونی</string>
+    <string name="physics_min">کمینه</string>
+    <string name="physics_max">بیشینه</string>
+    <string name="physics_ping_pong">تغییر متناوب جهت</string>
+    <string name="physics_expand_panel">باز کردن پنل</string>
+    <string name="physics_collapse_panel">کوچک کردن پنل</string>
 </resources>

@@ -29,11 +29,11 @@ internal fun PhysicsProperty.label()=when(this) {
 @Composable
 internal fun PhysicsAnimationSheet(
     setup:WorkspaceSetup,names:Map<Long,String>,focus:Long?,initial:Int,range:IntRange,store:PhysicsPresetStore,
-    configure:(WorkspaceSetup)->Unit,variationOnly:Boolean=false,close:(Int)->Unit,
+    configure:(WorkspaceSetup)->Unit,variationOnly:Boolean=false, openWorld: Boolean = focus == null, close:(Int)->Unit,
 ) {
     val ids=setup.enabled.keys.intersect(names.keys)
     var selection by remember { mutableStateOf(focus?.takeIf { it in ids }?.let(::setOf) ?: emptySet()) }
-    var world by remember { mutableStateOf(!variationOnly && selection.isEmpty()) }
+    var world by remember { mutableStateOf(!variationOnly && openWorld) }
     var property by remember(world) { mutableStateOf(if(world) PhysicsProperty.Gravity else PhysicsProperty.Density) }
     var frameText by remember { mutableStateOf(initial.toString()) }
     val f=frameText.toIntOrNull()?.takeIf { it in range }
@@ -116,7 +116,11 @@ internal fun PhysicsAnimationSheet(
                 if(common==null && values.isNotEmpty()) Text(stringResource(R.string.physics_mixed))
                 if(anyKeys) Text("◆ "+tracks.flatMap { it[property].orEmpty() }.map { it.frame }.distinct().sorted().joinToString(", ").take(240))
                 PhysicsField(valueText,{valueText=it},label={Text(stringResource(property.label())+" [${property.low}, ${property.high}]")},modifier=Modifier.testTag("physics-key-value"),singleLine=true,isError=valueText.isNotEmpty() && numeric==null)
-                if(property==PhysicsProperty.Mode) Text(CollisionMode.entries.mapIndexed { i,c -> "$i: ${c.name}" }.joinToString(" · "))
+                if (property == PhysicsProperty.Mode) {
+                    val modes = mutableListOf<String>()
+                    for (mode in CollisionMode.entries) modes += mode.ordinal.toString() + ": " + stringResource(mode.label())
+                    Text(modes.joinToString(" · "))
+                }
                 if(property==PhysicsProperty.Group) Text("0=A · 1=B · 2=C · 3=D · 4=E")
                 if (!property.discrete) PhysicsSegments("curve", PhysicsCurve.entries, curve, true, { stringResource(when (it) {
                     PhysicsCurve.Linear -> R.string.easing_linear
@@ -144,8 +148,8 @@ internal fun PhysicsAnimationSheet(
                 }
                 if(!world && !property.discrete) {
                     Row {
-                        PhysicsField(low,{low=it},label={Text("Min")},modifier=Modifier.weight(1f).testTag("physics-random-low"),singleLine=true)
-                        PhysicsField(high,{high=it},label={Text("Max")},modifier=Modifier.weight(1f).testTag("physics-random-high"),singleLine=true)
+                        PhysicsField(low,{low=it},label={Text(stringResource(R.string.physics_min))},modifier=Modifier.weight(1f).testTag("physics-random-low"),singleLine=true)
+                        PhysicsField(high,{high=it},label={Text(stringResource(R.string.physics_max))},modifier=Modifier.weight(1f).testTag("physics-random-high"),singleLine=true)
                     }
                     PhysicsField(seed,{seed=it},label={Text(stringResource(R.string.physics_seed))},singleLine=true)
                     val min=low.toDoubleOrNull();val max=high.toDoubleOrNull();val n=seed.toLongOrNull()

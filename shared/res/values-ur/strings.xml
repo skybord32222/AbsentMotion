@@ -3372,4 +3372,14 @@
     <string name="physics_scope_layer">یہ تبدیلیاں صرف اس تہہ پر لاگو ہوں گی۔</string>
     <string name="physics_scope_off">اس تہہ میں ترمیم کے لیے فزکس آن کریں۔</string>
     <string name="physics_scope_world">یہ ترتیبات پورے منظر پر لاگو ہیں۔ کسی جسم میں الگ سے ترمیم کرنے کے لیے اسے منتخب کریں۔</string>
+    <string name="physics_batch_title">اجتماعی ترمیم</string>
+    <string name="physics_scope_batch">ترمیم کے لیے ایک تہہ منتخب کریں یا ایسی کئی اشیا منتخب کریں جن کی فزکس فعال ہے تاکہ ان میں ایک ساتھ ترمیم ہو سکے۔</string>
+    <string name="physics_bake_help">سمولیشن لاگو کرنے پر منتخب حد میں مقام اور گردش کے قابل تدوین کی فریم شامل ہو جاتے ہیں۔</string>
+    <string name="physics_initial_value">ابتدائی</string>
+    <string name="physics_current_value">موجودہ</string>
+    <string name="physics_min">کم از کم</string>
+    <string name="physics_max">زیادہ سے زیادہ</string>
+    <string name="physics_ping_pong">سمت باری باری بدلیں</string>
+    <string name="physics_expand_panel">پینل بڑا کریں</string>
+    <string name="physics_collapse_panel">پینل چھوٹا کریں</string>
 </resources>

@@ -3372,4 +3372,14 @@
     <string name="physics_scope_layer">Sa layer na ito lang ang mga pagbabago.</string>
     <string name="physics_scope_off">I-on ang physics para ma-edit ang layer na ito.</string>
     <string name="physics_scope_world">Para sa buong eksena ang mga setting na ito. Pumili ng bagay para i-edit ito nang hiwalay.</string>
+    <string name="physics_batch_title">Sabayang pag-edit</string>
+    <string name="physics_scope_batch">Pumili ng layer na ie-edit o pumili ng ilang bagay na may physics para sabay na i-edit.</string>
+    <string name="physics_bake_help">Kapag inilapat ang simulation, madaragdagan ang napiling saklaw ng mga nae-edit na keyframe para sa posisyon at pag-ikot.</string>
+    <string name="physics_initial_value">Simula</string>
+    <string name="physics_current_value">Kasalukuyan</string>
+    <string name="physics_min">Min</string>
+    <string name="physics_max">Max</string>
+    <string name="physics_ping_pong">Salit-salit na direksyon</string>
+    <string name="physics_expand_panel">Palakihin ang panel</string>
+    <string name="physics_collapse_panel">Paliitin ang panel</string>
 </resources>

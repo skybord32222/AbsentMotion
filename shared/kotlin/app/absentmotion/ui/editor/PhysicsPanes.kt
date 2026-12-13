@@ -6,11 +6,15 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.ui.semantics.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Size
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.ui.draw.alpha
-import app.absentmotion.ui.adaptive.deskLayout
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -34,8 +38,27 @@ import app.absentmotion.R
 internal enum class PhysicsPane(val label:Int) { Bodies(R.string.physics_bodies),Properties(R.string.physics_properties),World(R.string.physics_world) }
 
 @Composable
+private fun Modifier.physicsGroup(): Modifier {
+    val colour = Am.Field
+    if (!compactPhysics) return clip(RoundedCornerShape(8.dp)).background(colour).padding(3.dp)
+    return drawBehind {
+        val inset = 5.dp.toPx()
+        drawRoundRect(colour, Offset(0f, inset), Size(size.width, (size.height - 2 * inset).coerceAtLeast(0f)), CornerRadius(8.dp.toPx()))
+    }.padding(horizontal = 3.dp)
+}
+
+@Composable
+private fun Modifier.physicsCell(active: Boolean, tab: Boolean, enabled: Boolean = true, choose: () -> Unit): Modifier {
+    val target = Modifier.selectable(active, enabled = enabled, role = if (tab) Role.Tab else Role.RadioButton, onClick = choose)
+    val face = Modifier.clip(RoundedCornerShape(6.dp)).background(if (active) Am.Accent else Am.Field)
+    return if (compactPhysics) then(target).heightIn(min = 48.dp).padding(vertical = 8.dp).then(face)
+    else then(face).then(target)
+        .heightIn(min = if (tab) 38.dp else 34.dp)
+}
+
+@Composable
 internal fun PhysicsTabStrip(count: Int, content: @Composable RowScope.(Boolean) -> Unit) {
-    BoxWithConstraints(Modifier.fillMaxWidth().background(Am.Field, RoundedCornerShape(8.dp)).padding(3.dp)) {
+    BoxWithConstraints(Modifier.fillMaxWidth().physicsGroup()) {
         val showIcons = maxWidth / count >= 116.dp
         Row(Modifier.fillMaxWidth().selectableGroup(), horizontalArrangement = Arrangement.spacedBy(2.dp)) { content(showIcons) }
     }
@@ -45,15 +68,12 @@ internal fun PhysicsTabStrip(count: Int, content: @Composable RowScope.(Boolean)
 internal fun RowScope.PhysicsTab(tag: String, label: String, glyph: ImageVector?, active: Boolean, select: () -> Unit) {
     val ink = if (active) Am.OnAccent else Am.OnDark
     Row(
-        Modifier.weight(1f).testTag(tag).clip(RoundedCornerShape(6.dp))
-            .background(if (active) Am.Accent else Am.Field)
-            .selectable(active, role = Role.Tab, onClick = select)
-            .heightIn(min = if (app.absentmotion.ui.adaptive.deskLayout) 38.dp else 48.dp).padding(horizontal = 4.dp),
+        Modifier.weight(1f).testTag(tag).physicsCell(active, tab = true, choose = select).padding(horizontal = 4.dp),
         horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (glyph != null) Image(glyph, null, Modifier.size(18.dp), colorFilter = ColorFilter.tint(ink))
-        Text(label, color = ink, style = MaterialTheme.typography.labelLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        if (glyph != null) Image(glyph, null, Modifier.size(if (compactPhysics) 16.dp else 18.dp), colorFilter = ColorFilter.tint(ink))
+        Text(label, color = ink, style = if (compactPhysics) MaterialTheme.typography.labelMedium else MaterialTheme.typography.labelLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -63,16 +83,13 @@ internal fun <T> PhysicsSegments(
     label: @Composable (T) -> String, choose: (T) -> Unit,
 ) {
     if (options.isEmpty()) return
-    val group = Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).background(Am.Field)
-        .padding(3.dp).selectableGroup().alpha(if (enabled) 1f else DimAlpha)
+    val group = Modifier.fillMaxWidth().physicsGroup().selectableGroup().alpha(if (enabled) 1f else DimAlpha)
     val cell: @Composable (T, Modifier) -> Unit = { item, modifier ->
         val active = item == selected
-        Box(modifier.testTag("physics-$tag-$item").clip(RoundedCornerShape(6.dp))
-            .background(if (active) Am.Accent else Am.Field)
-            .selectable(active, enabled = enabled, role = Role.RadioButton) { choose(item) }
-            .heightIn(min = if (deskLayout) 34.dp else 48.dp).padding(4.dp), contentAlignment = Alignment.Center) {
+        Box(modifier.testTag("physics-$tag-$item").physicsCell(active, tab = false, enabled = enabled) { choose(item) }
+            .padding(horizontal = 4.dp, vertical = if (compactPhysics) 0.dp else 4.dp), contentAlignment = Alignment.Center) {
             Text(label(item), color = if (active) Am.OnAccent else Am.OnDark,
-                style = MaterialTheme.typography.labelLarge, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                style = if (compactPhysics) MaterialTheme.typography.labelMedium else MaterialTheme.typography.labelLarge, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
         }
     }
     if (options.size > 6) {
@@ -116,18 +133,33 @@ internal fun PhysicsPanes(modifier:Modifier, pane:PhysicsPane, select:(PhysicsPa
     BoxWithConstraints(modifier) {
         val wide=maxWidth>=920.dp && maxHeight>=460.dp
         val side=wide || maxWidth>=540.dp && maxWidth>maxHeight*1.35f
+        val mobile = compactPhysics && !wide
+        var expanded by remember { mutableStateOf(false) }
+        val focus = LocalFocusManager.current
         val panel:@Composable (Modifier)->Unit={ m->
             Column(m.clip(RoundedCornerShape(8.dp)).background(Am.PanelInset)) {
                 val tabs = PhysicsPane.entries.filter { !wide || it != PhysicsPane.Bodies }
-                PhysicsTabStrip(tabs.size) { showIcons ->
-                    for (p in tabs) {
-                        val current = if (wide && pane == PhysicsPane.Bodies) p == PhysicsPane.Properties else p == pane
-                        val icon = when (p) {
-                            PhysicsPane.Bodies -> DrawingIcons.Layers
-                            PhysicsPane.Properties -> DrawingIcons.Tune
-                            PhysicsPane.World -> PhysicsIcons.World
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.weight(1f)) {
+                        PhysicsTabStrip(tabs.size) { showIcons ->
+                            for (p in tabs) {
+                                val current = if (wide && pane == PhysicsPane.Bodies) p == PhysicsPane.Properties else p == pane
+                                val icon = when (p) {
+                                    PhysicsPane.Bodies -> DrawingIcons.Layers
+                                    PhysicsPane.Properties -> DrawingIcons.Tune
+                                    PhysicsPane.World -> PhysicsIcons.World
+                                }
+                                PhysicsTab("physics-tab-" + p.name, stringResource(p.label), if (showIcons) icon else null, current) { select(p) }
+                            }
                         }
-                        PhysicsTab("physics-tab-" + p.name, stringResource(p.label), if (showIcons) icon else null, current) { select(p) }
+                    }
+                    if (mobile) {
+                        val label = stringResource(if (expanded) R.string.physics_collapse_panel else R.string.physics_expand_panel)
+                        BarButton(ChromeIcons.ChevronDown, label, Modifier.size(48.dp).testTag("physics-panel-toggle")
+                            .rotate(if (expanded) 0f else 180f).semantics { role = Role.Button }) {
+                            focus.clearFocus()
+                            expanded = !expanded
+                        }
                     }
                 }
                 if(!wide && pane==PhysicsPane.Bodies) {
@@ -139,7 +171,17 @@ internal fun PhysicsPanes(modifier:Modifier, pane:PhysicsPane, select:(PhysicsPa
             }
         }
         val panels:@Composable (Modifier)->Unit={ m->
-            if(side) Row(m,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+            if (mobile) Box(m) {
+                val typing = WindowInsets.ime.getBottom(androidx.compose.ui.platform.LocalDensity.current) > 0
+                val full = expanded || (!side && typing)
+                if (!full) preview(if (side) Modifier.fillMaxHeight().fillMaxWidth(1.3f / 2.3f).padding(end = 4.dp)
+                    else Modifier.fillMaxWidth().fillMaxHeight(1.15f / 2.15f))
+                panel(when {
+                    full -> Modifier.fillMaxSize()
+                    side -> Modifier.align(Alignment.CenterEnd).fillMaxHeight().fillMaxWidth(1f / 2.3f).padding(start = 4.dp)
+                    else -> Modifier.align(Alignment.BottomCenter).fillMaxWidth().fillMaxHeight(1f / 2.15f)
+                })
+            } else if(side) Row(m,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
                 preview(Modifier.weight(if(wide) 1.75f else 1.3f).fillMaxHeight())
                 if(wide) Column(Modifier.weight(1f).fillMaxHeight().background(Am.PanelInset).padding(6.dp),verticalArrangement=Arrangement.spacedBy(4.dp)) {
                     Text(stringResource(R.string.physics_bodies),style=MaterialTheme.typography.titleMedium)
@@ -154,9 +196,11 @@ internal fun PhysicsPanes(modifier:Modifier, pane:PhysicsPane, select:(PhysicsPa
                 panel(Modifier.fillMaxWidth().weight(1f))
             }
         }
-        Column(Modifier.fillMaxSize()) {
-            panels(Modifier.fillMaxWidth().weight(1f))
-            if(!wide) actions(false)
+        CompositionLocalProvider(LocalPhysicsCompact provides mobile) {
+            Column(Modifier.fillMaxSize()) {
+                panels(Modifier.fillMaxWidth().weight(1f))
+                if(!wide) actions(false)
+            }
         }
     }
 }

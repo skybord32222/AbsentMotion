@@ -1,15 +1,29 @@
 package app.absentmotion.ui.editor
 
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.absentmotion.R
 import app.absentmotion.physics.*
+import app.absentmotion.platform.Hint
+import app.absentmotion.ui.HoldName
+import app.absentmotion.ui.theme.Am
 
 internal fun behaviorLabel(mode: BodyBehavior?) = when (mode) {
     null -> R.string.physics_static
@@ -18,6 +32,19 @@ internal fun behaviorLabel(mode: BodyBehavior?) = when (mode) {
     BodyBehavior.Triggered -> R.string.physics_triggered
     BodyBehavior.Dormant -> R.string.physics_dormant
     BodyBehavior.Driven -> R.string.physics_driven
+}
+
+internal fun CollisionMode.label() = when (this) {
+    CollisionMode.Solid -> R.string.physics_solid
+    CollisionMode.Sensor -> R.string.physics_sensor
+    CollisionMode.Disabled -> R.string.audio_choice_off
+}
+
+internal fun Boundary.label() = when (this) {
+    Boundary.Top -> R.string.caption_position_top
+    Boundary.Bottom -> R.string.caption_position_bottom
+    Boundary.Left -> R.string.physics_left
+    Boundary.Right -> R.string.physics_right
 }
 
 @Composable
@@ -38,13 +65,7 @@ internal fun PhysicsWorldFields(w: WorldSettings, advanced: Boolean, enabled: Bo
         }
         PhysicsNumberEdit(stringResource(R.string.puppet_scale) + " px/m", w.pixelsPerMetre, 1.0..10000.0, enabled,
             default = defaults.pixelsPerMetre) { set(w.copy(pixelsPerMetre = it)) }
-        Text(stringResource(R.string.physics_walls), style = MaterialTheme.typography.titleMedium)
-        for ((side, label) in listOf(Boundary.Top to R.string.caption_position_top, Boundary.Bottom to R.string.caption_position_bottom,
-            Boundary.Left to R.string.physics_left, Boundary.Right to R.string.physics_right)) {
-            PhysicsFlag(stringResource(label), side in w.walls, enabled, Modifier.testTag("physics-wall-$side")) { on ->
-                set(w.copy(walls = if (on) w.walls + side else w.walls - side))
-            }
-        }
+        PhysicsWalls(w.walls, enabled) { set(w.copy(walls = it)) }
     } else {
         PhysicsNumberEdit(stringResource(R.string.physics_substeps), w.substeps.toDouble(), 1.0..16.0, enabled, true,
             defaults.substeps.toDouble()) { set(w.copy(substeps = it.toInt())) }
@@ -55,6 +76,47 @@ internal fun PhysicsWorldFields(w: WorldSettings, advanced: Boolean, enabled: Bo
         PhysicsFlag(stringResource(R.string.physics_response), w.response, enabled) { set(w.copy(response = it)) }
         PhysicsFlag(stringResource(R.string.physics_ccd), w.continuous, enabled) { set(w.copy(continuous = it)) }
         PhysicsResetAll(enabled, R.string.physics_scope_world) { set(defaults) }
+    }
+}
+
+@Composable
+internal fun PhysicsWalls(walls: Set<Boundary>, enabled: Boolean, set: (Set<Boundary>) -> Unit) {
+    val title = stringResource(R.string.physics_walls)
+    fun update(side: Boundary, on: Boolean) = set(if (on) walls + side else walls - side)
+    if (!compactPhysics) {
+        Text(title, style = MaterialTheme.typography.titleMedium)
+        for (side in Boundary.entries) PhysicsFlag(stringResource(side.label()), side in walls, enabled, Modifier.testTag("physics-wall-$side")) {
+            update(side, it)
+        }
+        return
+    }
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val tooNarrow = maxWidth < 192.dp
+        Row(Modifier.fillMaxWidth().then(if (tooNarrow) Modifier.horizontalScroll(rememberScrollState()) else Modifier),
+            verticalAlignment = Alignment.CenterVertically) {
+            if (!tooNarrow) Text(title, Modifier.weight(1f), style = MaterialTheme.typography.labelLarge)
+            for (side in Boundary.entries) {
+                val name = title + " · " + stringResource(side.label())
+                val active = side in walls
+                val colour = ColorFilter.tint(if (active) Am.AccentLit else Am.OnDark)
+                val rotation = when (side) {
+                    Boundary.Top -> 0f
+                    Boundary.Bottom -> 180f
+                    Boundary.Left -> -90f
+                    Boundary.Right -> 90f
+                }
+                Hint(name) {
+                    Box(Modifier.size(48.dp).testTag("physics-wall-$side").alpha(if (enabled) 1f else DimAlpha)
+                        .toggleable(active, enabled = enabled, role = Role.Checkbox) { update(side, it) }
+                        .semantics { contentDescription = name }, contentAlignment = Alignment.Center) {
+                        Image(if (active) PhysicsIcons.WallOn else PhysicsIcons.Wall, null,
+                            Modifier.size(22.dp).rotate(rotation), colorFilter = colour)
+                        if (active) Image(PanelIcons.Check, null, Modifier.size(14.dp), colorFilter = colour)
+                        HoldName(name)
+                    }
+                }
+            }
+        }
     }
 }
 
@@ -74,7 +136,12 @@ internal fun PhysicsBodyBasics(
             PhysicsSegments("sensor", sensors.keys.toList(), b.triggerSensor, enabled, { sensors[it].orEmpty() }) {
                 set(b.copy(triggerSensor = it))
             }
-            PhysicsSegments("policy", TriggerPolicy.entries, b.triggerPolicy, enabled, { it.name }) { set(b.copy(triggerPolicy = it)) }
+            PhysicsSegments("policy", TriggerPolicy.entries, b.triggerPolicy, enabled, { stringResource(when (it) {
+                TriggerPolicy.Cycle -> R.string.loop
+                TriggerPolicy.PingPong -> R.string.physics_ping_pong
+                TriggerPolicy.Offset -> R.string.shape_param_offset
+                TriggerPolicy.Continue -> R.string.action_continue
+            }) }) { set(b.copy(triggerPolicy = it)) }
         }
         BodyBehavior.Kinematic -> {
             PhysicsSegments("handoff", Handoff.entries, b.handoff, enabled, { stringResource(when (it) {
@@ -116,11 +183,7 @@ internal fun PhysicsBodyAdvanced(
     b: BodySettings, fixed: Boolean, enabled: Boolean, destinations: Map<Long, String>, set: (BodySettings) -> Unit,
 ) {
     Text(stringResource(R.string.physics_collision), style = MaterialTheme.typography.titleMedium)
-    PhysicsSegments("collision", CollisionMode.entries, b.mode, enabled, { stringResource(when (it) {
-        CollisionMode.Solid -> R.string.physics_solid
-        CollisionMode.Sensor -> R.string.physics_sensor
-        CollisionMode.Disabled -> R.string.audio_choice_off
-    }) }) { set(b.copy(mode = it)) }
+    PhysicsSegments("collision", CollisionMode.entries, b.mode, enabled, { stringResource(it.label()) }) { set(b.copy(mode = it)) }
     if (b.effectiveMode != b.mode) Text(stringResource(R.string.physics_collision) + ": " + stringResource(R.string.physics_sensor))
     Text(stringResource(R.string.physics_mesh) + " · " + stringResource(R.string.compress_quality))
     PhysicsSegments("precision", (1..4).toList(), b.precision, enabled, { it.toString() }) { set(b.copy(precision = it)) }
@@ -184,7 +247,12 @@ private fun PhysicsPortalFields(b: BodySettings, fixed: Boolean, enabled: Boolea
         for (linear in listOf(true, false)) key(linear) {
             Text(stringResource(if (linear) R.string.physics_linear_source else R.string.physics_angular_source))
             PhysicsSegments("velocity-$linear", VelocitySource.entries, if (linear) jump.linear else jump.angular, enabled,
-                { it.name.replace(Regex("([a-z])([A-Z])"), "$1 $2") }) {
+                { source ->
+                    val own = source == VelocitySource.OwnInitial || source == VelocitySource.OwnCurrent
+                    val initial = source == VelocitySource.OwnInitial || source == VelocitySource.DestinationInitial
+                    stringResource(if (own) R.string.physics_self else R.string.beat_target) + " · " +
+                        stringResource(if (initial) R.string.physics_initial_value else R.string.physics_current_value)
+                }) {
                 update(if (linear) jump.copy(linear = it) else jump.copy(angular = it))
             }
         }

@@ -3415,4 +3415,14 @@
     <string name="physics_scope_layer">As alterações afetam apenas esta camada.</string>
     <string name="physics_scope_off">Ative a física para editar esta camada.</string>
     <string name="physics_scope_world">Estas configurações afetam toda a cena. Selecione um corpo para editá-lo separadamente.</string>
+    <string name="physics_batch_title">Edição em lote</string>
+    <string name="physics_scope_batch">Selecione uma camada para editar ou escolha vários corpos com a física ativada para editá-los juntos.</string>
+    <string name="physics_bake_help">Ao aplicar a simulação, são adicionados quadros-chave editáveis de posição e rotação no intervalo escolhido.</string>
+    <string name="physics_initial_value">Inicial</string>
+    <string name="physics_current_value">Atual</string>
+    <string name="physics_min">Mín.</string>
+    <string name="physics_max">Máx.</string>
+    <string name="physics_ping_pong">Alternar direção</string>
+    <string name="physics_expand_panel">Expandir painel</string>
+    <string name="physics_collapse_panel">Recolher painel</string>
 </resources>

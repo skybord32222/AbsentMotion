@@ -3458,4 +3458,14 @@
     <string name="physics_scope_layer">Zmiany dotyczą tylko tej warstwy.</string>
     <string name="physics_scope_off">Włącz fizykę, aby edytować tę warstwę.</string>
     <string name="physics_scope_world">Te ustawienia dotyczą całej sceny. Wybierz obiekt, aby edytować go osobno.</string>
+    <string name="physics_batch_title">Edycja zbiorcza</string>
+    <string name="physics_scope_batch">Wybierz warstwę do edycji lub kilka obiektów z włączoną fizyką, aby edytować je razem.</string>
+    <string name="physics_bake_help">Po zastosowaniu symulacji w wybranym zakresie pojawią się edytowalne klatki kluczowe położenia i obrotu.</string>
+    <string name="physics_initial_value">Początkowa</string>
+    <string name="physics_current_value">Bieżąca</string>
+    <string name="physics_min">Min.</string>
+    <string name="physics_max">Maks.</string>
+    <string name="physics_ping_pong">Zmieniaj kierunek</string>
+    <string name="physics_expand_panel">Rozwiń panel</string>
+    <string name="physics_collapse_panel">Zwiń panel</string>
 </resources>

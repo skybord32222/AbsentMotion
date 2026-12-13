@@ -55,12 +55,13 @@ private fun PhysicsToolChoices(tool: PreviewTool, enabled: Boolean, rail: Boolea
             Hint(name) {
                 Box(
                     Modifier.size(if (rail) 40.dp else 48.dp).testTag("physics-tool-" + item.name)
-                        .clip(RoundedCornerShape(6.dp)).background(if (active) Am.Accent else Am.Button)
                         .alpha(if (enabled) 1f else DimAlpha)
-                        .selectable(active, enabled = enabled, role = Role.RadioButton) { select(item) },
+                        .selectable(active, enabled = enabled, role = Role.RadioButton) { select(item) }
+                        .padding(if (rail) 0.dp else 7.dp)
+                        .clip(RoundedCornerShape(6.dp)).background(if (active) Am.Accent else if (rail) Am.Button else Am.PanelInset),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Image(item.glyph, name, Modifier.size(22.dp), colorFilter = ColorFilter.tint(ink))
+                    Image(item.glyph, name, Modifier.size(if (rail) 22.dp else 20.dp), colorFilter = ColorFilter.tint(ink))
                     HoldName(name)
                 }
             }
@@ -76,7 +77,7 @@ internal fun PhysicsPreviewStage(
     canvas: @Composable (Modifier) -> Unit, transport: @Composable RowScope.() -> Unit,
 ) {
     BoxWithConstraints(modifier) {
-        val rail = deskLayout && maxWidth >= 300.dp
+        val rail = !compactPhysics && maxWidth >= 300.dp
         Column(Modifier.fillMaxSize()) {
             Row(Modifier.weight(1f).fillMaxWidth()) {
                 if (rail) {
@@ -93,13 +94,17 @@ internal fun PhysicsPreviewStage(
                 Row(Modifier.fillMaxWidth().background(Am.PanelInset).horizontalScroll(rememberScrollState()),
                     verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
                     PhysicsToolChoices(tool, enabled, false, select)
-                    Spacer(Modifier.padding(horizontal = 4.dp).width(1.dp).height(28.dp).background(Am.MenuLine))
+                }
+            }
+            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                verticalAlignment = Alignment.CenterVertically) {
+                transport()
+                if (!rail) {
+                    Spacer(Modifier.padding(horizontal = 4.dp).width(1.dp).height(18.dp).background(Am.MenuLine))
                     BarButton(ChromeIcons.Fullscreen, stringResource(R.string.media_fill_fit),
                         Modifier.size(48.dp).testTag("physics-fit"), onClick = fit)
                 }
             }
-            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                verticalAlignment = Alignment.CenterVertically, content = transport)
         }
     }
 }

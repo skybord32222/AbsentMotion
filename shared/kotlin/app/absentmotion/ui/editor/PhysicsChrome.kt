@@ -7,6 +7,15 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.LocalTextSelectionColors
 import androidx.compose.foundation.text.selection.TextSelectionColors
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.material3.Text
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.sp
+import app.absentmotion.R
+import app.absentmotion.ui.theme.Accents
+import app.absentmotion.ui.theme.Palette
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
@@ -20,10 +29,14 @@ import androidx.compose.ui.semantics.*
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import app.absentmotion.platform.PlatformFeatures
+import app.absentmotion.ui.adaptive.deskLayout
 import app.absentmotion.ui.editor.panels.RampChip
 import app.absentmotion.ui.home.DialogPill
 import app.absentmotion.ui.theme.Am
 import app.absentmotion.ui.theme.withUiFont
+
+internal val LocalPhysicsCompact = staticCompositionLocalOf<Boolean?> { null }
+internal val compactPhysics: Boolean @Composable get() = LocalPhysicsCompact.current ?: (!PlatformFeatures.desktop && !deskLayout)
 
 @Composable
 internal fun PhysicsSurface(modifier:Modifier=Modifier,content:@Composable ()->Unit) {
@@ -37,8 +50,41 @@ internal fun PhysicsSurface(modifier:Modifier=Modifier,content:@Composable ()->U
 @Composable
 internal fun PhysicsAction(onClick:()->Unit, modifier:Modifier=Modifier, enabled:Boolean=true, primary:Boolean=false,label:@Composable ()->String) {
     val text=label()
-    if(primary) DialogPill(text,modifier,enabled=enabled,editor=true,onClick=onClick)
+    if (compactPhysics) {
+        val target = modifier.widthIn(min = 48.dp).heightIn(min = 48.dp).wrapContentHeight().padding(horizontal = 2.dp)
+        if (primary) DialogPill(text, target.height(36.dp), enabled = enabled, editor = true, onClick = onClick)
+        else RampChip(text, enabled, modifier = target.height(32.dp), onClick = onClick)
+    } else if(primary) DialogPill(text,modifier,enabled=enabled,editor=true,onClick=onClick)
     else RampChip(text,enabled,modifier=modifier.padding(2.dp).height(if(PlatformFeatures.desktop) 32.dp else 48.dp),onClick=onClick)
+}
+
+internal fun physicsModeFill(label: Int, palette: Palette): Color = when (label) {
+    R.string.physics_dynamic -> Palette.AbsentMotion.Accent
+    R.string.physics_static -> palette.Cool
+    R.string.physics_kinematic -> palette.LayerBar
+    R.string.physics_dormant -> palette.Gold
+    R.string.physics_driven -> palette.AudioBar
+    R.string.physics_triggered -> palette.Bookmark
+    R.string.physics_dead -> palette.Warning
+    else -> if (palette.PanelInset.luminance() > 0.5f) Color(0xffdadada) else Color(0xff505050)
+}
+
+internal fun physicsModeInk(fill: Color): Color {
+    val ink = Accents.on(fill)
+    return if (Accents.contrast(ink, fill) >= 4.5f) ink else Color.Black
+}
+
+@Composable
+internal fun PhysicsModeButton(label: Int, modifier: Modifier, enabled: Boolean, cycle: () -> Unit) {
+    val fill = physicsModeFill(label, Am.palette)
+    val target = if (compactPhysics) modifier.widthIn(min = 48.dp, max = 128.dp).heightIn(min = 48.dp)
+        else modifier.padding(2.dp).widthIn(max = 128.dp).heightIn(min = 32.dp)
+    Box(target.clickable(enabled = enabled, role = Role.Button, onClick = cycle)
+        .then(if (compactPhysics) Modifier.padding(horizontal = 2.dp, vertical = 8.dp) else Modifier)
+        .background(fill, RoundedCornerShape(4.dp)).padding(horizontal = 10.dp), contentAlignment = Alignment.Center) {
+        Text(stringResource(label), color = physicsModeInk(fill), maxLines = 1, softWrap = false,
+            autoSize = TextAutoSize.StepBased(8.sp, 12.sp, 0.5.sp))
+    }
 }
 
 @Composable

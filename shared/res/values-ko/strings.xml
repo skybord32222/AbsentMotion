@@ -3329,4 +3329,14 @@
     <string name="physics_scope_layer">변경 사항은 이 레이어에만 적용됩니다.</string>
     <string name="physics_scope_off">이 레이어를 편집하려면 물리 효과를 켜세요.</string>
     <string name="physics_scope_world">이 설정은 장면 전체에 적용됩니다. 개별 편집하려면 물체를 선택하세요.</string>
+    <string name="physics_batch_title">일괄 편집</string>
+    <string name="physics_scope_batch">레이어 하나를 선택해 편집하거나 물리 효과가 켜진 여러 물체를 선택해 함께 편집하세요.</string>
+    <string name="physics_bake_help">시뮬레이션을 적용하면 선택한 구간에 편집 가능한 위치 및 회전 키프레임이 추가됩니다.</string>
+    <string name="physics_initial_value">초기값</string>
+    <string name="physics_current_value">현재 값</string>
+    <string name="physics_min">최소</string>
+    <string name="physics_max">최대</string>
+    <string name="physics_ping_pong">방향 번갈아 전환</string>
+    <string name="physics_expand_panel">패널 확대</string>
+    <string name="physics_collapse_panel">패널 축소</string>
 </resources>

@@ -3329,4 +3329,14 @@
     <string name="physics_scope_layer">ここでの変更はこのレイヤーだけに適用されます。</string>
     <string name="physics_scope_off">このレイヤーを編集するには物理演算をオンにしてください。</string>
     <string name="physics_scope_world">シーン全体の設定です。個別に編集するには物体を選択してください。</string>
+    <string name="physics_batch_title">一括編集</string>
+    <string name="physics_scope_batch">レイヤーを選ぶと個別に編集できます。物理演算が有効な物体は、複数選んでまとめて編集できます。</string>
+    <string name="physics_bake_help">シミュレーションを適用すると、指定した範囲に編集可能な位置と回転のキーフレームが追加されます。</string>
+    <string name="physics_initial_value">初期値</string>
+    <string name="physics_current_value">現在値</string>
+    <string name="physics_min">最小値</string>
+    <string name="physics_max">最大値</string>
+    <string name="physics_ping_pong">往復</string>
+    <string name="physics_expand_panel">パネルを広げる</string>
+    <string name="physics_collapse_panel">パネルを元のサイズに戻す</string>
 </resources>

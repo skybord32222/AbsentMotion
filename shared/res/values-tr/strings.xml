@@ -3372,4 +3372,14 @@
     <string name="physics_scope_layer">Değişiklikler yalnızca bu katmanı etkiler.</string>
     <string name="physics_scope_off">Bu katmanı düzenlemek için fiziği açın.</string>
     <string name="physics_scope_world">Bu ayarlar sahnenin tamamını etkiler. Ayrı düzenlemek için bir cisim seçin.</string>
+    <string name="physics_batch_title">Toplu düzenleme</string>
+    <string name="physics_scope_batch">Düzenlemek için bir katman seçin veya fiziği açık olan birden fazla cismi birlikte düzenleyin.</string>
+    <string name="physics_bake_help">Simülasyon uygulandığında seçilen aralığa düzenlenebilir konum ve dönüş anahtar kareleri eklenir.</string>
+    <string name="physics_initial_value">Başlangıç</string>
+    <string name="physics_current_value">Geçerli</string>
+    <string name="physics_min">En az</string>
+    <string name="physics_max">En çok</string>
+    <string name="physics_ping_pong">Yönü değiştir</string>
+    <string name="physics_expand_panel">Paneli genişlet</string>
+    <string name="physics_collapse_panel">Paneli daralt</string>
 </resources>

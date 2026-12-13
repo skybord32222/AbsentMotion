@@ -3329,4 +3329,14 @@
     <string name="physics_scope_layer">Perubahan di sini hanya mempengaruhi lapisan ini.</string>
     <string name="physics_scope_off">Hidupkan fizik untuk mengedit lapisan ini.</string>
     <string name="physics_scope_world">Tetapan ini mempengaruhi seluruh adegan. Pilih objek untuk mengeditnya secara berasingan.</string>
+    <string name="physics_batch_title">Edit secara pukal</string>
+    <string name="physics_scope_batch">Pilih satu lapisan untuk diedit atau pilih beberapa objek dengan fizik dihidupkan untuk diedit bersama.</string>
+    <string name="physics_bake_help">Apabila simulasi digunakan, bingkai utama kedudukan dan putaran yang boleh diedit ditambah dalam julat pilihan.</string>
+    <string name="physics_initial_value">Awal</string>
+    <string name="physics_current_value">Semasa</string>
+    <string name="physics_min">Min</string>
+    <string name="physics_max">Maks</string>
+    <string name="physics_ping_pong">Tukar arah berselang-seli</string>
+    <string name="physics_expand_panel">Besarkan panel</string>
+    <string name="physics_collapse_panel">Kecilkan panel</string>
 </resources>

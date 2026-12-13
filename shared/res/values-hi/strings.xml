@@ -3372,4 +3372,14 @@
     <string name="physics_scope_layer">यहाँ किए बदलाव सिर्फ़ इस लेयर पर लागू होंगे।</string>
     <string name="physics_scope_off">इस लेयर में बदलाव करने के लिए फ़िज़िक्स चालू करें।</string>
     <string name="physics_scope_world">ये सेटिंग पूरे दृश्य पर लागू होती हैं। किसी पिंड को अलग से बदलने के लिए उसे चुनें।</string>
+    <string name="physics_batch_title">एक साथ बदलाव</string>
+    <string name="physics_scope_batch">एक लेयर को बदलने के लिए उसे चुनें या एक साथ बदलाव करने के लिए ऐसे कई ऑब्जेक्ट चुनें जिनमें फ़िज़िक्स चालू है।</string>
+    <string name="physics_bake_help">सिमुलेशन लागू करने पर चुनी गई रेंज में स्थान और घुमाव के कीफ़्रेम जुड़ते हैं जिन्हें आप बदल सकते हैं।</string>
+    <string name="physics_initial_value">शुरुआती</string>
+    <string name="physics_current_value">मौजूदा</string>
+    <string name="physics_min">न्यूनतम</string>
+    <string name="physics_max">अधिकतम</string>
+    <string name="physics_ping_pong">बारी-बारी से दिशा बदलें</string>
+    <string name="physics_expand_panel">पैनल बड़ा करें</string>
+    <string name="physics_collapse_panel">पैनल छोटा करें</string>
 </resources>

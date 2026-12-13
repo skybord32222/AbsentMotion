@@ -150,6 +150,8 @@ internal object ChromeIcons {
 }
 
 internal object PhysicsIcons {
+    val Wall = icon("Wall", stroke = "M3 8V3H21V8M12 20V9M8 13L12 9L16 13")
+    val WallOn = icon("WallOn", stroke = "M3 8V3H21V8", fill = "M3 2H21V5H3Z")
     val Pointer = icon("Pointer", fill = "M4 2L21 13L13 14L9 21Z")
     val Hand = icon("Hand", stroke = "M7 13V6A1.5 1.5 0 0 1 10 6V11M10 6V4A1.5 1.5 0 0 1 13 4V11M13 6A1.5 1.5 0 0 1 16 6V12M16 8A1.5 1.5 0 0 1 19 8V15C19 19 16 22 12 22C9 22 7.5 20.8 6 18.5L2.5 13A1.7 1.7 0 0 1 5 11Z")
     val Gravity = icon("Gravity", stroke = "M12 3V17M6 11L12 17L18 11M4 21H20")

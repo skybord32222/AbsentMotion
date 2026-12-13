@@ -3406,4 +3406,14 @@
     <string name="physics_scope_layer">Changes here affect only this layer.</string>
     <string name="physics_scope_off">Turn on physics to edit this layer.</string>
     <string name="physics_scope_world">These settings affect the whole scene. Select a body to edit it separately.</string>
+    <string name="physics_batch_title">Batch editing</string>
+    <string name="physics_scope_batch">Select a layer to edit it, or choose several bodies with physics turned on to edit them together.</string>
+    <string name="physics_bake_help">Applying the simulation adds editable position and rotation keyframes in the chosen range.</string>
+    <string name="physics_initial_value">Initial</string>
+    <string name="physics_current_value">Current</string>
+    <string name="physics_min">Min</string>
+    <string name="physics_max">Max</string>
+    <string name="physics_ping_pong">Alternate direction</string>
+    <string name="physics_expand_panel">Expand panel</string>
+    <string name="physics_collapse_panel">Collapse panel</string>
 </resources>
