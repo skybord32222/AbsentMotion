@@ -7,4 +7,4 @@ AbsentMotion-P is a fork of AbsentMotion 5.5.4, focused on adding a Physics tool
 
 ## Thanks
 - AbsentMotion-P is based on AbsentMotion by the AbsentMotion authors, https://github.com/Comett1225/AbsentMotion
-- @nryo.nx (tiktok) for testing on his doo doo phone
+- @someone
