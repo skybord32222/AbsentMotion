@@ -3564,6 +3564,11 @@
     <string name="physics_batch_title">Groepsbewerking</string>
     <string name="physics_scope_batch">Selecteer een laag om te bewerken of kies meerdere objecten met ingeschakelde fysica om ze samen te bewerken.</string>
     <string name="physics_bake_help">Als je de simulatie toepast, worden er in het gekozen bereik bewerkbare keyframes voor positie en rotatie toegevoegd.</string>
+    <string name="physics_range_extend">Actieve clips tot het bereik verlengen</string>
+    <string name="physics_range_help">Het begin- en eindframe tellen mee en zijn niet gebonden aan de cliplengte. Zonder verlenging is elk object alleen actief binnen de eigen clip. Verlengen gebeurt pas bij het toepassen; clips met vergrendelde timing blijven ongewijzigd.</string>
+    <string name="physics_range_invalid">Voer niet-negatieve framenummers op volgorde in. Het bereik moet op de tijdlijn passen en mag maximaal 500.000 frames bevatten.</string>
+    <string name="physics_range_no_output">Geen actieve laag kan in dit bereik worden gebakken. Kies een ander bereik of schakel clipverlenging in.</string>
+    <string name="physics_range_keep_trim">Sommige clips behouden hun oorspronkelijke uitsnede, zoals vergrendelde clips, groepen en videovullingen.</string>
     <string name="physics_initial_value">Beginwaarde</string>
     <string name="physics_current_value">Huidige waarde</string>
     <string name="physics_min">Min.</string>

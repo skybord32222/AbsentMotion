@@ -7,6 +7,7 @@ internal data class PhysicsRecord(
     val setup: WorkspaceSetup, val first: Int, val last: Int, val inputs: Map<Long, XmlNode>,
     val observed: Map<Long, String> = emptyMap(), val outputFirst: Int = first,
     val optimise: Boolean = true, val blur: Boolean = false, val positionError: Double = 0.5, val angleError: Double = 0.1,
+    val extendClips: Boolean = false,
 )
 
 internal data class PhysicsRecordRead(val record: PhysicsRecord?, val warning: Boolean)
@@ -95,7 +96,8 @@ internal fun Scene.withPhysicsRecord(record: PhysicsRecord): Scene {
         XmlNode("body", a, listOfNotNull(p, pose, record.inputs[id], observed))
     }
     return Scene(node.withChild("amPhysics", XmlNode("amPhysics", attrs("version" to 1, "first" to record.first,"last" to record.last, "outputFirst" to record.outputFirst, "optimise" to record.optimise, "blur" to record.blur,
-        "positionError" to record.positionError, "angleError" to record.angleError), listOf(world) + rows)))
+        "positionError" to record.positionError, "angleError" to record.angleError) +
+        if (record.extendClips) mapOf("extendClips" to "true") else emptyMap(), listOf(world) + rows)))
 }
 
 internal fun Scene.physicsRecord(): PhysicsRecordRead {
@@ -152,7 +154,8 @@ internal fun Scene.physicsRecord(): PhysicsRecordRead {
         PhysicsRecordRead(PhysicsRecord(setup,first,last,inputs,observed,outputFirst,
             data["optimise"]?.toBooleanStrict() ?: true, data["blur"]?.toBooleanStrict() ?: false,
             if (data["positionError"] == null) 0.5 else data.d("positionError",0.0,100.0),
-            if (data["angleError"] == null) 0.1 else data.d("angleError",0.0,360.0)),changed)
+            if (data["angleError"] == null) 0.1 else data.d("angleError",0.0,360.0),
+            data["extendClips"]?.toBooleanStrict() ?: false),changed)
     } catch (_: Exception) { PhysicsRecordRead(null,true) }
 }
 

@@ -3564,6 +3564,11 @@
     <string name="physics_batch_title">Stapelbearbeitung</string>
     <string name="physics_scope_batch">Wähle eine Ebene aus oder bearbeite mehrere Körper mit aktivierter Physik zusammen.</string>
     <string name="physics_bake_help">Beim Anwenden der Simulation entstehen im gewählten Bereich bearbeitbare Keyframes für Position und Drehung.</string>
+    <string name="physics_range_extend">Aktive Clips bis zum Bereich verlängern</string>
+    <string name="physics_range_help">Start- und Endframe sind enthalten und nicht an die Cliplänge gebunden. Ohne Verlängerung ist jeder Körper nur in seinem Clip aktiv. Verlängert wird erst beim Anwenden; zeitgesperrte Clips bleiben unverändert.</string>
+    <string name="physics_range_invalid">Gib nichtnegative Framenummern in Reihenfolge ein. Der Bereich muss in die Zeitleiste passen und darf höchstens 500.000 Frames umfassen.</string>
+    <string name="physics_range_no_output">In diesem Bereich kann keine aktive Ebene gebacken werden. Ändere den Bereich oder aktiviere die Verlängerung.</string>
+    <string name="physics_range_keep_trim">Einige Clips behalten ihren Zuschnitt, etwa gesperrte Clips, Gruppen und Videofüllungen.</string>
     <string name="physics_initial_value">Anfangswert</string>
     <string name="physics_current_value">Aktuell</string>
     <string name="physics_min">Min.</string>

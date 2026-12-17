@@ -3652,6 +3652,11 @@
     <string name="physics_batch_title">Групповое редактирование</string>
     <string name="physics_scope_batch">Выберите слой для редактирования или несколько тел с включённой физикой, чтобы изменить их вместе.</string>
     <string name="physics_bake_help">При применении симуляции в выбранный диапазон добавятся редактируемые ключевые кадры положения и поворота.</string>
+    <string name="physics_range_extend">Продлить активные клипы до диапазона</string>
+    <string name="physics_range_help">Начальный и конечный кадры включены и не зависят от длины клипа. Без продления тело активно только в своём клипе. Продление применяется при запекании и не меняет клипы с заблокированным временем.</string>
+    <string name="physics_range_invalid">Введите неотрицательные номера кадров по порядку. Диапазон должен помещаться на шкале времени и содержать не более 500 000 кадров.</string>
+    <string name="physics_range_no_output">В этом диапазоне нет активного слоя для запекания. Выберите другой диапазон или включите продление клипов.</string>
+    <string name="physics_range_keep_trim">Некоторые клипы сохраняют исходную обрезку, например заблокированные клипы, группы и видеозаливки.</string>
     <string name="physics_initial_value">Начальное</string>
     <string name="physics_current_value">Текущее</string>
     <string name="physics_min">Мин.</string>

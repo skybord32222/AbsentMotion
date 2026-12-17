@@ -3564,6 +3564,11 @@
     <string name="physics_batch_title">एक साथ बदलाव</string>
     <string name="physics_scope_batch">एक लेयर को बदलने के लिए उसे चुनें या एक साथ बदलाव करने के लिए ऐसे कई ऑब्जेक्ट चुनें जिनमें फ़िज़िक्स चालू है।</string>
     <string name="physics_bake_help">सिमुलेशन लागू करने पर चुनी गई रेंज में स्थान और घुमाव के कीफ़्रेम जुड़ते हैं जिन्हें आप बदल सकते हैं।</string>
+    <string name="physics_range_extend">सक्रिय क्लिप को सीमा तक बढ़ाएँ</string>
+    <string name="physics_range_help">शुरुआत और अंत के फ़्रेम शामिल हैं और क्लिप की लंबाई पर निर्भर नहीं हैं। क्लिप न बढ़ाने पर हर बॉडी सिर्फ़ अपनी क्लिप में सक्रिय रहती है। बढ़ाव सिर्फ़ बेक करते समय होता है और समय-लॉक क्लिप नहीं बदलतीं।</string>
+    <string name="physics_range_invalid">क्रम में शून्य या उससे बड़े फ़्रेम नंबर डालें। सीमा टाइमलाइन में हो और अधिकतम 500,000 फ़्रेम की हो।</string>
+    <string name="physics_range_no_output">इस सीमा में कोई सक्रिय लेयर बेक नहीं हो सकती। दूसरी सीमा चुनें या क्लिप बढ़ाना चालू करें।</string>
+    <string name="physics_range_keep_trim">लॉक की गई क्लिप, समूह और वीडियो फ़िल जैसी कुछ क्लिप की मूल ट्रिम नहीं बदलती।</string>
     <string name="physics_initial_value">शुरुआती</string>
     <string name="physics_current_value">मौजूदा</string>
     <string name="physics_min">न्यूनतम</string>

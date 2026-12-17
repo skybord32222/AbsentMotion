@@ -3520,6 +3520,11 @@
     <string name="physics_batch_title">Edit secara pukal</string>
     <string name="physics_scope_batch">Pilih satu lapisan untuk diedit atau pilih beberapa objek dengan fizik dihidupkan untuk diedit bersama.</string>
     <string name="physics_bake_help">Apabila simulasi digunakan, bingkai utama kedudukan dan putaran yang boleh diedit ditambah dalam julat pilihan.</string>
+    <string name="physics_range_extend">Panjangkan klip aktif hingga julat ini</string>
+    <string name="physics_range_help">Bingkai mula dan akhir disertakan dan tidak terhad kepada panjang klip. Tanpa pemanjangan, setiap jasad hanya aktif dalam klipnya. Klip dipanjangkan hanya apabila simulasi diterapkan, dan klip yang masanya dikunci tidak diubah.</string>
+    <string name="physics_range_invalid">Masukkan nombor bingkai bukan negatif mengikut turutan. Julat mesti muat pada garis masa dan tidak melebihi 500,000 bingkai.</string>
+    <string name="physics_range_no_output">Tiada lapisan aktif yang boleh menerima hasil simulasi dalam julat ini. Ubah julat atau aktifkan pemanjangan klip.</string>
+    <string name="physics_range_keep_trim">Sesetengah klip mengekalkan potongan asal, termasuk klip terkunci, kumpulan dan isian video.</string>
     <string name="physics_initial_value">Awal</string>
     <string name="physics_current_value">Semasa</string>
     <string name="physics_min">Min</string>

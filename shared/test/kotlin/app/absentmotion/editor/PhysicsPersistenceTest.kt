@@ -9,6 +9,62 @@ class PhysicsPersistenceTest {
     private fun box(id: Long) = Layer(XmlNode("shape", mapOf("id" to "$id", "s" to ".rect", "startTime" to "0", "endTime" to "999")))
         .withTransform("location", 50f, 25f, 7f).withProp("size", "vec2", 10f, 12f)
     private fun scene() = Scene(Scene.create("Input", 320, 200, 30, 0).node.with("totalTime", "999").copy(children = listOf(box(3).node)))
+    @Test fun userRangeHasNoClipBoundButRejectsInvalidOrUnrepresentableFrames() {
+        assertEquals(80..130, physicsFrameRange(80, 130, 30))
+        assertEquals(80..80, physicsFrameRange(80, 80, 30))
+        assertNull(physicsFrameRange(-1, 100, 30))
+        assertNull(physicsFrameRange(80, 79, 30))
+        assertNull(physicsFrameRange(80, 500_080, 30))
+        assertNull(physicsFrameRange(Int.MAX_VALUE - 1, Int.MAX_VALUE - 1, 30))
+        assertNull(physicsFrameRange(100_000_000, 100_000_001, 30))
+    }
+
+    @Test fun optInExtensionBakesBeyondSceneAndKeepsOtherClipsAndAbsoluteKeys() {
+        val authored = box(3).withTimes(100, 999)
+            .withElement(PropRef.Location, XmlNode("location").withKeyframes(listOf(
+                Keyframe(0.20f, "50,25,7"), Keyframe(0.80f, "80,25,7"))))
+        val other = box(4)
+        val locked = box(5).withLock("timing")
+        val input = scene().withLayers(listOf(authored, other, locked))
+        val range = 0..43
+        assertTrue(input.lastFrame < range.last)
+        assertEquals(29, physicsBody(input, authored, range.first, range.last, false)!!.last)
+        val extended = physicsExtendedScene(input, setOf(3L, 5L), range)
+        val extendedBody = extended.layer(3)!!
+        assertEquals(0, extendedBody.startTime)
+        assertEquals(43, extended.lastFrame)
+        assertEquals(other.node, extended.layer(4)!!.node)
+        assertEquals(locked.node, extended.layer(5)!!.node)
+        assertEquals(authored.keyframes(PropRef.Location).map { authored.timeOf(it.t) },
+            extendedBody.keyframes(PropRef.Location).map { extendedBody.timeOf(it.t) })
+
+        val body = physicsBody(extended, extendedBody, range.first, range.last, false)!!
+        assertEquals(range.first, body.first)
+        assertEquals(range.last, body.last)
+        val samples = buildMap { simulatePhysics(listOf(body), range.first, range.last, extended.fps) { f, poses -> put(f, poses) } }
+        val result = Scene.parse(transferPhysicsBake(extended, bakePhysics(extended, samples, setOf(3)), setOf(3), range) {}.toXml())
+        assertEquals(43, result.lastFrame)
+        for (f in range) {
+            val actual = result.layer(3)!!.at(result.frameTime(f), result.fps)
+            val expected = samples.getValue(f).getValue(3)
+            assertEquals(expected.x, actual.location[0].toDouble(), 0.02)
+            assertEquals(expected.y, actual.location[1].toDouble(), 0.02)
+        }
+        assertEquals(other.node, result.layer(4)!!.node)
+        assertEquals(locked.node, result.layer(5)!!.node)
+    }
+
+    @Test fun explicitExtensionRangeCanBeSavedBeforeTheCompositionIsChanged() {
+        val original = scene()
+        val setting = PhysicsRecord(WorkspaceSetup(WorldSettings()), 80, 100, emptyMap(), extendClips = true)
+        val restored = Scene.parse(original.withPhysicsRecord(setting).toXml())
+        assertEquals(setting, restored.physicsRecord().record)
+        assertEquals(original.lastFrame, restored.lastFrame)
+        assertEquals(original.layers, restored.layers)
+        assertFalse(Scene.parse(original.withPhysicsRecord(setting.copy(extendClips = false)).toXml())
+            .physicsRecord().record!!.extendClips)
+    }
+
     @Test fun dormantAndDrivenProduceEditableOrdinaryTracksMatchingEveryPreviewFrame() {
         val original=scene()
         for(mode in listOf(BodyBehavior.Dormant,BodyBehavior.Driven)) {

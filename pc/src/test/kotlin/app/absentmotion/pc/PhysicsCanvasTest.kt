@@ -103,6 +103,39 @@ class PhysicsCanvasTest {
         } finally { executor.shutdownNow();engine.close();if(prior==null)System.clearProperty("am.data") else System.setProperty("am.data",prior);dir.deleteRecursively() }
     }
 
+    @Test fun rangeFieldsAcceptFramesBeyondTheCompositionAndRejectAReversedRange() = runComposeUiTest {
+        val dir = java.nio.file.Files.createTempDirectory("physics-workspace-range").toFile()
+        val executor = java.util.concurrent.Executors.newSingleThreadScheduledExecutor()
+        val engine = app.absentmotion.engine.EngineThread(0).apply { close() }
+        try {
+            val scene = app.absentmotion.model.Scene.create("Range", 240, 160, 24, 0)
+            val store = app.absentmotion.library.ProjectStore(dir.resolve("data"))
+            val id = store.create(scene)
+            val saver = app.absentmotion.library.ProjectSaver(id, store, app.absentmotion.library.Recovery(dir.resolve("recovery")), {}, executor)
+            val state = app.absentmotion.editor.EditorState(id, scene, store, engine, app.absentmotion.library.AppSettings(android.content.Context()), saver)
+            assertEquals(0, scene.lastFrame)
+            setContent { PhysicsWorkspace(state, close = {}) }
+            onNodeWithTag("physics-output").performClick()
+            val first = onNodeWithTag("physics-range-start")
+            val last = onNodeWithTag("physics-range-end")
+            val apply = onNodeWithTag("physics-range-apply")
+            first.performScrollTo().performTextReplacement("80")
+            apply.assertIsNotEnabled()
+            last.performScrollTo().performTextReplacement("130")
+            apply.assertIsEnabled()
+            first.performScrollTo().performTextReplacement("-1")
+            apply.assertIsNotEnabled()
+            first.performScrollTo().performTextReplacement("80")
+            apply.performClick()
+            onNodeWithTag("physics-frame-status").assertTextContains("80 / 130", substring = true)
+            runOnIdle { assertEquals(scene.node, state.project.node); assertFalse(state.canUndo) }
+        } finally {
+            executor.shutdownNow()
+            engine.close()
+            dir.deleteRecursively()
+        }
+    }
+
     @Test fun toolRailMovesUnderTheCanvasAndKeepsTheSelectedToolAndOverlayState() = runComposeUiTest {
         var wide by mutableStateOf(true)
         var tool by mutableStateOf(PreviewTool.Pick)

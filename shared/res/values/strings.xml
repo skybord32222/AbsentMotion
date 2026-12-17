@@ -3607,4 +3607,9 @@
     <string name="physics_ping_pong">Alternate direction</string>
     <string name="physics_expand_panel">Expand panel</string>
     <string name="physics_collapse_panel">Collapse panel</string>
+    <string name="physics_range_extend">Extend enabled clips to range</string>
+    <string name="physics_range_help">Start and End are inclusive frame numbers, independent of clip length. Without extension, each body is active only within its clip. Extension happens only when you bake and does not change timing-locked clips.</string>
+    <string name="physics_range_invalid">Enter non-negative frames in order. The range must fit the timeline and contain at most 500,000 frames.</string>
+    <string name="physics_range_no_output">No enabled layer can be baked in this range. Choose another range or enable clip extension.</string>
+    <string name="physics_range_keep_trim">Some clips keep their original trims (for example, locked clips, groups, and video fills).</string>
 </resources>

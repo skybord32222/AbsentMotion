@@ -3564,6 +3564,11 @@
     <string name="physics_batch_title">Sabayang pag-edit</string>
     <string name="physics_scope_batch">Pumili ng layer na ie-edit o pumili ng ilang bagay na may physics para sabay na i-edit.</string>
     <string name="physics_bake_help">Kapag inilapat ang simulation, madaragdagan ang napiling saklaw ng mga nae-edit na keyframe para sa posisyon at pag-ikot.</string>
+    <string name="physics_range_extend">Pahabain ang mga aktibong clip hanggang sa saklaw</string>
+    <string name="physics_range_help">Kasama ang una at huling frame, at hindi nakadepende sa haba ng clip. Kung hindi pahahabain, aktibo lang ang bawat body sa sarili nitong clip. Sa pag-bake lang nagbabago ang haba at hindi gagalawin ang mga clip na naka-lock ang timing.</string>
+    <string name="physics_range_invalid">Maglagay ng mga hindi negatibong numero ng frame nang sunod-sunod. Dapat magkasya sa timeline ang saklaw at hindi lalampas sa 500,000 frame.</string>
+    <string name="physics_range_no_output">Walang aktibong layer na maaaring i-bake sa saklaw na ito. Baguhin ang saklaw o paganahin ang pagpapahaba ng clip.</string>
+    <string name="physics_range_keep_trim">Hindi mababago ang trim ng ilang clip, gaya ng mga naka-lock, grupo, at video fill.</string>
     <string name="physics_initial_value">Simula</string>
     <string name="physics_current_value">Kasalukuyan</string>
     <string name="physics_min">Min</string>

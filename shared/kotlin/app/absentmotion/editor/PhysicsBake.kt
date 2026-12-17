@@ -6,6 +6,43 @@ import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.sin
 
+// Bound the work and keep both the final sample and the following frame edge
+// representable in the editor's non-negative Int-millisecond timeline.
+internal const val PHYSICS_PREVIEW_BUDGET = 500_000L
+
+internal fun physicsFrameRange(first: Int, last: Int, fps: Int): IntRange? {
+    if (fps <= 0 || first < 0 || last < first || last.toLong() - first + 1 > PHYSICS_PREVIEW_BUDGET) return null
+    val next = last.toLong() + 1
+    if (2 * next + 1 > Int.MAX_VALUE || next * 1000 / fps > Int.MAX_VALUE) return null
+    return first..last
+}
+
+// Extend with the editor's ordinary trim operation: native keys keep their
+// project times instead of being stretched over the added frames.
+internal fun physicsExtendedLayer(scene: Scene, layer: Layer, range: IntRange): Layer {
+    // Group and video source clocks can have independent limits. The range
+    // is still valid, but do not implicitly change those clips' source offsets.
+    if (layer.hidden || layer.timingLocked || layer.kind !in setOf("shape", "drawing", "text") || layer.mediaFill?.video == true) return layer
+    val activeStart = scene.firstShownFrame(layer.startTime)
+    val activeEnd = scene.lastShownFrame(layer.endTime)
+    if (range.first >= activeStart && range.last <= activeEnd) return layer
+    val first = minOf(range.first, activeStart)
+    val last = maxOf(range.last, activeEnd)
+    if (physicsFrameRange(first, last, scene.fps) == null) return layer
+    val start = if (range.first < activeStart) scene.frameStart(range.first) else layer.startTime
+    val end = if (range.last > activeEnd) scene.frameEnd(range.last) else layer.endTime
+    return layer.withTimes(start, end)
+}
+
+internal fun physicsExtendedScene(scene: Scene, ids: Set<Long>, range: IntRange): Scene {
+    if (ids.isEmpty()) return scene
+    val changes = scene.layers.filter { it.id in ids }.mapNotNull { layer ->
+        val extended = physicsExtendedLayer(scene, layer, range)
+        (layer.id to extended).takeIf { extended.node !== layer.node }
+    }.toMap()
+    return if (changes.isEmpty()) scene else scene.updateAll(changes.keys) { changes.getValue(it.id) }
+}
+
 internal fun physicsBody(scene: Scene, layer: Layer, first: Int, last: Int, fixed: Boolean, options: BodySettings = BodySettings(), outline: List<Contour>? = null): PhysicsBody? {
     if (layer.hidden || layer.locked || layer.kind !in setOf("shape","drawing","text","embedScene")) return null
     val start = maxOf(first, scene.firstShownFrame(layer.startTime))

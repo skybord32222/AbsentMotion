@@ -3564,6 +3564,11 @@
     <string name="physics_batch_title">Toplu düzenleme</string>
     <string name="physics_scope_batch">Düzenlemek için bir katman seçin veya fiziği açık olan birden fazla cismi birlikte düzenleyin.</string>
     <string name="physics_bake_help">Simülasyon uygulandığında seçilen aralığa düzenlenebilir konum ve dönüş anahtar kareleri eklenir.</string>
+    <string name="physics_range_extend">Etkin klipleri aralığa kadar uzat</string>
+    <string name="physics_range_help">Başlangıç ve bitiş kareleri dahildir ve klip süresine bağlı değildir. Uzatma olmadan her cisim yalnızca kendi klibi içinde etkindir. Uzatma yalnızca simülasyon uygulanırken yapılır; zamanlaması kilitli klipler değişmez.</string>
+    <string name="physics_range_invalid">Negatif olmayan kare numaralarını sırayla girin. Aralık zaman çizelgesine sığmalı ve en fazla 500.000 kare içermelidir.</string>
+    <string name="physics_range_no_output">Bu aralıkta simülasyonun uygulanabileceği etkin katman yok. Aralığı değiştirin veya klip uzatmayı açın.</string>
+    <string name="physics_range_keep_trim">Kilitli klipler, gruplar ve video dolguları gibi bazı klipler özgün kırpma sınırlarını korur.</string>
     <string name="physics_initial_value">Başlangıç</string>
     <string name="physics_current_value">Geçerli</string>
     <string name="physics_min">En az</string>

@@ -3564,6 +3564,11 @@
     <string name="physics_batch_title">ویرایش گروهی</string>
     <string name="physics_scope_batch">یک لایه را برای ویرایش انتخاب کنید یا چند جسم را که فیزیک آن‌ها فعال است با هم ویرایش کنید.</string>
     <string name="physics_bake_help">با اعمال شبیه‌سازی، فریم‌های کلیدی قابل ویرایش برای موقعیت و چرخش به بازهٔ انتخابی اضافه می‌شوند.</string>
+    <string name="physics_range_extend">گسترش کلیپ‌های فعال تا محدوده</string>
+    <string name="physics_range_help">فریم‌های آغاز و پایان هر دو حساب می‌شوند و به طول کلیپ وابسته نیستند. بدون گسترش، هر جسم تنها در کلیپ خودش فعال است. گسترش فقط هنگام ثبت شبیه‌سازی انجام می‌شود و زمان‌بندی قفل‌شده را تغییر نمی‌دهد.</string>
+    <string name="physics_range_invalid">شماره‌های نامنفی فریم را به ترتیب وارد کنید. محدوده باید در خط زمان بگنجد و حداکثر ۵۰۰٬۰۰۰ فریم باشد.</string>
+    <string name="physics_range_no_output">در این محدوده لایهٔ فعالی برای ثبت نتیجه نیست. محدوده را عوض کنید یا گسترش کلیپ‌ها را فعال کنید.</string>
+    <string name="physics_range_keep_trim">برخی کلیپ‌ها، مانند کلیپ‌های قفل‌شده، گروه‌ها و پُرکننده‌های ویدئویی، برش اصلی خود را حفظ می‌کنند.</string>
     <string name="physics_initial_value">اولیه</string>
     <string name="physics_current_value">کنونی</string>
     <string name="physics_min">کمینه</string>

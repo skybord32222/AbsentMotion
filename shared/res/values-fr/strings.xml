@@ -3608,6 +3608,11 @@
     <string name="physics_batch_title">Modification par lot</string>
     <string name="physics_scope_batch">Sélectionnez un calque pour le modifier, ou plusieurs corps dont la physique est activée pour les modifier ensemble.</string>
     <string name="physics_bake_help">Appliquer la simulation ajoute des images clés de position et de rotation modifiables dans la plage choisie.</string>
+    <string name="physics_range_extend">Étendre les clips actifs à la plage</string>
+    <string name="physics_range_help">Les images de début et de fin sont incluses et indépendantes de la durée du clip. Sans extension, chaque corps est actif uniquement pendant son clip. L’extension se fait à l’application de la simulation et ne change pas les clips dont la durée est verrouillée.</string>
+    <string name="physics_range_invalid">Saisissez des numéros d’image positifs ou nuls dans l’ordre. La plage doit tenir dans la timeline et ne pas dépasser 500 000 images.</string>
+    <string name="physics_range_no_output">Aucun calque actif ne peut être converti en images clés dans cette plage. Changez de plage ou activez l’extension des clips.</string>
+    <string name="physics_range_keep_trim">Certains clips gardent leur découpe, notamment les clips verrouillés, les groupes et les remplissages vidéo.</string>
     <string name="physics_initial_value">Initiale</string>
     <string name="physics_current_value">Actuelle</string>
     <string name="physics_min">Min.</string>

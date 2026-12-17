@@ -3520,6 +3520,11 @@
     <string name="physics_batch_title">一括編集</string>
     <string name="physics_scope_batch">レイヤーを選ぶと個別に編集できます。物理演算が有効な物体は、複数選んでまとめて編集できます。</string>
     <string name="physics_bake_help">シミュレーションを適用すると、指定した範囲に編集可能な位置と回転のキーフレームが追加されます。</string>
+    <string name="physics_range_extend">有効なクリップを範囲まで延長</string>
+    <string name="physics_range_help">開始と終了のフレームを含み、クリップの長さに制限されません。延長しない場合、物体はクリップの表示中だけ有効です。延長はベイク時に行われ、タイミングがロックされたクリップは変わりません。</string>
+    <string name="physics_range_invalid">0 以上のフレーム番号を順番に入力してください。範囲はタイムライン内で、最大 500,000 フレームです。</string>
+    <string name="physics_range_no_output">この範囲でベイクできる有効なレイヤーがありません。範囲を変更するか、クリップの延長を有効にしてください。</string>
+    <string name="physics_range_keep_trim">ロックされたクリップ、グループ、動画塗りつぶしなどは元のトリミングを維持します。</string>
     <string name="physics_initial_value">初期値</string>
     <string name="physics_current_value">現在値</string>
     <string name="physics_min">最小値</string>

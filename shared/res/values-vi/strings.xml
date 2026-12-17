@@ -3520,6 +3520,11 @@
     <string name="physics_batch_title">Chỉnh sửa hàng loạt</string>
     <string name="physics_scope_batch">Chọn một lớp để chỉnh sửa hoặc chọn nhiều vật thể đã bật vật lý để chỉnh sửa cùng lúc.</string>
     <string name="physics_bake_help">Khi áp dụng mô phỏng, các khung hình chính về vị trí và góc xoay có thể chỉnh sửa sẽ được thêm vào khoảng đã chọn.</string>
+    <string name="physics_range_extend">Kéo dài clip đang bật đến phạm vi này</string>
+    <string name="physics_range_help">Khung đầu và khung cuối đều được tính, không phụ thuộc độ dài clip. Nếu không kéo dài, mỗi vật thể chỉ hoạt động trong clip của mình. Clip chỉ đổi độ dài khi áp dụng mô phỏng; các clip khóa thời gian không đổi.</string>
+    <string name="physics_range_invalid">Nhập số khung hình không âm theo thứ tự. Phạm vi phải nằm trong dòng thời gian và không vượt quá 500.000 khung hình.</string>
+    <string name="physics_range_no_output">Không có lớp đang bật nào có thể nhận kết quả mô phỏng trong phạm vi này. Hãy đổi phạm vi hoặc bật kéo dài clip.</string>
+    <string name="physics_range_keep_trim">Một số clip giữ nguyên phần cắt, chẳng hạn clip bị khóa, nhóm và lớp tô bằng video.</string>
     <string name="physics_initial_value">Ban đầu</string>
     <string name="physics_current_value">Hiện tại</string>
     <string name="physics_min">Tối thiểu</string>

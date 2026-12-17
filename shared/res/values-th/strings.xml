@@ -3520,6 +3520,11 @@
     <string name="physics_batch_title">แก้ไขพร้อมกัน</string>
     <string name="physics_scope_batch">เลือกเลเยอร์เพื่อแก้ไขทีละรายการ หรือเลือกวัตถุหลายชิ้นที่เปิดใช้ฟิสิกส์เพื่อแก้ไขพร้อมกัน</string>
     <string name="physics_bake_help">เมื่อนำผลการจำลองไปใช้ ระบบจะเพิ่มคีย์เฟรมตำแหน่งและการหมุนที่แก้ไขได้ในช่วงที่เลือก</string>
+    <string name="physics_range_extend">ขยายคลิปที่เปิดใช้ให้ครอบคลุมช่วง</string>
+    <string name="physics_range_help">ช่วงนี้รวมเฟรมเริ่มต้นและเฟรมสุดท้าย โดยไม่ขึ้นกับความยาวคลิป หากไม่ขยาย วัตถุจะทำงานเฉพาะในคลิปของตน การขยายจะเกิดเมื่อบันทึกผลจำลองเท่านั้น และไม่เปลี่ยนคลิปที่ล็อกเวลาไว้</string>
+    <string name="physics_range_invalid">ใส่หมายเลขเฟรมที่ไม่ติดลบตามลำดับ ช่วงต้องอยู่ในไทม์ไลน์และไม่เกิน 500,000 เฟรม</string>
+    <string name="physics_range_no_output">ไม่มีเลเยอร์ที่เปิดใช้และบันทึกผลจำลองได้ในช่วงนี้ ให้เปลี่ยนช่วงหรือเปิดการขยายคลิป</string>
+    <string name="physics_range_keep_trim">บางคลิปจะคงขอบตัดเดิม เช่น คลิปที่ล็อกไว้ กลุ่ม และการเติมวิดีโอ</string>
     <string name="physics_initial_value">ค่าเริ่มต้น</string>
     <string name="physics_current_value">ค่าปัจจุบัน</string>
     <string name="physics_min">ต่ำสุด</string>

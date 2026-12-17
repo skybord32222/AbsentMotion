@@ -3608,6 +3608,11 @@
     <string name="physics_batch_title">Modifica in gruppo</string>
     <string name="physics_scope_batch">Seleziona un livello da modificare oppure più corpi con la fisica attiva per modificarli insieme.</string>
     <string name="physics_bake_help">Applicando la simulazione si aggiungono fotogrammi chiave modificabili di posizione e rotazione nell’intervallo scelto.</string>
+    <string name="physics_range_extend">Estendi le clip attive fino all’intervallo</string>
+    <string name="physics_range_help">I fotogrammi iniziale e finale sono inclusi e non dipendono dalla durata della clip. Senza estensione, ogni corpo è attivo solo nella sua clip. Le clip si estendono solo quando applichi la simulazione; quelle con durata bloccata non cambiano.</string>
+    <string name="physics_range_invalid">Inserisci numeri di fotogramma non negativi in ordine. L’intervallo deve rientrare nella timeline e avere al massimo 500.000 fotogrammi.</string>
+    <string name="physics_range_no_output">Non puoi applicare la simulazione a nessun livello attivo in questo intervallo. Cambia intervallo o attiva l’estensione.</string>
+    <string name="physics_range_keep_trim">Alcune clip mantengono i tagli originali, per esempio quelle bloccate, i gruppi e i riempimenti video.</string>
     <string name="physics_initial_value">Iniziale</string>
     <string name="physics_current_value">Attuale</string>
     <string name="physics_min">Min</string>

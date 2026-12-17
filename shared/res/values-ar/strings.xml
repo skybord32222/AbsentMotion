@@ -3740,6 +3740,11 @@
     <string name="physics_batch_title">تعديل جماعي</string>
     <string name="physics_scope_batch">اختر طبقة لتعديلها، أو اختر عدة أجسام مفعّلة الفيزياء لتعديلها معًا.</string>
     <string name="physics_bake_help">عند تطبيق المحاكاة، تُضاف إطارات مفتاحية قابلة للتعديل للموضع والدوران ضمن النطاق المحدد.</string>
+    <string name="physics_range_extend">مدّد المقاطع المفعّلة إلى النطاق</string>
+    <string name="physics_range_help">إطارا البداية والنهاية مشمولان، ولا يتقيّدان بطول المقطع. من دون التمديد، ينشط الجسم خلال المقطع فقط. لا يغيّر التمديد المقاطع المقفلة زمنيًا ويُنفّذ عند تثبيت المحاكاة فقط.</string>
+    <string name="physics_range_invalid">أدخل أرقام إطارات غير سالبة بالترتيب. يجب أن يلائم النطاق الخط الزمني وألا يتجاوز 500٬000 إطار.</string>
+    <string name="physics_range_no_output">لا توجد طبقة مفعّلة يمكن تثبيت محاكاتها ضمن هذا النطاق. غيّر النطاق أو فعّل تمديد المقاطع.</string>
+    <string name="physics_range_keep_trim">تحتفظ بعض المقاطع بحدودها الأصلية، مثل المقاطع المقفلة والمجموعات وتعبئات الفيديو.</string>
     <string name="physics_initial_value">الأصلية</string>
     <string name="physics_current_value">الحالية</string>
     <string name="physics_min">الأدنى</string>

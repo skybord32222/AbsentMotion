@@ -3652,6 +3652,11 @@
     <string name="physics_batch_title">Edycja zbiorcza</string>
     <string name="physics_scope_batch">Wybierz warstwę do edycji lub kilka obiektów z włączoną fizyką, aby edytować je razem.</string>
     <string name="physics_bake_help">Po zastosowaniu symulacji w wybranym zakresie pojawią się edytowalne klatki kluczowe położenia i obrotu.</string>
+    <string name="physics_range_extend">Przedłuż aktywne klipy do zakresu</string>
+    <string name="physics_range_help">Klatki początkowa i końcowa należą do zakresu i nie zależą od długości klipu. Bez przedłużenia ciała są aktywne tylko w swoich klipach. Zmiana następuje przy zapisywaniu symulacji i omija klipy z zablokowanym czasem.</string>
+    <string name="physics_range_invalid">Wpisz nieujemne numery klatek w kolejności. Zakres musi mieścić się na osi czasu i liczyć nie więcej niż 500 000 klatek.</string>
+    <string name="physics_range_no_output">W tym zakresie nie ma aktywnej warstwy, do której można zastosować symulację. Zmień zakres lub włącz przedłużanie klipów.</string>
+    <string name="physics_range_keep_trim">Niektóre klipy zachowują pierwotne przycięcie, np. klipy z blokadą, grupy i wypełnienia wideo.</string>
     <string name="physics_initial_value">Początkowa</string>
     <string name="physics_current_value">Bieżąca</string>
     <string name="physics_min">Min.</string>

@@ -3564,6 +3564,11 @@
     <string name="physics_batch_title">একসঙ্গে সম্পাদনা</string>
     <string name="physics_scope_batch">একটি স্তর সম্পাদনা করতে সেটি বেছে নিন। একসঙ্গে সম্পাদনা করতে পদার্থবিদ্যা চালু থাকা একাধিক বস্তু বেছে নিন।</string>
     <string name="physics_bake_help">সিমুলেশন প্রয়োগ করলে বেছে নেওয়া পরিসরে অবস্থান ও ঘূর্ণনের সম্পাদনাযোগ্য কিফ্রেম যোগ হয়।</string>
+    <string name="physics_range_extend">সক্রিয় ক্লিপগুলো পরিসর পর্যন্ত বাড়ান</string>
+    <string name="physics_range_help">শুরু ও শেষ ফ্রেম দুটিই অন্তর্ভুক্ত এবং ক্লিপের দৈর্ঘ্যের উপর নির্ভর করে না। না বাড়ালে প্রতিটি বস্তু শুধু তার ক্লিপে সক্রিয় থাকে। কেবল বেক করার সময় সময়-লক না করা ক্লিপ বাড়বে।</string>
+    <string name="physics_range_invalid">ক্রম অনুযায়ী ঋণাত্মক নয় এমন ফ্রেম নম্বর দিন। পরিসরটি টাইমলাইনে ধরতে হবে এবং সর্বোচ্চ ৫০০,০০০ ফ্রেম হতে পারে।</string>
+    <string name="physics_range_no_output">এই পরিসরে বেক করার মতো সক্রিয় স্তর নেই। পরিসর বদলান বা ক্লিপ বাড়ানো চালু করুন।</string>
+    <string name="physics_range_keep_trim">লক করা ক্লিপ, গ্রুপ ও ভিডিও ফিলের মতো কিছু ক্লিপের মূল ছাঁটাই বদলায় না।</string>
     <string name="physics_initial_value">প্রাথমিক</string>
     <string name="physics_current_value">বর্তমান</string>
     <string name="physics_min">সর্বনিম্ন</string>

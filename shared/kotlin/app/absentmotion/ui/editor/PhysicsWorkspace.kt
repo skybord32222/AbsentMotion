@@ -71,11 +71,22 @@ internal fun PhysicsWorkspace(state: EditorState, close: () -> Unit) {
     val inputGate = remember { PhysicsSessionGate() }
     var applyJob by remember { mutableStateOf<Job?>(null) }
     fun dismiss() { inputGate.dismiss(); guard.dismiss(); applyJob?.cancel(); close() }
-    val first = remember { (saved.record?.first ?: state.frame).coerceIn(0, scene.lastFrame) }
-    val last = scene.lastFrame
+    val initialRange = remember {
+        saved.record?.let { physicsFrameRange(it.first, it.last, scene.fps) } ?: run {
+            val end = scene.lastFrame.coerceAtLeast(0)
+            state.frame.coerceIn(0, end)..end
+        }
+    }
+    var range by remember { mutableStateOf(initialRange) }
+    val first = range.first
+    val last = range.last
     var outputSheet by remember { mutableStateOf(false) }
-    var from by remember { mutableIntStateOf((saved.record?.outputFirst ?: first).coerceIn(first,last)) }
-    var until by remember { mutableIntStateOf((saved.record?.last ?: last).coerceIn(first,last)) }
+    var outputRange by remember {
+        mutableStateOf((saved.record?.outputFirst ?: first).coerceIn(first, last)..last)
+    }
+    val from = outputRange.first
+    val until = outputRange.last
+    var extendClips by remember { mutableStateOf(saved.record?.extendClips ?: false) }
     var optimise by remember { mutableStateOf(saved.record?.optimise ?: true) }
     var blur by remember { mutableStateOf(saved.record?.blur ?: false) }
     var positionError by remember { mutableDoubleStateOf(saved.record?.positionError ?: 0.5) }
@@ -86,21 +97,30 @@ internal fun PhysicsWorkspace(state: EditorState, close: () -> Unit) {
         saved.record?.inputs.orEmpty()))) }
     val draft = history.current
     val setup = draft.setup
-    val input = remember(scene, draft.inputs, first) { physicsSimulationSource(scene, draft.inputs, first) }
+    val source = remember(scene, draft.inputs) { physicsSimulationSource(scene, draft.inputs, 0) }
+    val selected = setup.enabled
+    val input = remember(source, selected.keys, outputRange, extendClips) {
+        if (extendClips) physicsExtendedScene(source, selected.keys, outputRange) else source
+    }
     val geometryOptions = setup.properties.mapValues { it.value.geometry to it.value.precision }
-    var available by remember(input, geometryOptions, first, last) { mutableStateOf(emptyMap<Long,PhysicsBody>()) }
-    var geometryReady by remember(input, geometryOptions, first, last) { mutableStateOf(false) }
-    LaunchedEffect(input, geometryOptions, first, last) {
+    val prospective = if (extendClips) selected.keys else emptySet()
+    var available by remember(input, geometryOptions, first, last, outputRange, extendClips, prospective) { mutableStateOf(emptyMap<Long,PhysicsBody>()) }
+    var geometryReady by remember(input, geometryOptions, first, last, outputRange, extendClips, prospective) { mutableStateOf(false) }
+    LaunchedEffect(input, geometryOptions, first, last, outputRange, extendClips, prospective) {
         available = withContext(Dispatchers.Default) {
             buildMap {
-                for (layer in input.layers) {
+                for (original in source.layers) {
                     currentCoroutineContext().ensureActive()
-                    val live = scene.layer(layer.id)
-                    if (live == null || live.kind != layer.kind || live.node["parent"] != layer.node["parent"] || live.startTime != layer.startTime || live.endTime != layer.endTime) continue
+                    val live = scene.layer(original.id)
+                    if (live == null || live.kind != original.kind || live.node["parent"] != original.node["parent"] || live.startTime != original.startTime || live.endTime != original.endTime) continue
+                    // Let a layer be selected even when it is currently outside the range,
+                    // if enabling it would bring it into the explicit extension preview.
+                    val layer = if (extendClips && original.id !in selected) physicsExtendedLayer(input, original, outputRange)
+                                else input.layer(original.id) ?: continue
                     val option = geometryOptions[layer.id]
                     val native = if (layer.kind=="text" && option?.first!=ColliderMode.Bounds && layer.node.child("content")==live.node.child("content") &&
                         listOf("font","size","wrapWidth","align").all { layer.node[it]==live.node[it] }) {
-                        val at=input.frameTime(maxOf(first,input.firstShownFrame(layer.startTime)))
+                        val at=input.frameTime(maxOf(first,input.firstShownFrame(layer.startTime))).coerceIn(live.startTime, live.endTime)
                         try { state.engine.layerOutline(layer.id,at)?.takeIf { it.length <= 200_000 }?.let { parseSvgPath(it).withHoles() } }
                         catch(e: CancellationException) { throw e } catch (_: Exception) { null }
                     } else null
@@ -112,7 +132,6 @@ internal fun PhysicsWorkspace(state: EditorState, close: () -> Unit) {
         }
         geometryReady = true
     }
-    val selected = setup.enabled
     val dead = setup.dead
     val bodySettings = setup.properties
     val world = setup.world
@@ -149,18 +168,18 @@ internal fun PhysicsWorkspace(state: EditorState, close: () -> Unit) {
     val bodies = remember(selected, bodySettings, setup.poses, available) { selected.mapNotNull { (id, fixed) -> available[id]?.copy(fixed = fixed, settings = bodySettings[id] ?: BodySettings())?.placed(setup.poses[id]) } }
     val bodiesById = remember(bodies) { bodies.associateBy { it.id } }
     fun colliderLabel(id:Long)=physicsColliderLabel(bodiesById[id],frame,geometryReady,id in available)
-    var cache by remember(bodies, world) { mutableStateOf<Pair<Map<Int, Map<Long, PhysicsPose>>, Map<Int, List<PhysicsContact>>>?>(null) }
-    val computed = remember(bodies, world) { java.util.concurrent.atomic.AtomicInteger(0) }
-    var missingDest by remember(bodies,world) { mutableStateOf(emptySet<Pair<Long,Long>>()) }
-    var progress by remember(bodies, world) { mutableFloatStateOf(0f) }
-    LaunchedEffect(bodies, world, cache, failed) {
+    var cache by remember(bodies, world, range) { mutableStateOf<Pair<Map<Int, Map<Long, PhysicsPose>>, Map<Int, List<PhysicsContact>>>?>(null) }
+    val computed = remember(bodies, world, range) { java.util.concurrent.atomic.AtomicInteger(0) }
+    var missingDest by remember(bodies, world, range) { mutableStateOf(emptySet<Pair<Long,Long>>()) }
+    var progress by remember(bodies, world, range) { mutableFloatStateOf(0f) }
+    LaunchedEffect(bodies, world, range, cache, failed) {
         while (bodies.isNotEmpty() && cache == null && !failed) {
             progress = computed.get().toFloat() / (last.toLong() - first + 1)
             delay(80)
         }
     }
     val stale = state.scene.node !== scene.node
-    LaunchedEffect(bodies, world) {
+    LaunchedEffect(bodies, world, range) {
         frame = first
         playing = false
         failed = false
@@ -170,9 +189,10 @@ internal fun PhysicsWorkspace(state: EditorState, close: () -> Unit) {
         try {
             cache = withContext(Dispatchers.Default) {
                 val job = currentCoroutineContext()
+                if (physicsFrameRange(first, last, scene.fps) == null) throw PhysicsPreviewLimit()
                 val frames = last.toLong() - first + 1
                 val entries = bodies.sumOf { it.last.toLong() - it.first + 1 }
-                if (frames + entries > 500_000L) throw PhysicsPreviewLimit()
+                if (frames + entries > PHYSICS_PREVIEW_BUDGET) throw PhysicsPreviewLimit()
                 val events = mutableMapOf<Int, MutableList<PhysicsContact>>()
                 var count=0
                 val missing=linkedSetOf<Pair<Long,Long>>()
@@ -191,15 +211,22 @@ internal fun PhysicsWorkspace(state: EditorState, close: () -> Unit) {
         catch (_: PhysicsPreviewLimit) { limited = true; failed = true }
         catch (_: Exception) { failed = true }
     }
-    LaunchedEffect(playing, loop) {
+    LaunchedEffect(playing, loop, range) {
         while (playing && last > first && (loop || frame < last)) {
             delay((1000L / scene.fps).coerceAtLeast(1))
             frame = previewStep(frame, 1, first..last, loop)
         }
         playing = false
     }
-    fun record(target: app.absentmotion.model.Scene) = PhysicsRecord(setup, first, until, draft.inputs,
-        draft.inputs.keys.mapNotNull { id -> target.layer(id)?.let { id to physicsInputStamp(it) } }.toMap(), from, optimise, blur, positionError, angleError)
+    fun record(target: app.absentmotion.model.Scene, extended: Set<Long> = emptySet()): PhysicsRecord {
+        // Capture extension timings from the authored source, not newly baked transforms.
+        val authored = draft.inputs.mapValues { (id, old) ->
+            if (id in extended) input.layer(id)?.let(::capturePhysicsInput) ?: old else old
+        }
+        return PhysicsRecord(setup, first, until, authored,
+            authored.keys.mapNotNull { id -> target.layer(id)?.let { id to physicsInputStamp(it) } }.toMap(),
+            from, optimise, blur, positionError, angleError, extendClips)
+    }
     fun requestExit() {
         if (inputGate.stopBake { applyJob?.cancel() }) return
         if (dirty) exitSheet = true else dismiss()
@@ -235,10 +262,13 @@ internal fun PhysicsWorkspace(state: EditorState, close: () -> Unit) {
         }
     }
     val export=bodies.filter { it.settings.exportContacts }.map { it.id }.toSet()
-    val canApply = cache != null && (!toCopy || openCopy != null) && !stale && !baking && (export.isNotEmpty() || bodies.any { !it.fixed || (setup.poses[it.id] ?: Placement()) != Placement() })
+    val outputBodies = bodies.filter { it.first <= outputRange.last && it.last >= outputRange.first &&
+        (it.id in export || !it.fixed || (setup.poses[it.id] ?: Placement()) != Placement()) }
+    val canApply = cache != null && (!toCopy || openCopy != null) && !stale && !baking && outputBodies.isNotEmpty()
     fun performApply() {
         if (!canApply) return
         val samples = cache?.first ?: return
+        val bakeRange = outputRange
         val dynamic = bodies.filter { !it.fixed || (setup.poses[it.id] ?: Placement()) != Placement() }.map { it.id }.toSet()
         playing = false
         if (!inputGate.beginBake()) return
@@ -253,13 +283,18 @@ internal fun PhysicsWorkspace(state: EditorState, close: () -> Unit) {
             try {
                 val contacts = cache?.second?.keys.orEmpty().flatMap { listOf(it - 1, it, it + 1) }.toSet()
                 val options = PhysicsBakeOptions(optimise, positionError, angleError, contacts, blur)
-                val range = from..until
-                check(bodies.any { (it.id in dynamic || it.id in export) && it.first <= range.last && it.last >= range.first })
                 val result = withContext(Dispatchers.Default) {
                     val job = currentCoroutineContext()
-                    val baked = bakePhysics(input, samples.filterKeys { it in range }, dynamic, options) { job.ensureActive() }
-                    val destination = transferPhysicsBake(scene, baked, dynamic, range) { job.ensureActive() }.writeContactTracks(export,range,cache?.second?.values.orEmpty().flatten()) { job.ensureActive() }
-                    if (saveSettings && (!saved.warning || saved.record != null)) destination.withPhysicsRecord(record(destination)) else destination
+                    val baked = bakePhysics(input, samples.filterKeys { it in bakeRange }, dynamic, options) { job.ensureActive() }
+                    val target = if (extendClips) physicsExtendedScene(scene, bodiesById.keys, bakeRange) else scene
+                    val destination = transferPhysicsBake(target, baked, dynamic, bakeRange) { job.ensureActive() }
+                        .writeContactTracks(export, bakeRange, cache?.second?.values.orEmpty().flatten()) { job.ensureActive() }
+                    val extended = bodiesById.keys.filterTo(mutableSetOf()) { id ->
+                        val before = scene.layer(id)
+                        val after = target.layer(id)
+                        before?.startTime != after?.startTime || before?.endTime != after?.endTime
+                    }
+                    if (saveSettings && (!saved.warning || saved.record != null)) destination.withPhysicsRecord(record(destination, extended)) else destination
                 }
                 if (copyRequested) {
                     val job = currentCoroutineContext()
@@ -341,8 +376,8 @@ internal fun PhysicsWorkspace(state: EditorState, close: () -> Unit) {
                     }
                 } }
             },confirmButton={PhysicsAction(onClick={showTrack=false}) { stringResource(R.string.cancel)}})
-            if (last > first) app.absentmotion.ui.editor.panels.ThinSlider(modifier=Modifier.fillMaxWidth(),value = frame.toFloat(), onValueChange = { playing = false; frame = it.toInt() },
-                valueRange = first.toFloat()..last.toFloat(), enabled = cache != null && !baking)
+            if (last > first) app.absentmotion.ui.editor.panels.ThinSlider(modifier=Modifier.fillMaxWidth(),value = (frame - first).coerceIn(0, last - first).toFloat(), onValueChange = { playing = false; frame = first + it.toInt() },
+                valueRange = 0f..(last - first).toFloat(), enabled = cache != null && !baking)
                 }
             }
             val visibilityLabel=stringResource(R.string.effects_visibility)
@@ -517,6 +552,9 @@ internal fun PhysicsWorkspace(state: EditorState, close: () -> Unit) {
             triggerProblem?.let { problem -> Text((scene.layer(problem.bodyId)?.shownName() ?: problem.bodyId.toString()) + ": " + stringResource(if(problem.missingKeys) R.string.physics_source_missing else R.string.physics_sensor_missing)) }
             if (stale || failed) Text(stringResource(if (stale) R.string.physics_stale else R.string.physics_failed))
 
+            if (geometryReady && selected.isNotEmpty() && outputBodies.isEmpty()) Text(stringResource(R.string.physics_range_no_output))
+            else if (geometryReady && extendClips && (bodies.size < selected.size || bodies.any { it.first > from || it.last < until }))
+                Text(stringResource(R.string.physics_range_keep_trim))
             if (saved.warning || geometryReady && selected.keys.any { it !in available }) Text(stringResource(R.string.physics_source_warning))
             }
             PhysicsProgressStatus(!geometryReady,baking && !stale && !failed,bodies.isNotEmpty() && cache==null && !stale && !failed,progress)
@@ -537,8 +575,10 @@ internal fun PhysicsWorkspace(state: EditorState, close: () -> Unit) {
         var duplicate by remember { mutableStateOf(toCopy) }
         var reduce by remember { mutableStateOf(optimise) }
         var enableBlur by remember { mutableStateOf(blur) }
-        val start = params[0].toIntOrNull()?.takeIf { it in first..last }
-        val end = params[1].toIntOrNull()?.takeIf { it in (start ?: first)..last }
+        var extend by remember { mutableStateOf(extendClips) }
+        val start = params[0].trim().toIntOrNull()?.takeIf { it >= 0 }
+        val end = params[1].trim().toIntOrNull()?.takeIf { it >= 0 }
+        val editedRange = if (start != null && end != null) physicsFrameRange(start, end, scene.fps) else null
         val px = params[2].toDoubleOrNull()?.takeIf { it.isFinite() && it in 0.0..100.0 }
         val deg = params[3].toDoubleOrNull()?.takeIf { it.isFinite() && it in 0.0..360.0 }
         PhysicsPrompt(onDismissRequest = { outputSheet = false }, title = { Text(stringResource(R.string.physics_bake_options)) },
@@ -556,14 +596,30 @@ internal fun PhysicsWorkspace(state: EditorState, close: () -> Unit) {
                     val captured = ids.mapNotNull { id -> scene.layer(id)?.let { id to capturePhysicsInput(it) } }.toMap()
                     history = history.edit(draft.copy(inputs = captured)); dirty = true; playing = false; outputSheet = false
                 }) { stringResource(R.string.physics_recapture) }
-                val names = listOf(stringResource(R.string.start), stringResource(R.string.timing_end),
+                PhysicsFlag(stringResource(R.string.physics_range_extend), extend, !baking) { extend = it }
+                Text(stringResource(R.string.physics_range_help), style = MaterialTheme.typography.bodySmall, color = Am.OnDarkDim)
+                if (editedRange == null) Text(stringResource(R.string.physics_range_invalid), color = MaterialTheme.colorScheme.error)
+                val names = listOf(stringResource(R.string.start) + " · " + stringResource(R.string.layer_tool_frame),
+                    stringResource(R.string.timing_end) + " · " + stringResource(R.string.layer_tool_frame),
                     stringResource(R.string.caption_position) + " ±px", stringResource(R.string.puppet_rotation) + " ±°")
                 val parsed = listOf(start, end, px, deg)
                 for (i in names.indices) if (i < 2 || reduce) PhysicsField(params[i],
                     { raw -> params = params.toMutableList().also { it[i] = raw } }, label = { Text(names[i]) },
-                    singleLine = true, isError = parsed[i] == null)
-            } }, confirmButton = { PhysicsAction(enabled = start != null && end != null && (!reduce || (px != null && deg != null)), onClick = {
-                dirty = true; saveSettings = persist; from = start!!; until = end!!; toCopy = duplicate; optimise = reduce; blur = enableBlur
+                    modifier = when (i) {
+                        0 -> Modifier.testTag("physics-range-start")
+                        1 -> Modifier.testTag("physics-range-end")
+                        else -> Modifier
+                    }, singleLine = true, isError = parsed[i] == null || (i == 1 && editedRange == null))
+            } }, confirmButton = { PhysicsAction(modifier = Modifier.testTag("physics-range-apply"),
+                enabled = editedRange != null && (!reduce || (px != null && deg != null)), onClick = {
+                val next = checkNotNull(editedRange)
+                if (next != outputRange) {
+                    playing = false
+                    range = next
+                    outputRange = next
+                    frame = next.first
+                }
+                dirty = true; saveSettings = persist; extendClips = extend; toCopy = duplicate; optimise = reduce; blur = enableBlur
                 positionError = px ?: positionError; angleError = deg ?: angleError; outputSheet = false
             }) { stringResource(R.string.apply) } }, dismissButton = { PhysicsAction(onClick = { outputSheet = false }) { stringResource(R.string.cancel) } })
     }
@@ -592,7 +648,7 @@ internal fun PhysicsWorkspace(state: EditorState, close: () -> Unit) {
 @Composable
 internal fun PhysicsFrameStatus(frame:Int,last:Int,fps:Int,contacts:Int) {
     Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-        Text(stringResource(R.string.layer_tool_frame) + " $frame / $last · " + stringResource(R.string.audio_param_time) + " " + "%.2f s".format(frame.toDouble() / fps),maxLines=1)
+        Text(stringResource(R.string.layer_tool_frame) + " $frame / $last · " + stringResource(R.string.audio_param_time) + " " + "%.2f s".format(frame.toDouble() / fps), Modifier.testTag("physics-frame-status"), maxLines=1)
         Text(stringResource(R.string.physics_contacts) + ": " + contacts,maxLines=1)
     }
 }

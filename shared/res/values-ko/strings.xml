@@ -3520,6 +3520,11 @@
     <string name="physics_batch_title">일괄 편집</string>
     <string name="physics_scope_batch">레이어 하나를 선택해 편집하거나 물리 효과가 켜진 여러 물체를 선택해 함께 편집하세요.</string>
     <string name="physics_bake_help">시뮬레이션을 적용하면 선택한 구간에 편집 가능한 위치 및 회전 키프레임이 추가됩니다.</string>
+    <string name="physics_range_extend">활성 클립을 범위까지 연장</string>
+    <string name="physics_range_help">시작과 끝 프레임을 모두 포함하며 클립 길이에 제한되지 않습니다. 연장하지 않으면 각 물체는 해당 클립에서만 활성화됩니다. 베이크할 때만 연장되며 타이밍이 잠긴 클립은 변경되지 않습니다.</string>
+    <string name="physics_range_invalid">0 이상의 프레임 번호를 순서대로 입력하세요. 타임라인에 들어가는 최대 500,000프레임까지 설정할 수 있습니다.</string>
+    <string name="physics_range_no_output">이 범위에는 베이크할 활성 레이어가 없습니다. 범위를 바꾸거나 클립 연장을 켜세요.</string>
+    <string name="physics_range_keep_trim">잠긴 클립, 그룹, 동영상 채우기 등은 원래 자르기 범위를 유지합니다.</string>
     <string name="physics_initial_value">초기값</string>
     <string name="physics_current_value">현재 값</string>
     <string name="physics_min">최소</string>

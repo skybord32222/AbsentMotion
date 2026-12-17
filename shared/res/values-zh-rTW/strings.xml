@@ -3520,6 +3520,11 @@
     <string name="physics_batch_title">批次編輯</string>
     <string name="physics_scope_batch">選取一個圖層即可單獨編輯。若要批次調整，請先在「物體」中開啟物理模擬，再用下方的工具選取多個物體。</string>
     <string name="physics_bake_help">套用模擬結果後，所選時段內會產生位置和旋轉關鍵影格。你可以在時間軸上繼續編輯這些關鍵影格。</string>
+    <string name="physics_range_extend">將已啟用的圖層延長到此範圍</string>
+    <string name="physics_range_help">開始影格與結束影格均包含在範圍內，不受圖層原長度限制。不延長時，物件只在其圖層顯示期間參與模擬。只有烘焙時才會延長圖層，已鎖定時間的圖層不會改變。</string>
+    <string name="physics_range_invalid">請依序輸入非負影格編號，範圍須符合時間軸限制，最多 500,000 格。</string>
+    <string name="physics_range_no_output">此範圍內沒有可烘焙的已啟用圖層。請選擇其他範圍或啟用圖層延長。</string>
+    <string name="physics_range_keep_trim">部分圖層會保留原長度，例如已鎖定時間的圖層、群組與影片填色圖層。</string>
     <string name="physics_initial_value">初始值</string>
     <string name="physics_current_value">目前值</string>
     <string name="physics_min">最小值</string>

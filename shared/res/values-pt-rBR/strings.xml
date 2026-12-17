@@ -3608,6 +3608,11 @@
     <string name="physics_batch_title">Edição em lote</string>
     <string name="physics_scope_batch">Selecione uma camada para editar ou escolha vários corpos com a física ativada para editá-los juntos.</string>
     <string name="physics_bake_help">Ao aplicar a simulação, são adicionados quadros-chave editáveis de posição e rotação no intervalo escolhido.</string>
+    <string name="physics_range_extend">Estender os clipes ativos até o intervalo</string>
+    <string name="physics_range_help">Os quadros inicial e final estão incluídos e não dependem da duração do clipe. Sem extensão, cada corpo só fica ativo no próprio clipe. A extensão ocorre somente ao aplicar a simulação e não altera clipes com tempo bloqueado.</string>
+    <string name="physics_range_invalid">Digite números de quadro não negativos em ordem. O intervalo deve caber na linha do tempo e ter até 500.000 quadros.</string>
+    <string name="physics_range_no_output">Nenhuma camada ativa pode receber a simulação nesse intervalo. Escolha outro intervalo ou habilite a extensão dos clipes.</string>
+    <string name="physics_range_keep_trim">Alguns clipes mantêm os cortes originais, como clipes bloqueados, grupos e preenchimentos de vídeo.</string>
     <string name="physics_initial_value">Inicial</string>
     <string name="physics_current_value">Atual</string>
     <string name="physics_min">Mín.</string>

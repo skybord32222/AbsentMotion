@@ -3564,6 +3564,11 @@
     <string name="physics_batch_title">اجتماعی ترمیم</string>
     <string name="physics_scope_batch">ترمیم کے لیے ایک تہہ منتخب کریں یا ایسی کئی اشیا منتخب کریں جن کی فزکس فعال ہے تاکہ ان میں ایک ساتھ ترمیم ہو سکے۔</string>
     <string name="physics_bake_help">سمولیشن لاگو کرنے پر منتخب حد میں مقام اور گردش کے قابل تدوین کی فریم شامل ہو جاتے ہیں۔</string>
+    <string name="physics_range_extend">فعال کلپس کو منتخب حد تک بڑھائیں</string>
+    <string name="physics_range_help">شروع اور آخر کے فریم شامل ہیں اور کلپ کی لمبائی پر منحصر نہیں۔ توسیع کے بغیر ہر جسم اپنے کلپ میں ہی فعال ہے۔ کلپ صرف نتیجہ لاگو کرتے وقت بڑھتا ہے، اور مقفل ٹائمنگ والے کلپس نہیں بدلتے۔</string>
+    <string name="physics_range_invalid">غیر منفی فریم نمبر ترتیب سے درج کریں۔ حد ٹائم لائن میں ہونی چاہیے اور زیادہ سے زیادہ 500,000 فریم ہو سکتی ہے۔</string>
+    <string name="physics_range_no_output">اس حد میں نتیجہ لاگو کرنے کے لیے کوئی فعال پرت نہیں۔ حد بدلیں یا کلپ کی توسیع فعال کریں۔</string>
+    <string name="physics_range_keep_trim">کچھ کلپس، جیسے مقفل کلپس، گروپس اور ویڈیو فل، اپنی اصل تراش برقرار رکھتے ہیں۔</string>
     <string name="physics_initial_value">ابتدائی</string>
     <string name="physics_current_value">موجودہ</string>
     <string name="physics_min">کم از کم</string>

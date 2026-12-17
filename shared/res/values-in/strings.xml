@@ -3520,6 +3520,11 @@
     <string name="physics_batch_title">Edit sekaligus</string>
     <string name="physics_scope_batch">Pilih satu lapisan untuk diedit atau pilih beberapa benda dengan fisika aktif untuk diedit bersama.</string>
     <string name="physics_bake_help">Penerapan simulasi menambahkan bingkai kunci posisi dan rotasi yang bisa diedit dalam rentang yang dipilih.</string>
+    <string name="physics_range_extend">Perpanjang klip aktif hingga rentang ini</string>
+    <string name="physics_range_help">Frame awal dan akhir disertakan dan tidak bergantung pada durasi klip. Tanpa perpanjangan, setiap objek hanya aktif selama klipnya. Klip diperpanjang hanya saat hasil simulasi diterapkan; klip dengan waktu terkunci tidak berubah.</string>
+    <string name="physics_range_invalid">Masukkan nomor frame tak negatif secara berurutan. Rentang harus muat di linimasa dan maksimal 500.000 frame.</string>
+    <string name="physics_range_no_output">Tidak ada lapisan aktif yang dapat menerima hasil simulasi pada rentang ini. Ubah rentang atau aktifkan perpanjangan klip.</string>
+    <string name="physics_range_keep_trim">Beberapa klip mempertahankan potongan aslinya, misalnya klip terkunci, grup, dan isian video.</string>
     <string name="physics_initial_value">Awal</string>
     <string name="physics_current_value">Saat ini</string>
     <string name="physics_min">Min</string>

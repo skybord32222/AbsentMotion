@@ -3608,6 +3608,11 @@
     <string name="physics_batch_title">Edición por lotes</string>
     <string name="physics_scope_batch">Selecciona una capa para editarla o elige varios cuerpos con la física activada para editarlos juntos.</string>
     <string name="physics_bake_help">Al aplicar la simulación, se añaden fotogramas clave editables de posición y rotación en el intervalo elegido.</string>
+    <string name="physics_range_extend">Alargar los clips activos hasta el intervalo</string>
+    <string name="physics_range_help">Los fotogramas de inicio y fin están incluidos, sin depender de la duración del clip. Sin alargarlo, cada cuerpo solo está activo durante su clip. El cambio solo se aplica al hornear y no modifica los clips con el tiempo bloqueado.</string>
+    <string name="physics_range_invalid">Introduce números de fotograma no negativos en orden. El intervalo debe caber en la línea de tiempo y tener como máximo 500 000 fotogramas.</string>
+    <string name="physics_range_no_output">No hay ninguna capa activa que se pueda hornear en este intervalo. Cámbialo o activa el alargamiento de clips.</string>
+    <string name="physics_range_keep_trim">Algunos clips conservan su recorte original, como los bloqueados, los grupos y los rellenos de vídeo.</string>
     <string name="physics_initial_value">Inicial</string>
     <string name="physics_current_value">Actual</string>
     <string name="physics_min">Mín.</string>
